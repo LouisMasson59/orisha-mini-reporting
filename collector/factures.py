@@ -9,6 +9,8 @@ Les factures d'achat sont dans Openbravo (saisies ou importées depuis la platef
     (référence ou montant) — un litige dont l'avoir couvre le montant contesté passe « avoir reçu ».
 Les décisions prises dans le tableau de bord (accepté, avoir demandé, clos, commentaires) sont dans
 docs/data/factures/decisions.json (écrit par la page) et ne sont jamais modifiées ici.
+Paiement : lu sur la facture Openbravo (paiements et échéancier) → « à payer », « partiellement payée », « payée » ;
+une facture payée alors qu'un litige est ouvert est signalée.
 Sortie : docs/data/factures/controle.json
 """
 import re
@@ -131,10 +133,17 @@ def collect(client, refs: dict, day: date, now_iso: str) -> dict:
         else:
             statut = "ecart"
         org = str(_ref(inv.get("organization")) or "")
+        ttc = abs(num(inv.get("grossAmount")))
+        paye = sum(num(p.get("paidAmount")) or num(p.get("amount")) for p in inv.get("payments") or [] if isinstance(p, dict))
+        echeances = sorted(str(p.get("dueDate"))[:10] for p in inv.get("paymentPlans") or [] if isinstance(p, dict) and p.get("dueDate"))
+        paiement = {"statut": "payee" if ttc and paye >= ttc - 0.01 else "partielle" if paye > 0.005 else "a_payer",
+                    "paye": r2(paye), "echeance": echeances[0] if echeances else None,
+                    "date": max((str(p.get("paymentDate"))[:10] for p in inv.get("payments") or [] if isinstance(p, dict) and p.get("paymentDate")), default=None)}
         resultats.append({"id": inv.get("id") or inv.get("documentNo"), "documentNo": inv.get("documentNo"), "date": str(inv.get("invoiceDate") or "")[:10],
                           "magasin": mag_cde.get(doc) or org_code.get(org), "organisation": org, "fournisseur": sup, "fournisseur_nom": noms_f.get(sup) or sup,
                           "commande": doc or None, "montant_ht": r2(num(inv.get("netAmount"))), "montant_ttc": r2(num(inv.get("grossAmount"))),
-                          "statut": statut, "montant_conteste": r2(conteste), "ecarts": ecarts, "tolerances": tol, "avoirs": []})
+                          "statut": statut, "montant_conteste": r2(conteste), "ecarts": ecarts, "tolerances": tol, "avoirs": [],
+                          "paiement": paiement})
 
     # avoirs : rattachement par référence (n° de facture cité), sinon par montant contesté (même fournisseur)
     par_id = {r["id"]: r for r in resultats}

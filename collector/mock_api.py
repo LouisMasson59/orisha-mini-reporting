@@ -312,9 +312,12 @@ class MockAPI:
                 continue
             net = round(sum(x["netAmount"] for x in inv_lines), 2)
             doc = f"FAC-{po['documentNo'][3:]}"
+            due = (parse_day(d) + timedelta(days=30)).isoformat()
+            paid = [{"paidAmount": round(net * 1.2, 2), "paymentDate": due}] if parse_day(due) <= today() else []
             out.append({"id": doc, "documentNo": doc, "invoiceDate": d, "documentType": "AP Invoice", "isSale": False, "isReturn": False,
                         "businessPartner": po["businessPartner"], "organization": "France", "order": po["documentNo"],
-                        "netAmount": net, "grossAmount": round(net * 1.2, 2), "lines": inv_lines})
+                        "netAmount": net, "grossAmount": round(net * 1.2, 2), "lines": inv_lines,
+                        "payments": paid, "paymentPlans": [{"amount": round(net * 1.2, 2), "dueDate": due}]})
             if n % 7 == 3:  # avoir du fournisseur pour l'écart de prix
                 diff = round(inv_lines[0]["netAmount"] - inv_lines[0]["invoicedQuantity"] * lines[0]["netUnitPrice"], 2)
                 out.append({"id": "AV-" + doc, "documentNo": "AV-" + doc, "invoiceDate": (parse_day(d) + timedelta(days=6)).isoformat(),
