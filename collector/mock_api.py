@@ -10,6 +10,7 @@ déterministes et scénarisées :
 """
 import hashlib
 import math
+from collections import defaultdict
 import random
 from datetime import date, datetime, timedelta
 
@@ -160,7 +161,11 @@ class MockAPI:
         if path.startswith("StockTransaction/"):
             return FR.stock_transactions(path.split("/", 1)[1], p.get("lastUpdated", ""))
         if path == "Order/byDocumentNumbers":
-            return FR.order_by_numbers(p.get("documentNumbers"))
+            nums = set(str(p.get("documentNumbers") or "").split(","))
+            return FR.order_by_numbers(p.get("documentNumbers")) + [o for o in self._pos() if o["documentNo"] in nums]
+        if path == "Invoice/byInvoiceDateRange":
+            d1, d2 = parse_day(p["dateFrom"]), parse_day(p["dateTo"])
+            return [i for i in self._invoices() if d1 <= parse_day(i["invoiceDate"]) <= d2]
         if path == "Invoice/byOrderDocumentNo":
             return FR.invoices_by_order(p.get("orderDocumentNo"))
         return []
@@ -280,6 +285,43 @@ class MockAPI:
                 l.pop("_recv_day", None)
         self._po_cache, self._receipts_cache = pos, receipts
         return pos
+
+    def _invoices(self) -> list:
+        """Factures d'achat simulées sur les commandes reçues : conformes, un écart de prix, un écart de quantité, un avoir."""
+        recv = defaultdict(float)
+        for g in self._receipts():
+            for l in g["lines"]:
+                recv[(g["orderDocumentNo"], l["product"])] += l["movementQuantity"]
+        out, n = [], 0
+        for po in self._pos():
+            lines = [l for l in po["lines"] if recv.get((po["documentNo"], l["product"]), 0) > 0]
+            if not lines:
+                continue
+            n += 1
+            inv_lines = []
+            for i, l in enumerate(lines):
+                q, pu = recv[(po["documentNo"], l["product"])], l["netUnitPrice"]
+                if n % 7 == 3 and i == 0:
+                    pu = round(pu * 1.08, 2)          # écart de prix (+8 %)
+                if n % 9 == 5 and i == 0:
+                    q += 2                            # facturé plus que reçu
+                inv_lines.append({"lineNo": (i + 1) * 10, "product": l["product"], "product_info": {"searchKey": l["product"]},
+                                  "invoicedQuantity": q, "unitPrice": pu, "netAmount": round(q * pu, 2)})
+            d = (parse_day(po["orderDate"]) + timedelta(days=12)).isoformat()
+            if parse_day(d) > today():
+                continue
+            net = round(sum(x["netAmount"] for x in inv_lines), 2)
+            doc = f"FAC-{po['documentNo'][3:]}"
+            out.append({"id": doc, "documentNo": doc, "invoiceDate": d, "documentType": "AP Invoice", "isSale": False, "isReturn": False,
+                        "businessPartner": po["businessPartner"], "organization": "France", "order": po["documentNo"],
+                        "netAmount": net, "grossAmount": round(net * 1.2, 2), "lines": inv_lines})
+            if n % 7 == 3:  # avoir du fournisseur pour l'écart de prix
+                diff = round(inv_lines[0]["netAmount"] - inv_lines[0]["invoicedQuantity"] * lines[0]["netUnitPrice"], 2)
+                out.append({"id": "AV-" + doc, "documentNo": "AV-" + doc, "invoiceDate": (parse_day(d) + timedelta(days=6)).isoformat(),
+                            "documentType": "AP CreditMemo", "isSale": False, "isReturn": False, "businessPartner": po["businessPartner"],
+                            "organization": "France", "description": f"Avoir sur facture {doc}", "netAmount": diff, "grossAmount": round(diff * 1.2, 2),
+                            "lines": []})
+        return [i for i in out if parse_day(i["invoiceDate"]) <= today()]
 
     def _receipts(self) -> list:
         self._pos()

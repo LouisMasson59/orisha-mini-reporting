@@ -25,7 +25,7 @@ from .store import days_between, now_local, parse_day, today, write_meta
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("commande", choices=["ventes", "nuit", "rattrapage", "diagnostic", "reappro", "commande", "organisations"])
+    ap.add_argument("commande", choices=["ventes", "nuit", "rattrapage", "diagnostic", "reappro", "commande", "organisations", "factures"])
     ap.add_argument("--magasin")
     ap.add_argument("--seuils-json", default=os.environ.get("SEUILS_JSON") or None)
     ap.add_argument("--lignes-json", default=os.environ.get("LIGNES_JSON") or None)
@@ -42,6 +42,14 @@ def main():
     if a.commande == "diagnostic":
         from . import diagnostic
         diagnostic.main(client)
+        return
+
+    if a.commande == "factures":
+        from . import factures
+        r = factures.collect(client, refs.load(client), day, now_iso)
+        n = len(r["factures"])
+        print(f"Contrôle factures : {n} facture(s), {sum(x['statut'] == 'ecart' for x in r['factures'])} en écart, "
+              f"{sum(x['montant_conteste'] for x in r['factures'] if x['statut'] == 'ecart'):.2f} € contestés")
         return
 
     if a.commande == "organisations":
@@ -87,6 +95,12 @@ def main():
             print(f"Valorisation non calculée : {e!r}")
         achats.collect(client, rf, day, now_iso)
         print("Achats / fournisseurs mis à jour")
+        try:
+            from . import factures
+            r = factures.collect(client, rf, day, now_iso)
+            print(f"Contrôle factures : {len(r['factures'])} facture(s), {sum(x['statut'] == 'ecart' for x in r['factures'])} en écart")
+        except (SystemExit, Exception) as e:  # ne doit pas faire échouer la collecte de nuit
+            print(f"Contrôle factures non calculé : {e!r}")
         try:
             from . import orgs
             orgs.decouvrir(client, now_iso)  # nouveaux magasins visibles dans l'onglet Administration

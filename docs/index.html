@@ -100,6 +100,7 @@
   <button class="on" data-tab="ventes">Ventes du jour</button>
   <button data-tab="stocks">Stocks &amp; achats</button>
   <button data-tab="reappro">Réappro franchisé</button>
+  <button data-tab="factures">Factures fournisseurs</button>
   <button data-tab="admin">⚙ Administration</button>
 </nav>
 <div class="filters">
@@ -149,6 +150,41 @@
       <div class="card"><h3>Commandes fournisseurs en retard</h3><div class="sub">Lignes non soldées après la date prévue</div><div id="retards"></div></div>
       <div class="card"><h3>Réceptions fournisseurs</h3><div class="sub">Valeur reçue par jour, 30 derniers jours</div><div class="chart"><canvas id="cRec"></canvas></div>
         <details><summary>Voir les données</summary><div id="tRec"></div></details></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Valorisation par article</h3>
+      <div class="sub">Quantité, PMP et dernier prix d'achat par article ; valeur selon la méthode du magasin (Administration)</div>
+      <div class="rfilters"><input type="search" id="vaTxt" placeholder="Rechercher un article…"><label>Secteur <select id="vaSec"></select></label>
+        <span id="vaSum" class="maj"></span><button class="btn ghost" id="vaCsv" style="margin-left:auto">⤓ Export Excel (CSV)</button></div>
+      <div id="vaTable" class="tscroll"></div></div>
+  </section>
+
+  <!-- ============================ FACTURES FOURNISSEURS ============================ -->
+  <section id="tab-factures" class="hidden">
+    <div class="toolbar">
+      <div id="fRun" class="maj"></div>
+      <div class="tb-right">
+        <button class="btn ghost" id="btnFactCsv">⤓ Export litiges</button>
+        <button class="btn primary" id="btnFactRun">↻ Contrôler maintenant</button>
+      </div>
+    </div>
+    <div class="grid g-hero" id="tilesFact" style="margin-top:12px"></div>
+    <div class="card" style="margin-top:16px"><h3>Factures fournisseurs contrôlées</h3>
+      <div class="sub" id="factSub">Rapprochement facture ↔ commande (prix) ↔ réceptions (quantités), avec les tolérances de l'Administration</div>
+      <div class="rfilters">
+        <span class="chips" id="fcStatut">
+          <button class="chip on" data-v="ouvert">Litige ouvert <b></b></button>
+          <button class="chip on" data-v="avoir_demande">Avoir demandé <b></b></button>
+          <button class="chip on" data-v="a_verifier">À vérifier <b></b></button>
+          <button class="chip" data-v="avoir_recu">Avoir reçu <b></b></button>
+          <button class="chip" data-v="accepte">Écart accepté <b></b></button>
+          <button class="chip" data-v="clos">Clos <b></b></button>
+          <button class="chip" data-v="conforme">Bon à payer <b></b></button>
+        </span>
+        <label>Magasin <select id="fcMag"></select></label>
+        <label>Fournisseur <select id="fcFour"></select></label>
+        <input type="search" id="fcTxt" placeholder="N° de facture, commande, article…">
+      </div>
+      <div id="factTable" class="tscroll"></div><div id="factMore"></div>
     </div>
   </section>
 
@@ -209,6 +245,9 @@
       <div id="aTable" class="tscroll"></div>
       <div class="maj" style="margin-top:8px">Les changements Ventes / Stocks s'appliquent aux données à la prochaine collecte (ventes : chaque heure ; stocks : chaque nuit). L'historique des ventes d'un nouveau magasin se reprend avec le traitement « Rattrapage de l'historique ».</div>
     </div>
+    <div class="card" id="aTol" style="margin-top:16px"><h3>Tolérances des factures fournisseurs</h3>
+      <div class="sub">Une facture est « bon à payer » si ses écarts restent dans ces limites ; sinon un litige est ouvert. Règle par défaut, adaptable par fournisseur.</div>
+      <div id="tolTable" class="tscroll"></div></div>
   </section>
     <dialog id="ghDlg">
       <h3>Connecter le tableau de bord à GitHub</h3>
@@ -466,7 +505,7 @@ async function loadAll(first){
   const wasLatest = !S.date || S.auto || S.date === (S.jours||[])[S.jours.length-1];
   S.auto = false;
   Object.assign(S, {meta, jours, hist, photo, stHist, four, rec});
-  await Promise.all([loadReappro(), loadAdmin()]);
+  await Promise.all([loadReappro(), loadAdmin(), loadFactures(), loadTolerances()]);
   fillStoreSelect();
   if(wasLatest) S.date = jours[jours.length-1];
   document.getElementById("fDate").innerHTML = [...jours].reverse().slice(0,90).map(d=>`<option value="${d}" ${d===S.date?"selected":""}>${frDate(d)}</option>`).join("");
@@ -751,7 +790,7 @@ async function sha256(t){ const b = await crypto.subtle.digest("SHA-256", new Te
 const adminUnlocked = () => { const h = (S.admin||{}).mdp_sha256; try { return !h || sessionStorage.getItem("orisha_admin_ok")===h; } catch(e){ return !h; } };
 document.getElementById("aPwdOk").onclick = async () => {
   const h = await sha256(document.getElementById("aPwdIn").value);
-  if(h === (S.admin||{}).mdp_sha256){ try { sessionStorage.setItem("orisha_admin_ok", h); } catch(e){} document.getElementById("aPwdIn").value = ""; renderAdmin(); }
+  if(h === (S.admin||{}).mdp_sha256){ try { sessionStorage.setItem("orisha_admin_ok", h); } catch(e){} document.getElementById("aPwdIn").value = ""; render(); }
   else document.getElementById("aPwdErr").textContent = "Mot de passe incorrect";
 };
 document.getElementById("aPwdIn").addEventListener("keydown", e => { if(e.key==="Enter") document.getElementById("aPwdOk").click(); });
@@ -765,7 +804,7 @@ document.getElementById("btnPwd").onclick = async () => {
 function renderAdmin(){
   S.aEdit = S.aEdit || {};
   const ok = adminUnlocked();
-  ["aMain"].forEach(id => document.getElementById(id).classList.toggle("hidden", !ok));
+  ["aMain","aTol"].forEach(id => document.getElementById(id).classList.toggle("hidden", !ok));
   document.querySelectorAll("#tab-admin .toolbar").forEach(t => t.classList.toggle("hidden", !ok));
   document.getElementById("aLock").classList.toggle("hidden", ok);
   if(!ok){ document.getElementById("aPwdErr").textContent = ""; setTimeout(()=>document.getElementById("aPwdIn").focus(), 0); return; }
@@ -838,7 +877,187 @@ function fillStoreSelect(){
   document.getElementById("fStore").innerHTML = `<option value="ALL">Tous les magasins</option>` + codes.map(c=>`<option value="${esc(c)}" ${c===S.store?"selected":""}>${esc(storeLabel(c))}</option>`).join("");
 }
 
-function render(){ S.tab==="ventes" ? renderVentes() : S.tab==="stocks" ? renderStocks() : S.tab==="admin" ? renderAdmin() : renderReappro(); }
+// ------------------------------------------------------------------ FACTURES FOURNISSEURS
+const FSTAT = {conforme:["good","Bon à payer"], a_verifier:["warn","À vérifier"], ouvert:["crit","Litige ouvert"], avoir_demande:["warn","Avoir demandé"],
+               avoir_recu:["good","Avoir reçu"], accepte:["good","Écart accepté"], clos:["good","Clos"]};
+const FC = {statut:new Set(["ouvert","avoir_demande","a_verifier"]), mag:"", four:"", txt:"", limit:50, open:new Set()};
+const ETYPE = {prix:"Écart de prix", quantite:"Facturé non reçu", non_commande:"Article non commandé", sans_commande:"Sans commande"};
+async function loadFactures(fromApi=false){
+  const get = p => fromApi && ghToken() ? ghFile(p).catch(()=>j(p)) : j(p);
+  [S.fact, S.factDec] = await Promise.all([get("factures/controle.json"), get("factures/decisions.json")]);
+}
+const decOf = f => ((S.factDec||{}).decisions||{})[f.id] || null;
+function fStatut(f){ if(f.statut!=="ecart") return f.statut; const d = decOf(f); return (d && d.statut) || f.statut_auto || "ouvert"; }
+function factRows(){
+  const t = FC.txt.trim().toLowerCase();
+  return ((S.fact||{}).factures||[]).filter(f => FC.statut.has(fStatut(f)) && (!FC.mag || (f.magasin||"_")===FC.mag) && (!FC.four || f.fournisseur===FC.four)
+    && (!t || [f.documentNo, f.commande, f.fournisseur_nom, ...f.ecarts.map(e=>e.nom+" "+e.sk)].join(" ").toLowerCase().includes(t)));
+}
+function renderFactures(){
+  const F = S.fact;
+  document.querySelectorAll("#tab-factures > .card").forEach(c => c.classList.toggle("hidden", !F));
+  if(!F){ document.getElementById("tilesFact").innerHTML = `<div class="card empty" style="grid-column:1/-1">Pas encore de contrôle : il tourne chaque nuit, ou avec « Contrôler maintenant ».</div>`; return; }
+  const all = F.factures, st = all.map(fStatut);
+  const sum = (arr, k) => arr.reduce((a,f)=>a+(f[k]||0),0);
+  const lit = all.filter((f,i)=>["ouvert","avoir_demande"].includes(st[i])), ok = all.filter((f,i)=>st[i]==="conforme");
+  const avRecu = all.reduce((a,f)=>a+(f.avoir_recu||0),0), aver = all.filter((f,i)=>st[i]==="a_verifier");
+  document.getElementById("tilesFact").innerHTML = `
+    <div class="card tile hero"><div class="lbl">Montant contesté (litiges en cours)</div><div class="val">${eur0.format(sum(lit,"montant_conteste"))}</div><div class="delta">${lit.length} facture(s) · contrôle du ${new Date(F.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</div></div>
+    <div class="card tile"><div class="lbl">Factures contrôlées</div><div class="val">${n0.format(all.length)}</div><div class="delta">${compact(sum(all,"montant_ht"))} HT · ${F.fenetre_j} derniers jours</div></div>
+    <div class="card tile"><div class="lbl">Bon à payer</div><div class="val">${all.length ? n0.format(ok.length/all.length*100) : 0} %</div><div class="delta">${ok.length} facture(s) · ${compact(sum(ok,"montant_ht"))} HT</div></div>
+    <div class="card tile"><div class="lbl">Avoirs reçus</div><div class="val">${compact(avRecu)}</div><div class="delta">${(F.avoirs_non_rattaches||[]).length} avoir(s) non rattaché(s)</div></div>
+    <div class="card tile"><div class="lbl">À vérifier</div><div class="val">${aver.length}</div><div class="delta">factures sans commande rattachée</div></div>`;
+  const cnt = {}; st.forEach(s => cnt[s] = (cnt[s]||0)+1);
+  document.querySelectorAll("#fcStatut .chip").forEach(c => { c.classList.toggle("on", FC.statut.has(c.dataset.v)); c.querySelector("b").textContent = n0.format(cnt[c.dataset.v]||0); });
+  const mags = [...new Set(all.map(f=>f.magasin||"_"))].sort();
+  document.getElementById("fcMag").innerHTML = `<option value="">Tous</option>` + mags.map(m=>`<option value="${esc(m)}" ${m===FC.mag?"selected":""}>${m==="_"?"Non rattaché":esc(storeLabel(m))}</option>`).join("");
+  const fours = [...new Map(all.map(f=>[f.fournisseur, f.fournisseur_nom])).entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1])));
+  document.getElementById("fcFour").innerHTML = `<option value="">Tous</option>` + fours.map(([k,n])=>`<option value="${esc(k)}" ${k===FC.four?"selected":""}>${esc(n)}</option>`).join("");
+  const rows = factRows(), shown = rows.slice(0, FC.limit);
+  document.getElementById("factTable").innerHTML = rows.length ? `<table><tr><th></th><th>Date</th><th>Facture</th><th>Fournisseur</th><th>Commande</th><th>Magasin</th><th class="n">Montant HT</th><th>Statut</th><th class="n">Contesté</th></tr>${
+    shown.map(f => { const s = fStatut(f), [c,t] = FSTAT[s]||["warn",s], op = FC.open.has(f.id), d = decOf(f);
+      return `<tr data-f="${esc(f.id)}" class="fRow" style="cursor:pointer"><td>${f.ecarts.length?(op?"▾":"▸"):""}</td><td>${shortDate(f.date)}</td><td>${esc(f.documentNo||"")}</td><td>${esc(f.fournisseur_nom||"")}</td>
+        <td>${esc(f.commande||"–")}</td><td>${f.magasin?esc(storeLabel(f.magasin)):"–"}</td><td class="n">${eur2.format(f.montant_ht||0)}</td>
+        <td><span class="st ${c}">${t}</span>${d&&d.commentaire?`<div class="maj">${esc(d.commentaire).slice(0,60)}</div>`:""}</td><td class="n">${f.montant_conteste?eur2.format(f.montant_conteste):"–"}</td></tr>`
+        + (op ? `<tr class="fDet"><td></td><td colspan="8">${factDetail(f)}</td></tr>` : ""); }).join("")}</table>`
+    : `<div class="empty">Aucune facture ne correspond aux filtres.</div>`;
+  document.getElementById("factMore").innerHTML = rows.length > FC.limit ? `<div style="text-align:center;margin-top:10px"><button class="btn ghost" id="btnFactMore">Afficher plus (${rows.length-FC.limit})</button></div>` : "";
+}
+function factDetail(f){
+  const d = decOf(f) || {}, s = fStatut(f);
+  const lignes = `<table><tr><th>Écart</th><th>Article</th><th class="n">Qté</th><th>Détail</th><th class="n">Montant</th></tr>${f.ecarts.map(e=>`<tr><td>${ETYPE[e.type]||e.type}</td><td>${esc(e.nom||e.sk)}<div class="maj">${esc(e.sk||"")}</div></td><td class="n">${n0.format(e.qte)}</td><td>${esc(e.detail)}${e.ecart_pct!=null?` (+${n1.format(e.ecart_pct)} %)`:""}</td><td class="n">${eur2.format(e.montant)}</td></tr>`).join("")}</table>`;
+  const av = (f.avoirs||[]).length ? `<div class="maj" style="margin-top:6px">Avoir(s) rattaché(s) : ${f.avoirs.map(a=>`${esc(a.documentNo)} du ${shortDate(a.date)} · ${eur2.format(a.montant_ht)}`).join(" ; ")}</div>` : "";
+  const tol = f.tolerances ? `<div class="maj">Tolérances appliquées : prix ±${n1.format(f.tolerances.prix_pct)} %, ${eur2.format(f.tolerances.montant_facture)} par facture, quantité ${n0.format(f.tolerances.quantite)}</div>` : "";
+  const form = f.statut==="ecart" || f.statut==="a_verifier" ? `<div class="rfilters" style="margin-top:8px">
+      <label>Suivi <select class="fDecSt">${["ouvert","avoir_demande","avoir_recu","accepte","clos"].map(k=>`<option value="${k}" ${k===s?"selected":""}>${FSTAT[k][1]}</option>`).join("")}</select></label>
+      <input type="text" class="fDecCom" placeholder="Commentaire (ex. avoir promis le 05/12)" value="${esc(d.commentaire||"")}" style="flex:1;min-width:260px">
+      <button class="btn primary fDecSave">Enregistrer</button><button class="btn ghost fMail">✉ Préparer la réclamation</button></div>` : "";
+  return lignes + av + tol + form;
+}
+function claimMail(f){
+  const corps = `Bonjour,\n\nNous constatons les écarts suivants sur votre facture ${f.documentNo} du ${frDate(f.date)} (commande ${f.commande||"–"}) :\n\n`
+    + f.ecarts.map(e => `- ${ETYPE[e.type]||e.type} · ${e.nom||e.sk} : ${e.detail} → ${eur2.format(e.montant)}`).join("\n")
+    + `\n\nMontant contesté : ${eur2.format(f.montant_conteste)} HT.\nMerci de nous adresser un avoir correspondant.\n\nCordialement`;
+  location.href = `mailto:?subject=${encodeURIComponent(`Réclamation facture ${f.documentNo}`)}&body=${encodeURIComponent(corps)}`;
+}
+async function saveDecision(f, statut, commentaire){
+  if(!ghToken()) return openGh();
+  const path = "docs/data/factures/decisions.json";
+  try {
+    document.getElementById("fRun").innerHTML = `<span class="banner run">Enregistrement…</span>`;
+    let sha, cur = {decisions:{}};
+    try { const meta = await ghApi(`/contents/${path}?ref=main`); sha = meta.sha; cur = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(meta.content.replace(/\n/g,"")), c=>c.charCodeAt(0)))); } catch(_) {}
+    cur.decisions = cur.decisions || {};
+    cur.decisions[f.id] = {statut, commentaire, documentNo:f.documentNo, fournisseur:f.fournisseur, maj:new Date().toISOString()};
+    cur.maj = new Date().toISOString();
+    await ghApi(`/contents/${path}`, {method:"PUT", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({message:`Factures : suivi ${f.documentNo} → ${FSTAT[statut][1]}`, content:b64utf8(JSON.stringify(cur, null, 2)+"\n"), sha, branch:"main"})});
+    S.factDec = cur; document.getElementById("fRun").innerHTML = `<span class="banner ok">Suivi enregistré : ${esc(f.documentNo)} → ${FSTAT[statut][1]}</span>`; renderFactures();
+  } catch(err){ document.getElementById("fRun").innerHTML = `<span class="banner ko">Enregistrement impossible : ${esc(err.message||err)}</span>`; }
+}
+document.getElementById("factTable").addEventListener("click", e => {
+  const det = e.target.closest("tr.fDet"), row = e.target.closest("tr.fRow");
+  if(row){ const id = row.dataset.f; FC.open.has(id) ? FC.open.delete(id) : FC.open.add(id); return renderFactures(); }
+  if(!det) return;
+  const f = (S.fact.factures||[]).find(x => x.id === det.previousElementSibling.dataset.f);
+  if(e.target.classList.contains("fDecSave")) saveDecision(f, det.querySelector(".fDecSt").value, det.querySelector(".fDecCom").value.trim());
+  if(e.target.classList.contains("fMail")) claimMail(f);
+});
+document.getElementById("factMore").addEventListener("click", e => { if(e.target.id==="btnFactMore"){ FC.limit += 50; renderFactures(); } });
+document.querySelectorAll("#fcStatut .chip").forEach(c => c.onclick = () => { FC.statut.has(c.dataset.v) ? FC.statut.delete(c.dataset.v) : FC.statut.add(c.dataset.v); FC.limit = 50; renderFactures(); });
+document.getElementById("fcMag").onchange = e => { FC.mag = e.target.value; renderFactures(); };
+document.getElementById("fcFour").onchange = e => { FC.four = e.target.value; renderFactures(); };
+document.getElementById("fcTxt").oninput = e => { FC.txt = e.target.value; FC.limit = 50; renderFactures(); };
+document.getElementById("btnFactRun").onclick = async () => {
+  if(!ghToken()) return openGh();
+  const btn = document.getElementById("btnFactRun"); btn.disabled = true;
+  try { document.getElementById("fRun").innerHTML = `<span class="banner run">Contrôle en cours…</span>`;
+    await runWorkflow("factures.yml", {action:"factures", demande:demandeId("FAC")}, (run, s) => document.getElementById("fRun").innerHTML = `<span class="banner run">Contrôle en cours… ${s} s · <a href="${run.html_url}" target="_blank">suivre</a></span>`);
+    await loadFactures(true); document.getElementById("fRun").innerHTML = `<span class="banner ok">Contrôle terminé</span>`; renderFactures();
+  } catch(err){ document.getElementById("fRun").innerHTML = `<span class="banner ko">Échec : ${err.message||err}</span>`; }
+  btn.disabled = false;
+};
+function downloadCsv(name, head, rows){
+  const q = v => { const s = v==null ? "" : String(v); return /[;"\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
+  const num = v => typeof v === "number" ? String(v).replace(".", ",") : v;
+  const txt = "﻿" + [head, ...rows].map(r => r.map(v => q(num(v))).join(";")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type:"text/csv;charset=utf-8"})); a.download = name; a.click();
+}
+document.getElementById("btnFactCsv").onclick = () => {
+  const rows = factRows().flatMap(f => (f.ecarts.length ? f.ecarts : [{}]).map(e => [f.date, f.documentNo, f.fournisseur_nom, f.commande, f.magasin ? storeLabel(f.magasin) : "",
+    f.montant_ht, FSTAT[fStatut(f)][1], f.montant_conteste, ETYPE[e.type]||"", e.sk||"", e.nom||"", e.qte, e.detail||"", e.montant, (decOf(f)||{}).commentaire||""]));
+  downloadCsv(`factures_${(S.fact||{}).date||"export"}.csv`, ["Date","Facture","Fournisseur","Commande","Magasin","Montant HT","Statut","Contesté","Écart","Article","Libellé","Qté","Détail","Montant écart","Commentaire"], rows);
+};
+
+// ------------------------------------------------------------------ TOLÉRANCES (Administration)
+async function loadTolerances(fromApi=false){ S.tol = await (fromApi && ghToken() ? ghFile("admin/tolerances.json").catch(()=>j("admin/tolerances.json")) : j("admin/tolerances.json")); }
+function renderTolerances(){
+  const T = S.tolEdit = S.tolEdit || JSON.parse(JSON.stringify(S.tol || {defaut:{prix_pct:2, montant_facture:5, quantite:0}, fournisseurs:{}}));
+  const fours = [...new Map([...((S.fact||{}).factures||[]).map(f=>[f.fournisseur, f.fournisseur_nom]), ...Object.keys(T.fournisseurs||{}).map(k=>[k,k])]).entries()].sort();
+  const inp = (k, v, sup) => `<input type="number" step="any" min="0" data-tk="${k}" ${sup?`data-sup="${esc(sup)}"`:""} value="${v??""}" style="width:80px">`;
+  document.getElementById("tolTable").innerHTML = `<table><tr><th>Règle</th><th class="n">Écart de prix (%)</th><th class="n">Montant toléré par facture (€)</th><th class="n">Écart de quantité</th><th></th></tr>
+    <tr><td><b>Par défaut</b></td><td class="n">${inp("prix_pct", T.defaut.prix_pct)}</td><td class="n">${inp("montant_facture", T.defaut.montant_facture)}</td><td class="n">${inp("quantite", T.defaut.quantite)}</td><td></td></tr>
+    ${Object.entries(T.fournisseurs||{}).map(([sup, t]) => `<tr><td>${esc((fours.find(f=>f[0]===sup)||[sup,sup])[1])}</td><td class="n">${inp("prix_pct", t.prix_pct, sup)}</td><td class="n">${inp("montant_facture", t.montant_facture, sup)}</td><td class="n">${inp("quantite", t.quantite, sup)}</td><td><button class="btn ghost tolDel" data-sup="${esc(sup)}">Retirer</button></td></tr>`).join("")}</table>
+    <div class="rfilters" style="margin-top:8px"><label>Ajouter un fournisseur <select id="tolAddSel"><option value="">—</option>${fours.filter(f=>!(T.fournisseurs||{})[f[0]]).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("")}</select></label>
+    <button class="btn primary" id="tolSave">Enregistrer les tolérances</button></div>`;
+}
+document.getElementById("tolTable").addEventListener("change", e => {
+  const T = S.tolEdit, k = e.target.dataset.tk;
+  if(e.target.id==="tolAddSel" && e.target.value){ T.fournisseurs = T.fournisseurs || {}; T.fournisseurs[e.target.value] = {...T.defaut}; return renderTolerances(); }
+  if(!k) return; const v = e.target.value === "" ? undefined : Number(e.target.value);
+  if(e.target.dataset.sup) T.fournisseurs[e.target.dataset.sup][k] = v; else T.defaut[k] = v;
+});
+document.getElementById("tolTable").addEventListener("click", async e => {
+  const T = S.tolEdit;
+  if(e.target.classList.contains("tolDel")){ delete T.fournisseurs[e.target.dataset.sup]; return renderTolerances(); }
+  if(e.target.id !== "tolSave") return;
+  if(!ghToken()) return openGh();
+  const path = "docs/data/admin/tolerances.json";
+  try { aMsg("run", "Enregistrement des tolérances…");
+    let sha; try { sha = (await ghApi(`/contents/${path}?ref=main`)).sha; } catch(_) {}
+    const body = JSON.stringify(Object.assign({}, T, {maj:new Date().toISOString()}), null, 2);
+    await ghApi(`/contents/${path}`, {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({message:"Administration : tolérances des factures", content:b64utf8(body+"\n"), sha, branch:"main"})});
+    S.tol = JSON.parse(body); aMsg("ok", "Tolérances enregistrées · appliquées au prochain contrôle (nuit ou « Contrôler maintenant »)");
+  } catch(err){ aMsg("ko", "Enregistrement impossible : " + esc(err.message||err)); }
+});
+
+// ------------------------------------------------------------------ VALORISATION PAR ARTICLE (onglet Stocks)
+const VA = {txt:"", sec:"", limit:100, sort:"valeur"};
+function valoRows(){
+  const V = (S.valo||{}).magasins || {}, stores = S.store==="ALL" ? tabStores("stocks") : [S.store];
+  const meth = c => { const a = (((S.admin||{}).magasins)||[]).find(m=>m.code===c); return (a && a.valorisation) || (V[c]||{}).methode || "PMP"; };
+  const rows = [];
+  stores.forEach(c => Object.entries((V[c]||{}).articles||{}).forEach(([sk, a]) => {
+    const m = meth(c), pu = m==="DPA" ? a.dpa : a.pmp;
+    rows.push({c, sk, nom:a.nom||sk, sec:a.secteur||"", q:a.q, pmp:a.pmp, dpa:a.dpa, meth:m, valeur:a.q*pu, src:a.src, der:a.der_rec});
+  }));
+  return rows;
+}
+function renderValoArticles(){
+  const all = valoRows(), t = VA.txt.trim().toLowerCase();
+  const secs = [...new Set(all.map(r=>r.sec))].sort();
+  document.getElementById("vaSec").innerHTML = `<option value="">Tous</option>` + secs.map(s=>`<option ${s===VA.sec?"selected":""}>${esc(s)}</option>`).join("");
+  const rows = all.filter(r => (!VA.sec || r.sec===VA.sec) && (!t || (r.nom+" "+r.sk).toLowerCase().includes(t)))
+    .sort((a,b) => VA.sort==="nom" ? a.nom.localeCompare(b.nom) : b[VA.sort]-a[VA.sort]);
+  S.vaRows = rows;
+  const tot = rows.reduce((a,r)=>a+r.valeur,0);
+  document.getElementById("vaSum").textContent = rows.length ? `${n0.format(rows.length)} article(s) · ${eur0.format(tot)}` : "";
+  document.getElementById("vaTable").innerHTML = rows.length ? `<table><tr><th data-s="nom" style="cursor:pointer">Article</th><th>Secteur</th><th>Magasin</th><th class="n" data-s="q" style="cursor:pointer">Qté</th><th class="n" data-s="pmp" style="cursor:pointer">PMP</th><th class="n" data-s="dpa" style="cursor:pointer">Dernier prix d'achat</th><th class="n" data-s="valeur" style="cursor:pointer">Valeur ▾</th><th>Origine du prix</th><th class="n">Dernière réception</th></tr>${
+    rows.slice(0, VA.limit).map(r=>`<tr><td>${esc(r.nom)}<div class="maj">${esc(r.sk)}</div></td><td>${esc(r.sec)}</td><td>${esc(storeLabel(r.c))}</td><td class="n">${n0.format(r.q)}</td><td class="n">${eur2.format(r.pmp)}</td><td class="n">${eur2.format(r.dpa)}</td><td class="n"><b>${eur2.format(r.valeur)}</b><div class="maj">${r.meth==="DPA"?"DPA":"PMP"}</div></td><td>${esc(r.src||"")}</td><td class="n">${r.der?shortDate(r.der):"–"}</td></tr>`).join("")}</table>`
+    + (rows.length > VA.limit ? `<div style="text-align:center;margin-top:10px"><button class="btn ghost" id="vaMore">Afficher plus (${n0.format(rows.length-VA.limit)})</button></div>` : "")
+    : `<div class="empty">${(S.valo||{}).magasins ? "Aucun article ne correspond." : "La valorisation par article est calculée chaque nuit."}</div>`;
+}
+document.getElementById("vaTxt").oninput = e => { VA.txt = e.target.value; VA.limit = 100; renderValoArticles(); };
+document.getElementById("vaSec").onchange = e => { VA.sec = e.target.value; VA.limit = 100; renderValoArticles(); };
+document.getElementById("vaTable").addEventListener("click", e => {
+  if(e.target.id==="vaMore"){ VA.limit += 100; return renderValoArticles(); }
+  const s = e.target.closest("th[data-s]"); if(s){ VA.sort = s.dataset.s; renderValoArticles(); }
+});
+document.getElementById("vaCsv").onclick = () => downloadCsv(`valorisation_${S.store==="ALL"?"tous":S.store}_${(S.valo||{}).date||""}.csv`,
+  ["Magasin","Article","Libellé","Secteur","Quantité","PMP","Dernier prix d'achat","Méthode","Valeur","Origine du prix","Dernière réception"],
+  (S.vaRows||[]).map(r => [storeLabel(r.c), r.sk, r.nom, r.sec, r.q, r.pmp, r.dpa, r.meth, Math.round(r.valeur*100)/100, r.src||"", r.der||""]));
+
+function render(){ S.tab==="ventes" ? renderVentes() : S.tab==="stocks" ? (renderStocks(), renderValoArticles()) : S.tab==="admin" ? (renderAdmin(), adminUnlocked() && renderTolerances()) : S.tab==="factures" ? renderFactures() : renderReappro(); }
 
 document.querySelectorAll("nav button").forEach(btn => btn.onclick = () => {
   S.tab = btn.dataset.tab;
@@ -847,10 +1066,11 @@ document.querySelectorAll("nav button").forEach(btn => btn.onclick = () => {
   document.getElementById("tab-stocks").classList.toggle("hidden", S.tab!=="stocks");
   document.getElementById("tab-reappro").classList.toggle("hidden", S.tab!=="reappro");
   document.getElementById("tab-admin").classList.toggle("hidden", S.tab!=="admin");
+  document.getElementById("tab-factures").classList.toggle("hidden", S.tab!=="factures");
   document.getElementById("lblDate").classList.toggle("hidden", S.tab!=="ventes");
-  document.getElementById("lblStore").classList.toggle("hidden", S.tab==="reappro" || S.tab==="admin");
+  document.getElementById("lblStore").classList.toggle("hidden", S.tab==="reappro" || S.tab==="admin" || S.tab==="factures");
   document.getElementById("lblRStore").classList.toggle("hidden", S.tab!=="reappro");
-  document.getElementById("note").classList.toggle("hidden", S.tab==="reappro" || S.tab==="admin");
+  document.getElementById("note").classList.toggle("hidden", S.tab==="reappro" || S.tab==="admin" || S.tab==="factures");
   fillStoreSelect();
   render();
 });

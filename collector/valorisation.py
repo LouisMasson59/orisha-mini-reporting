@@ -152,7 +152,7 @@ def collect(client, refs: dict, day: date, now_iso: str, stock_api: dict) -> dic
         qty, pmp, dpa = defaultdict(float), {}, {}
         tot = {"pmp": 0.0, "dpa": 0.0}
         sec_tot = defaultdict(lambda: {"pmp": 0.0, "dpa": 0.0})
-        histo, sans_prix, sources = [], set(), defaultdict(int)
+        histo, sans_prix, sources, src_art, der_rec = [], set(), defaultdict(int), {}, {}
 
         def maj(sk, q_new, pmp_new, dpa_new):
             sec = R.sector(refs, sk)
@@ -180,6 +180,7 @@ def collect(client, refs: dict, day: date, now_iso: str, stock_api: dict) -> dic
                 if p is None:
                     p, src = entree_sans_prix(sk), "prix fournisseur"
                 sources[src] += 1
+                src_art[sk], der_rec[sk] = src, d
                 base = max(0.0, q0)
                 new_pmp = (base * pmp.get(sk, 0.0) + q * p) / (base + q) if base + q > 0 else p
                 maj(sk, q0 + q, new_pmp, p)
@@ -214,7 +215,9 @@ def collect(client, refs: dict, day: date, now_iso: str, stock_api: dict) -> dic
             "secteurs": {s: {"pmp": r2(v["pmp"]), "dpa": r2(v["dpa"])} for s, v in sorted(sec_tot.items()) if abs(v["pmp"]) > 0.005 or abs(v["dpa"]) > 0.005},
             "historique": histo[-400:], "mouvements": len(mv), "premier_mouvement": mv[0][0] if mv else None,
             "receptions": dict(sources), "sans_prix": len(sans_prix), "ecarts_recales": ecarts,
-            "articles": {sk: {"q": r2(qty[sk]), "pmp": r2(pmp.get(sk, 0)), "dpa": r2(dpa.get(sk, 0))} for sk in sorted(qty) if qty[sk] > 0}
+            "articles": {sk: {"nom": R.product_name(refs, sk), "secteur": R.sector(refs, sk), "q": r2(qty[sk]), "pmp": r2(pmp.get(sk, 0)),
+                              "dpa": r2(dpa.get(sk, 0)), "src": src_art.get(sk, "prix fournisseur" if sk not in sans_prix else "sans prix"),
+                              "der_rec": der_rec.get(sk)} for sk in sorted(qty) if qty[sk] > 0}
             if sum(1 for v in qty.values() if v > 0) <= 5000 else None,
         }
     etat_global["lastUpdated"] = max_cree

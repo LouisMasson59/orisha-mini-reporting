@@ -145,3 +145,13 @@ arrive ; PMP = (stock avant × PMP + qté × prix) / stock après ; dernier prix
 Entrée sans prix (inventaire d'ouverture…) : prix du fournisseur habituel. Sorties au PMP. Pas de frais d'approche.
 Historique de valeur reconstruit jour par jour depuis le premier mouvement ; écart avec le stock de l'API recalé et compté.
 Méthode affichée par magasin : **Administration › Valorisation** (PMP ou dernier prix d'achat).
+
+## Contrôle des factures fournisseurs (litiges)
+
+`collector/factures.py` (chaque nuit + bouton « Contrôler maintenant », workflow `factures.yml`) : factures d'achat
+d'Openbravo des 120 derniers jours rapprochées ligne à ligne avec la commande (prix) et les réceptions (quantités,
+cumul des factures d'une même commande). Tolérances par défaut et par fournisseur : **Administration › Tolérances**
+(`docs/data/admin/tolerances.json`). Verdict : « bon à payer » ou litige (montant contesté). Les avoirs fournisseurs
+(AP Credit Memo, facture inversée / corrective) sont rattachés à la facture (n° cité, sinon montant) et passent le
+litige en « avoir reçu ». Suivi des litiges (avoir demandé, accepté, clos, commentaire) dans l'onglet **Factures
+fournisseurs** → `docs/data/factures/decisions.json` ; réclamation préparée par e-mail ; export CSV.
