@@ -61,7 +61,8 @@ def collect(client, refs: dict, day: date, now_iso: str) -> dict:
     docs = sorted({str(i.get("order") or i.get("orderReference") or "") for i in factures} - {""})
     prix_cde, qte_cde, mag_cde = {}, defaultdict(float), {}
     org_code, wh_code = {}, {}
-    for s in CONFIG["stores"]:
+    choisis = CONFIG.get("factures_magasins") or []
+    for s in (choisis or CONFIG["stores"]):
         for k in (s.get("search_key", s["code"]), s.get("api_name"), s["code"]):
             if k:
                 org_code[str(k)] = s["code"]
@@ -167,7 +168,11 @@ def collect(client, refs: dict, day: date, now_iso: str) -> dict:
         if r["statut"] == "ecart" and recu_av >= r["montant_conteste"] - r["tolerances"]["montant_facture"]:
             r["statut_auto"] = "avoir_recu"
 
+    if choisis:  # magasins choisis dans l'Administration ; les factures non rattachées restent visibles
+        codes = {s["code"] for s in choisis}
+        resultats = [r for r in resultats if r["magasin"] in codes or r["magasin"] is None]
     res = {"maj": now_iso, "date": day.isoformat(), "fenetre_j": n_days, "source": client.source,
+           "magasins": [{"code": s["code"], "label": s["label"]} for s in (choisis or CONFIG["stores"])],
            "factures": sorted(resultats, key=lambda r: (r["date"], r["documentNo"] or ""), reverse=True),
            "avoirs_non_rattaches": [{"documentNo": a.get("documentNo"), "fournisseur": _ref(a.get("businessPartner")),
                                      "date": str(a.get("invoiceDate") or "")[:10], "montant_ht": r2(abs(num(a.get("netAmount"))))}

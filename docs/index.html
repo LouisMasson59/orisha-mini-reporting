@@ -845,9 +845,9 @@ function renderAdmin(){
   if(!S.orgs){ document.getElementById("aTable").innerHTML = `<div class="empty">Liste des magasins pas encore disponible : cliquez sur « Relire les magasins Openbravo ».</div>`; return; }
   document.getElementById("aSub").textContent = `Choisissez les magasins proposés dans chaque onglet. Liste Openbravo relue le ${new Date(S.orgs.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} (chaque nuit ou avec le bouton).`;
   const all = document.getElementById("aAll").checked;
-  const rows = adminRows().filter(r => all || r.o.magasin || r.o.entrepot || r.e.ventes || r.e.stocks || r.e.reappro);
+  const rows = adminRows().filter(r => all || r.o.magasin || r.o.entrepot || r.e.ventes || r.e.stocks || r.e.reappro || r.e.factures);
   const cb = (r,k) => `<input type="checkbox" data-k="${k}" ${r.e[k]?"checked":""} ${r.o.entrepot && k!=="stocks" ? "disabled" : ""}>`;
-  document.getElementById("aTable").innerHTML = `<table><tr><th>Code</th><th>Organisation Openbravo</th><th>Libellé affiché</th><th>Entrepôt</th><th>Type</th><th class="n">Couleur</th><th>Valorisation</th><th class="n">Ventes</th><th class="n">Stocks</th><th class="n">Réappro</th><th>Préfixe des commandes</th></tr>${
+  document.getElementById("aTable").innerHTML = `<table><tr><th>Code</th><th>Organisation Openbravo</th><th>Libellé affiché</th><th>Entrepôt</th><th>Type</th><th class="n">Couleur</th><th>Valorisation</th><th class="n">Ventes</th><th class="n">Stocks</th><th class="n">Réappro</th><th class="n">Factures</th><th>Préfixe des commandes</th></tr>${
     rows.map(r => { const whs = [...new Set([...(r.o.entrepots||[]), r.e.warehouse].filter(Boolean))];
       return `<tr data-org="${esc(r.o.entrepot ? "WH:"+r.o.code : r.o.code)}"><td>${esc(r.o.code)}${r.e.code!==r.o.code?`<div class="maj">historique : ${esc(r.e.code)}</div>`:""}</td>
         <td>${esc(r.o.nom||"")}<div class="maj">${r.o.absent?'<span class="st crit">introuvable dans Openbravo</span>':esc(r.o.parent||"")}</div></td>
@@ -856,7 +856,7 @@ function renderAdmin(){
         <td>${r.o.entrepot ? "Entrepôt" : `<select data-k="type">${["Magasin","Web"].map(t=>`<option ${t===r.e.type?"selected":""}>${t}</option>`).join("")}</select>`}</td>
         <td class="n"><input type="color" data-k="couleur" value="${r.e.couleur || storeColor(r.e.code)}" title="Couleur dans les graphiques"></td>
         <td><select data-k="valorisation">${[["PMP","PMP"],["DPA","Dernier prix d'achat"]].map(([v,t])=>`<option value="${v}" ${(r.e.valorisation||"PMP")===v?"selected":""}>${t}</option>`).join("")}</select></td>
-        <td class="n">${cb(r,"ventes")}</td><td class="n">${cb(r,"stocks")}</td><td class="n">${cb(r,"reappro")}</td>
+        <td class="n">${cb(r,"ventes")}</td><td class="n">${cb(r,"stocks")}</td><td class="n">${cb(r,"reappro")}</td><td class="n">${cb(r,"factures")}</td>
         <td><input type="text" data-k="prefixe_commande" value="${esc(r.e.prefixe_commande||"")}" placeholder="ex. FR11-PO-" style="width:110px" ${r.e.reappro?"":"disabled"}></td></tr>`; }).join("")}</table>`;
 }
 document.getElementById("aTable").addEventListener("change", e => {
@@ -878,9 +878,9 @@ document.getElementById("btnOrgs").onclick = async () => {
 };
 document.getElementById("btnSaveAdmin").onclick = async () => {
   if(!ghToken()) return openGh();
-  const ms = adminRows().map(r=>r.e).filter(e => e.ventes || e.stocks || e.reappro || e.type==="Entrepôt")
+  const ms = adminRows().map(r=>r.e).filter(e => e.ventes || e.stocks || e.reappro || e.factures || e.type==="Entrepôt")
     .map(e => ({code:e.code, search_key:e.search_key, api_name:e.api_name, label:e.label||e.api_name, warehouse:e.warehouse, type:e.type,
-                ventes:!!e.ventes, stocks:!!e.stocks, reappro:!!e.reappro, couleur:e.couleur || undefined, valorisation:e.valorisation || "PMP",
+                ventes:!!e.ventes, stocks:!!e.stocks, reappro:!!e.reappro, factures:!!e.factures, couleur:e.couleur || undefined, valorisation:e.valorisation || "PMP",
                 prefixe_commande:e.reappro ? (e.prefixe_commande || `${e.code}-PO-`) : undefined}));
   if(!ms.some(m=>m.ventes||m.stocks)) return aMsg("ko", "Cochez au moins un magasin pour les ventes ou les stocks.");
   const sansEnt = ms.filter(m=>!m.warehouse); if(sansEnt.length) return aMsg("ko", `Entrepôt manquant : ${sansEnt.map(m=>esc(m.label)).join(", ")}`);
@@ -903,9 +903,15 @@ function tabStores(tab){
   const known = new Set(a.map(m=>m.code)), ok = new Set(a.filter(m=>m[tab]).map(m=>m.code));
   return base.filter(c => !known.has(c) || ok.has(c));   // les entrepôts hors administration (central) restent visibles
 }
+function factStores(){  // magasins cochés « Factures » dans l'Administration (sinon ceux présents dans le contrôle) + non rattachées
+  const a = (((S.admin||{}).magasins)||[]).filter(m => m.factures).map(m => m.code);
+  const data = ((S.fact||{}).factures||[]).map(f => f.magasin).filter(Boolean);
+  const codes = a.length ? a : [...new Set(data)].sort();
+  return ((S.fact||{}).factures||[]).some(f => !f.magasin) ? [...codes, "_"] : codes;
+}
 function fillStoreSelect(){
   if(!S.meta) return;
-  const codes = S.tab==="factures" ? [...new Set(((S.fact||{}).factures||[]).map(f => f.magasin || "_"))].sort() : tabStores(S.tab==="stocks" ? "stocks" : "ventes");
+  const codes = S.tab==="factures" ? factStores() : tabStores(S.tab==="stocks" ? "stocks" : "ventes");
   if(S.store!=="ALL" && !codes.includes(S.store)) S.store = "ALL";
   document.getElementById("fStore").innerHTML = `<option value="ALL">Tous les magasins</option>` + codes.map(c=>`<option value="${esc(c)}" ${c===S.store?"selected":""}>${c==="_" ? "Non rattaché" : esc(storeLabel(c))}</option>`).join("");
 }
@@ -924,14 +930,16 @@ const decOf = f => ((S.factDec||{}).decisions||{})[f.id] || null;
 function fStatut(f){ if(f.statut!=="ecart") return f.statut; const d = decOf(f); return (d && d.statut) || f.statut_auto || "ouvert"; }
 function factRows(){
   const t = FC.txt.trim().toLowerCase();
-  return ((S.fact||{}).factures||[]).filter(f => FC.statut.has(fStatut(f)) && (S.store==="ALL" || (f.magasin||"_")===S.store) && (!FC.four || f.fournisseur===FC.four)
+  const choisis = new Set((((S.admin||{}).magasins)||[]).filter(m => m.factures).map(m => m.code));
+  return ((S.fact||{}).factures||[]).filter(f => FC.statut.has(fStatut(f)) && (S.store==="ALL" ? (!choisis.size || !f.magasin || choisis.has(f.magasin)) : (f.magasin||"_")===S.store) && (!FC.four || f.fournisseur===FC.four)
     && (!t || [f.documentNo, f.commande, f.fournisseur_nom, ...f.ecarts.map(e=>e.nom+" "+e.sk)].join(" ").toLowerCase().includes(t)));
 }
 function renderFactures(){
   const F = S.fact;
   document.querySelectorAll("#tab-factures > .card").forEach(c => c.classList.toggle("hidden", !F));
   if(!F){ document.getElementById("tilesFact").innerHTML = `<div class="card empty" style="grid-column:1/-1">Pas encore de contrôle : il tourne chaque nuit, ou avec « Contrôler maintenant ».</div>`; return; }
-  const all = F.factures.filter(f => S.store==="ALL" || (f.magasin||"_")===S.store), st = all.map(fStatut);
+  const choisis = new Set((((S.admin||{}).magasins)||[]).filter(m => m.factures).map(m => m.code));
+  const all = F.factures.filter(f => (S.store==="ALL" ? (!choisis.size || !f.magasin || choisis.has(f.magasin)) : (f.magasin||"_")===S.store)), st = all.map(fStatut);
   const sum = (arr, k) => arr.reduce((a,f)=>a+(f[k]||0),0);
   const lit = all.filter((f,i)=>["ouvert","avoir_demande"].includes(st[i])), ok = all.filter((f,i)=>st[i]==="conforme");
   const avRecu = all.reduce((a,f)=>a+(f.avoir_recu||0),0), aver = all.filter((f,i)=>st[i]==="a_verifier");

@@ -29,6 +29,8 @@ def _apply_admin(cfg: dict) -> None:
         cfg["stores"] = stores
     cfg.setdefault("reappro", {})["magasins"] = [
         dict(base(m), prefixe_commande=m.get("prefixe_commande") or f"{m['code']}-PO-") for m in ms if m.get("reappro")]
+    # contrôle de factures : magasins cochés « Factures » (si aucun n'est coché, tous les magasins sont contrôlés)
+    cfg["factures_magasins"] = [base(m) for m in ms if m.get("factures")]
 
 
 _apply_admin(CONFIG)
