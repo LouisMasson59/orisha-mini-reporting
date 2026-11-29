@@ -93,6 +93,7 @@ def write_meta(source: str) -> None:
     meta.update({
         "maj": now_local().isoformat(timespec="seconds"),
         "source": source,
+        "openbravo_ui": CONFIG.get("openbravo_ui"),
         "magasins": [{"code": s["code"], "label": s["label"], "type": s["type"],
                       "ventes": s.get("ventes", True), "stocks": s.get("stocks", True)} for s in CONFIG["stores"]],
         "entrepots": [{"code": s["code"], "label": s["label"], "type": s.get("type", "Entrepôt")} for s in CONFIG.get("stock_extra", [])],

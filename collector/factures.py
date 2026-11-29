@@ -18,7 +18,7 @@ from collections import defaultdict
 from datetime import date, timedelta
 
 from . import refs as R
-from .store import CONFIG, load_json, num, r2, save_json
+from .store import CONFIG, DATA, load_json, num, r2, save_json
 
 DEFAUT_TOL = {"prix_pct": 2.0, "montant_facture": 5.0, "quantite": 0.0}
 
@@ -59,7 +59,7 @@ def collect(client, refs: dict, day: date, now_iso: str) -> dict:
 
     # commandes et réceptions concernées (fenêtre élargie : la commande précède la facture)
     docs = sorted({str(i.get("order") or i.get("orderReference") or "") for i in factures} - {""})
-    prix_cde, qte_cde, mag_cde = {}, defaultdict(float), {}
+    prix_cde, qte_cde, mag_cde, info_cde = {}, defaultdict(float), {}, {}
     org_code, wh_code = {}, {}
     choisis = CONFIG.get("factures_magasins") or []
     for s in (choisis or CONFIG["stores"]):
@@ -75,18 +75,29 @@ def collect(client, refs: dict, day: date, now_iso: str) -> dict:
         except SystemExit:
             orders = []
         for o in orders:
+            info_cde[o.get("documentNo")] = {"id": o.get("id"), "date": str(o.get("orderDate") or "")[:10]}
             mag_cde[o.get("documentNo")] = wh_code.get(str(_ref(o.get("warehouse")) or "").strip().lower()) or org_code.get(str(_ref(o.get("organization"))))
             for l in o.get("lines") or []:
                 sk = R.sk_of(refs, l)
                 prix_cde[(o.get("documentNo"), sk)] = num(l.get("netUnitPrice")) or num(l.get("unitPrice"))
                 qte_cde[(o.get("documentNo"), sk)] += num(l.get("orderedQuantity"))
-    recu = defaultdict(float)
+    # heure de réception : journal des mouvements de stock (valorisation), par ligne de réception
+    heure = {}
+    for f in (DATA / "valo").glob("*.json") if (DATA / "valo").exists() else []:
+        for m in (load_json(f"valo/{f.name}", {}) or {}).get("mouvements", {}).values():
+            if len(m) > 5 and m[5]:
+                heure[m[5]] = m[1]
+    recu, receptions = defaultdict(float), defaultdict(list)
     for g in _par_tranches(client, "ShipmentInOut/goodsReceiptByMovementDateRange", d0 - timedelta(days=90), day):
         if g.get("isSale") is True or str(g.get("orderDocumentNo") or "") not in docs:
             continue
         sens = -1 if g.get("isReturn") else 1
         for l in g.get("lines") or []:
-            recu[(g.get("orderDocumentNo"), R.sk_of(refs, l))] += sens * num(l.get("movementQuantity"))
+            k = (g.get("orderDocumentNo"), R.sk_of(refs, l))
+            recu[k] += sens * num(l.get("movementQuantity"))
+            h = str(heure.get(l.get("id")) or "")
+            receptions[k].append({"doc": g.get("documentNo"), "id": g.get("id"), "date": str(g.get("movementDate") or "")[:10],
+                                  "heure": h[11:16] if len(h) >= 16 else None, "qte": r2(sens * num(l.get("movementQuantity")))})
 
     noms_f = refs.get("fournisseurs", {})
 
@@ -96,7 +107,7 @@ def collect(client, refs: dict, day: date, now_iso: str) -> dict:
         sup = _ref(inv.get("businessPartner"))
         tol = tolerances(sup)
         doc = str(inv.get("order") or inv.get("orderReference") or "")
-        ecarts, conteste = [], 0.0
+        ecarts, conteste, lignes = [], 0.0, []
         for l in inv.get("lines") or []:
             sk = R.sk_of(refs, l)
             if R.non_stocke(refs, sk) and not doc:
@@ -104,10 +115,17 @@ def collect(client, refs: dict, day: date, now_iso: str) -> dict:
             q = num(l.get("invoicedQuantity"))
             pf = num(l.get("unitPrice")) or num(l.get("netUnitPrice"))
             nom = R.product_name(refs, sk, (l.get("product_info") or {}).get("name") or l.get("product"))
+            n_ec = len(ecarts)
+            # vue 3 voies : commande / réceptions / facture, pour chaque ligne (écart ou non)
+            ligne = {"sk": sk, "nom": nom, "cde_qte": r2(qte_cde.get((doc, sk), 0)) if doc else None, "cde_prix": r2(prix_cde.get((doc, sk), 0)) if doc else None,
+                     "recu": r2(recu.get((doc, sk), 0)), "receptions": receptions.get((doc, sk), []), "fac_qte": r2(q), "fac_prix": r2(pf),
+                     "montant": r2(q * pf), "ecarts": []}
+            lignes.append(ligne)
             if not doc or (doc, sk) not in prix_cde:
                 ecarts.append({"type": "non_commande" if doc else "sans_commande", "sk": sk, "nom": nom, "qte": r2(q), "prix_facture": r2(pf),
                                "montant": r2(q * pf), "detail": "article absent de la commande" if doc else "facture sans commande rattachée"})
                 conteste += q * pf if doc else 0.0  # sans commande : à vérifier, pas contesté d'office
+                ligne["ecarts"] = [ecarts[-1]["type"]]
                 continue
             pc = prix_cde[(doc, sk)]
             if pc and pf > pc * (1 + tol["prix_pct"] / 100) + 1e-9:
@@ -125,6 +143,7 @@ def collect(client, refs: dict, day: date, now_iso: str) -> dict:
                                "commande": r2(qte_cde.get((doc, sk), 0)), "prix_facture": r2(pf), "montant": r2(ex * pf),
                                "detail": f"facturé {deja + q:g} (cumul), reçu {recu_q:g}"})
                 conteste += ex * pf
+            ligne["ecarts"] = [e["type"] for e in ecarts[n_ec:]]
         if not ecarts:
             statut = "conforme"
         elif conteste <= 0:
@@ -142,7 +161,8 @@ def collect(client, refs: dict, day: date, now_iso: str) -> dict:
                     "date": max((str(p.get("paymentDate"))[:10] for p in inv.get("payments") or [] if isinstance(p, dict) and p.get("paymentDate")), default=None)}
         resultats.append({"id": inv.get("id") or inv.get("documentNo"), "documentNo": inv.get("documentNo"), "date": str(inv.get("invoiceDate") or "")[:10],
                           "magasin": mag_cde.get(doc) or org_code.get(org), "organisation": org, "fournisseur": sup, "fournisseur_nom": noms_f.get(sup) or sup,
-                          "commande": doc or None, "montant_ht": r2(num(inv.get("netAmount"))), "montant_ttc": r2(num(inv.get("grossAmount"))),
+                          "commande": doc or None, "commande_id": (info_cde.get(doc) or {}).get("id"), "commande_date": (info_cde.get(doc) or {}).get("date"),
+                          "lignes": lignes, "montant_ht": r2(num(inv.get("netAmount"))), "montant_ttc": r2(num(inv.get("grossAmount"))),
                           "statut": statut, "montant_conteste": r2(conteste), "ecarts": ecarts, "tolerances": tol, "avoirs": [],
                           "paiement": paiement})
 
@@ -171,7 +191,7 @@ def collect(client, refs: dict, day: date, now_iso: str) -> dict:
     if choisis:  # magasins choisis dans l'Administration ; les factures non rattachées restent visibles
         codes = {s["code"] for s in choisis}
         resultats = [r for r in resultats if r["magasin"] in codes or r["magasin"] is None]
-    res = {"maj": now_iso, "date": day.isoformat(), "fenetre_j": n_days, "source": client.source,
+    res = {"maj": now_iso, "date": day.isoformat(), "fenetre_j": n_days, "source": client.source, "openbravo_ui": CONFIG.get("openbravo_ui"),
            "magasins": [{"code": s["code"], "label": s["label"]} for s in (choisis or CONFIG["stores"])],
            "factures": sorted(resultats, key=lambda r: (r["date"], r["documentNo"] or ""), reverse=True),
            "avoirs_non_rattaches": [{"documentNo": a.get("documentNo"), "fournisseur": _ref(a.get("businessPartner")),

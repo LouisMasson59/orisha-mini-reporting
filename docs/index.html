@@ -74,6 +74,11 @@
   .pg:disabled{opacity:.35;cursor:default}
   .pg-gap{color:var(--muted);padding:0 4px}
   .pager .maj{margin-left:10px}
+  table.tri{table-layout:fixed;width:100%} table.tri td{vertical-align:top}
+  tr.tri-ko td{background:#fdf3f6}
+  .tri-head{display:flex;gap:28px;font-size:13px;margin:4px 0 6px;color:var(--ink2)}
+  a.oblink{color:var(--violet);text-decoration:none;border-bottom:1px dotted var(--violet2)} a.oblink:hover{border-bottom-style:solid}
+  .ob-ext{font-size:10px;margin-left:2px;opacity:.7}
   .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
   .tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .btn{font:600 14px Poppins,Calibri,sans-serif;border-radius:10px;padding:8px 14px;cursor:pointer;border:1px solid transparent}
@@ -498,7 +503,7 @@ function renderStocks(){
   document.getElementById("fournisseurs").innerHTML = f.length ? `<table><tr><th>Fournisseur</th><th>Secteur</th><th>Taux de service</th><th>Ponctualité</th><th class="n">Délai moyen</th><th class="n">Lignes en retard</th><th class="n">Valeur en retard</th><th class="n">Reste à livrer</th></tr>${f.map(x=>`<tr><td>${esc(x.fournisseur)}</td><td>${esc(x.secteur||"–")}</td><td>${status(x.taux_service_30j)}</td><td>${status(x.ponctualite_30j)}</td><td class="n">${x.delai_moyen_j==null?"–":n1.format(x.delai_moyen_j)+" j"}</td><td class="n">${n0.format(x.lignes_retard)}</td><td class="n">${eur0.format(x.valeur_retard||0)}</td><td class="n">${eur0.format(x.valeur_restante||0)}</td></tr>`).join("")}</table>` : `<div class="empty">Pas encore de données achats.</div>`;
 
   const rt = ((fm ? fm.retards : fo&&fo.retards)||[]).slice(0,10);
-  document.getElementById("retards").innerHTML = rt.length ? `<table><tr><th>Commande</th><th>Fournisseur</th><th>Produit</th><th class="n">Reste</th><th class="n">Retard</th></tr>${rt.map(x=>`<tr><td>${esc(x.doc)}</td><td>${esc(x.fournisseur)}</td><td>${esc(x.produit)}${x.sk?`<br><small style="color:var(--muted)">${esc(x.sk)}</small>`:""}</td><td class="n">${n0.format(x.qte_restante)}</td><td class="n"><span class="st ${x.jours_retard>14?'crit':'warn'}">${x.jours_retard>14?'✕':'!'} ${x.jours_retard} j</span></td></tr>`).join("")}</table>` : `<div class="empty">Aucune commande en retard</div>`;
+  document.getElementById("retards").innerHTML = rt.length ? `<table><tr><th>Commande</th><th>Fournisseur</th><th>Produit</th><th class="n">Reste</th><th class="n">Retard</th></tr>${rt.map(x=>`<tr><td>${obLink("commande_achat", x.id, x.doc)}</td><td>${esc(x.fournisseur)}</td><td>${esc(x.produit)}${x.sk?`<br><small style="color:var(--muted)">${esc(x.sk)}</small>`:""}</td><td class="n">${n0.format(x.qte_restante)}</td><td class="n"><span class="st ${x.jours_retard>14?'crit':'warn'}">${x.jours_retard>14?'✕':'!'} ${x.jours_retard} j</span></td></tr>`).join("")}</table>` : `<div class="empty">Aucune commande en retard</div>`;
 
   // Réceptions
   const rec = S.rec||[]; const end = (fo&&fo.date) || ph.date; const rd = []; for(let i=29;i>=0;i--) rd.push(addDays(end,-i));
@@ -535,6 +540,15 @@ async function loadAll(first){
   }
   render();
 }
+// ------------------------------------------------------------------ LIENS VERS OPENBRAVO
+// URL d'une fiche : <url>/?tabId=<onglet>&recordId=<identifiant interne du document> (onglets dans config.json > openbravo_ui)
+function obLink(kind, id, label){
+  const ui = (S.meta||{}).openbravo_ui || (S.fact||{}).openbravo_ui;
+  const tab = ui && ui.onglets && ui.onglets[kind];
+  if(!ui || !ui.url || !tab || !id) return esc(label || "–");
+  return `<a class="oblink" href="${esc(ui.url)}/?tabId=${encodeURIComponent(tab)}&recordId=${encodeURIComponent(id)}" target="_blank" rel="noopener" title="Ouvrir dans Openbravo">${esc(label)}<span class="ob-ext">↗</span></a>`;
+}
+
 // ------------------------------------------------------------------ PAGINATION
 function pagerHtml(total, page, size, key){
   const n = Math.ceil(total / size); if(n <= 1) return "";
@@ -639,7 +653,7 @@ function renderReappro(){
 function renderGrid(){
   const rows = filtered(); RF.page = Math.min(RF.page, Math.max(1, Math.ceil(rows.length/RF.size)));
   const shown = rows.slice((RF.page-1)*RF.size, RF.page*RF.size);
-  const cmdTxt = l => (l.commandes||[]).map(c=>`${esc(c.doc)} · ${n0.format(c.qte)} le ${c.date_prevue?shortDate(c.date_prevue):"?"}${c.retard?' <span class="st crit">retard</span>':''}`).join("<br>");
+  const cmdTxt = l => (l.commandes||[]).map(c=>`${obLink("commande_achat", c.id, c.doc)} · ${n0.format(c.qte)} le ${c.date_prevue?shortDate(c.date_prevue):"?"}${c.retard?' <span class="st crit">retard</span>':''}`).join("<br>");
   const allOn = shown.length && shown.every(l=>S.sel[l.sk].on);
   document.getElementById("propLignes").innerHTML = rows.length ? `<table><tr><th><input type="checkbox" id="selAll" ${allOn?"checked":""} title="Tout cocher (lignes affichées)"></th><th>Statut</th><th>Article</th><th class="n">Stock</th><th class="n">En commande</th><th class="n">Mini / Maxi</th><th>Fournisseur</th><th class="n">Qté</th><th class="n">Livraison</th><th class="n">Montant HT</th></tr>${
     shown.map(l=>{ const [c,t] = RSTAT[l.statut], k = lineCalc(l), alts = l.alternatives||[];
@@ -957,8 +971,8 @@ function renderFactures(){
   const shown = rows.slice((FC.page-1)*FC.size, FC.page*FC.size);
   document.getElementById("factTable").innerHTML = rows.length ? `<table><tr><th></th><th>Date</th><th>Facture</th><th>Fournisseur</th><th>Commande</th><th>Magasin</th><th class="n">Montant HT</th><th>Statut</th><th class="n">Contesté</th><th>Paiement</th></tr>${
     shown.map(f => { const s = fStatut(f), [c,t] = FSTAT[s]||["warn",s], op = FC.open.has(f.id), d = decOf(f);
-      return `<tr data-f="${esc(f.id)}" class="fRow" style="cursor:pointer"><td>${f.ecarts.length?(op?"▾":"▸"):""}</td><td>${shortDate(f.date)}</td><td>${esc(f.documentNo||"")}</td><td>${esc(f.fournisseur_nom||"")}</td>
-        <td>${esc(f.commande||"–")}</td><td>${f.magasin?esc(storeLabel(f.magasin)):"–"}</td><td class="n">${eur2.format(f.montant_ht||0)}</td>
+      return `<tr data-f="${esc(f.id)}" class="fRow" style="cursor:pointer"><td>${f.ecarts.length?(op?"▾":"▸"):""}</td><td>${shortDate(f.date)}</td><td>${obLink("facture_achat", f.id, f.documentNo||"")}</td><td>${esc(f.fournisseur_nom||"")}</td>
+        <td>${f.commande ? obLink("commande_achat", f.commande_id, f.commande) : "–"}</td><td>${f.magasin?esc(storeLabel(f.magasin)):"–"}</td><td class="n">${eur2.format(f.montant_ht||0)}</td>
         <td><span class="st ${c}">${t}</span>${d&&d.commentaire?`<div class="maj">${esc(d.commentaire).slice(0,60)}</div>`:""}</td><td class="n">${f.montant_conteste?eur2.format(f.montant_conteste):"–"}</td><td>${payHtml(f)}</td></tr>`
         + (op ? `<tr class="fDet"><td></td><td colspan="9">${factDetail(f)}</td></tr>` : ""); }).join("")}</table>`
     : `<div class="empty">Aucune facture ne correspond aux filtres.</div>`;
@@ -971,9 +985,27 @@ function payHtml(f){
   const late = p.echeance && p.echeance < (S.fact.date||"");
   return `<span class="st ${late?"warn":""}">À payer</span>${p.echeance?`<div class="maj">${late?"échue le":"échéance"} ${shortDate(p.echeance)}</div>`:""}`;
 }
+function triWay(f){
+  // commande / réception(s) / facture, ligne à ligne ; colonnes de largeur fixe pour un alignement identique d'une facture à l'autre
+  const ec = {}; f.ecarts.forEach(e => { (ec[e.sk] = ec[e.sk] || []).push(e); });
+  const head = `<div class="tri-head"><span>Commande ${f.commande ? obLink("commande_achat", f.commande_id, f.commande) : "–"}${f.commande_date?` du ${shortDate(f.commande_date)}`:""}</span>
+    <span>Facture ${obLink("facture_achat", f.id, f.documentNo)} du ${shortDate(f.date)}</span></div>`;
+  const recTxt = l => (l.receptions||[]).length ? l.receptions.map(r => `${obLink("reception", r.id, r.doc)} · ${shortDate(r.date)}${r.heure?` ${r.heure}`:""} · <b>${n0.format(r.qte)}</b>`).join("<br>") : `<span class="maj">aucune réception</span>`;
+  const chip = e => e.type==="prix" ? `<span class="st crit">Prix +${n1.format(e.ecart_pct)} %</span>` : e.type==="quantite" ? `<span class="st crit">Facturé non reçu : ${n0.format(e.qte)}</span>`
+    : `<span class="st warn">${ETYPE[e.type]||e.type}</span>`;
+  return head + `<table class="tri"><colgroup><col style="width:24%"><col style="width:14%"><col style="width:26%"><col style="width:14%"><col style="width:13%"><col style="width:9%"></colgroup>
+    <tr><th>Article</th><th class="n">Commande</th><th>Réception(s)</th><th class="n">Facture</th><th>Écart</th><th class="n">Montant écart</th></tr>${
+    f.lignes.map(l => { const es = ec[l.sk] || [];
+      return `<tr class="${es.length?"tri-ko":""}"><td>${esc(l.nom)}<div class="maj">${esc(l.sk)}</div></td>
+        <td class="n">${l.cde_qte!=null ? `${n0.format(l.cde_qte)} × ${eur2.format(l.cde_prix)}` : "–"}</td>
+        <td>${recTxt(l)}${(l.receptions||[]).length>1?`<div class="maj">total reçu ${n0.format(l.recu)}</div>`:""}</td>
+        <td class="n">${n0.format(l.fac_qte)} × ${eur2.format(l.fac_prix)}</td>
+        <td>${es.length ? es.map(chip).join(" ") : '<span class="st good">OK</span>'}</td>
+        <td class="n">${es.length ? eur2.format(es.reduce((a,e)=>a+e.montant,0)) : "–"}</td></tr>`; }).join("")}</table>`;
+}
 function factDetail(f){
   const d = decOf(f) || {}, s = fStatut(f);
-  const lignes = `<table><tr><th>Écart</th><th>Article</th><th class="n">Qté</th><th>Détail</th><th class="n">Montant</th></tr>${f.ecarts.map(e=>`<tr><td>${ETYPE[e.type]||e.type}</td><td>${esc(e.nom||e.sk)}<div class="maj">${esc(e.sk||"")}</div></td><td class="n">${n0.format(e.qte)}</td><td>${esc(e.detail)}${e.ecart_pct!=null?` (+${n1.format(e.ecart_pct)} %)`:""}</td><td class="n">${eur2.format(e.montant)}</td></tr>`).join("")}</table>`;
+  const lignes = f.lignes ? triWay(f) : `<table class="tri"><tr><th>Écart</th><th>Article</th><th class="n">Qté</th><th>Détail</th><th class="n">Montant</th></tr>${f.ecarts.map(e=>`<tr><td>${ETYPE[e.type]||e.type}</td><td>${esc(e.nom||e.sk)}<div class="maj">${esc(e.sk||"")}</div></td><td class="n">${n0.format(e.qte)}</td><td>${esc(e.detail)}</td><td class="n">${eur2.format(e.montant)}</td></tr>`).join("")}</table>`;
   const av = (f.avoirs||[]).length ? `<div class="maj" style="margin-top:6px">Avoir(s) rattaché(s) : ${f.avoirs.map(a=>`${esc(a.documentNo)} du ${shortDate(a.date)} · ${eur2.format(a.montant_ht)}`).join(" ; ")}</div>` : "";
   const tol = f.tolerances ? `<div class="maj">Tolérances appliquées : prix ±${n1.format(f.tolerances.prix_pct)} %, ${eur2.format(f.tolerances.montant_facture)} par facture, quantité ${n0.format(f.tolerances.quantite)}</div>` : "";
   const form = f.statut==="ecart" || f.statut==="a_verifier" ? `<div class="rfilters" style="margin-top:8px">

@@ -151,7 +151,7 @@ def commandes_ouvertes(client, refs: dict, orders: list, day: date, adresses: di
             e = out[sk]
             e["qte"] += rest
             e["retard"] |= late
-            e["docs"].append({"doc": o.get("documentNo"), "fournisseur": _key(o.get("businessPartner")), "qte": r2(rest), "date_prevue": due, "retard": late})
+            e["docs"].append({"doc": o.get("documentNo"), "id": o.get("id"), "fournisseur": _key(o.get("businessPartner")), "qte": r2(rest), "date_prevue": due, "retard": late})
     return out, docs
 
 

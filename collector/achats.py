@@ -75,7 +75,7 @@ def collect(client, refs: dict, day: date, now_iso: str) -> None:
                     if due and due < day:
                         s["lignes_retard"] += 1
                         s["valeur_retard"] += rest * price
-                        retards.append({"doc": o.get("documentNo"), "fournisseur": bp, "produit": R.product_name(refs, sk, pi.get("name")), "sk": sk,
+                        retards.append({"doc": o.get("documentNo"), "id": o.get("id"), "fournisseur": bp, "produit": R.product_name(refs, sk, pi.get("name")), "sk": sk,
                                         "qte_restante": r2(rest), "valeur": r2(rest * price), "date_prevue": due.isoformat(), "jours_retard": (day - due).days})
                 if due and day - timedelta(days=30) <= due < day:
                     s["cmd_30"] += ordered

@@ -109,5 +109,15 @@
     },
     "max_lectures_articles": 1500,
     "max_lignes_ok": 5000
+  },
+  "openbravo_ui": {
+    "url": "https://prw.prs.cloud.openbravo.com/openbravo",
+    "onglets": {
+      "commande_achat": "294",
+      "reception": "296",
+      "facture_achat": "290",
+      "commande_vente": "186",
+      "facture_vente": "263"
+    }
   }
 }
