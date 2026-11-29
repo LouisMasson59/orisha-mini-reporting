@@ -1,5 +1,5 @@
 {
-  "maj": "2026-11-27T20:37:14.978Z",
+  "maj": "2026-11-29T13:00:30.081Z",
   "mdp_sha256": "158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab",
   "magasins": [
     {
@@ -12,6 +12,8 @@
       "ventes": true,
       "stocks": true,
       "reappro": true,
+      "factures": true,
+      "valorisation": "PMP",
       "prefixe_commande": "0001-PO-"
     },
     {
@@ -23,7 +25,9 @@
       "type": "Magasin",
       "ventes": true,
       "stocks": true,
-      "reappro": false
+      "reappro": false,
+      "factures": true,
+      "valorisation": "PMP"
     },
     {
       "code": "0003",
@@ -34,7 +38,9 @@
       "type": "Magasin",
       "ventes": true,
       "stocks": true,
-      "reappro": false
+      "reappro": false,
+      "factures": true,
+      "valorisation": "PMP"
     },
     {
       "code": "0011",
@@ -46,6 +52,8 @@
       "ventes": true,
       "stocks": true,
       "reappro": true,
+      "factures": true,
+      "valorisation": "PMP",
       "prefixe_commande": "FR11-PO-"
     },
     {
@@ -57,7 +65,22 @@
       "type": "Web",
       "ventes": true,
       "stocks": true,
-      "reappro": false
+      "reappro": false,
+      "factures": true,
+      "valorisation": "PMP"
+    },
+    {
+      "code": "France",
+      "search_key": "France",
+      "api_name": "France",
+      "label": "France",
+      "warehouse": "CW",
+      "type": "Magasin",
+      "ventes": false,
+      "stocks": false,
+      "reappro": false,
+      "factures": true,
+      "valorisation": "PMP"
     },
     {
       "code": "CW",
@@ -68,7 +91,9 @@
       "type": "Entrepôt",
       "ventes": false,
       "stocks": true,
-      "reappro": false
+      "reappro": false,
+      "factures": false,
+      "valorisation": "PMP"
     },
     {
       "code": "TRA",
@@ -79,7 +104,9 @@
       "type": "Entrepôt",
       "ventes": false,
       "stocks": true,
-      "reappro": false
+      "reappro": false,
+      "factures": false,
+      "valorisation": "PMP"
     }
   ]
 }
