@@ -1310,8 +1310,12 @@ function sirenOB(code){  // SIREN lu dans Openbravo (n° fiscal de l'organisatio
 function renderCpt(){
   const C = S.cptEdit = S.cptEdit || (() => { const c = JSON.parse(JSON.stringify(CPT_DEF)); const s = S.cpt || {};
     Object.keys(s).forEach(k => { if(typeof s[k]==="object" && s[k] && typeof c[k]==="object") Object.assign(c[k], s[k]); else if(s[k]!=null) c[k] = s[k]; }); return c; })();
-  const secteurs = [...new Set([...Object.keys((S.photo||{}).magasins ? Object.values(S.photo.magasins).flatMap(m=>Object.keys(m.secteurs||{})) : []),
-    ...Object.keys(C.ventes), ...Object.keys(C.achats)].filter(k => k!=="_defaut"))].sort();
+  // secteurs = noms réels : photo de stock + valorisation + secteurs signalés par le dernier FEC + secteurs déjà paramétrés
+  const secteurs = [...new Set([
+    ...Object.values(((S.photo||{}).magasins)||{}).flatMap(m => Object.keys(m.secteurs||{})),
+    ...Object.values(((S.valo||{}).magasins)||{}).flatMap(m => Object.keys(m.secteurs||{})),
+    ...((S.fec||{}).non_parametres||[]).map(x => x.cle.split(":")).filter(([t]) => t==="ventes"||t==="achats").map(([,k]) => k),
+    ...Object.keys(C.ventes), ...Object.keys(C.achats)].filter(k => k && k!=="_defaut" && !/^\d+$/.test(k)))].sort((a,b) => a.localeCompare(b,"fr"));
   ((S.fec||{}).non_parametres||[]).forEach(x => { const [t,k] = x.cle.split(":"); if(t==="paiements" && !(k in C.paiements)) C.paiements[k] = ""; });
   const inp = (path, v, ph) => `<input type="text" data-cp="${esc(path)}" value="${esc(v||"")}" placeholder="${esc(ph||"")}" style="width:100px">`;
   const sec = t => `<table><tr><th>Secteur</th><th>Compte</th></tr><tr><td><i>Par défaut</i></td><td>${inp(t+"._defaut", C[t]._defaut)}</td></tr>${secteurs.map(s=>`<tr><td>${esc(s)}</td><td>${inp(t+"."+s, C[t][s], C[t]._defaut)}</td></tr>`).join("")}</table>`;
