@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<comptabilite>
+  <exercice>
+    <DateCloture>2026-11-30</DateCloture>
+    <journal>
+      <JournalCode>HA</JournalCode>
+      <JournalLib>Achats</JournalLib>
+      <ecriture>
+        <EcritureNum>HA202611-00001</EcritureNum>
+        <EcritureDate>2026-11-06</EcritureDate>
+        <EcritureLib>Facture SportEquip Distribution 10000003</EcritureLib>
+        <PieceRef>10000003</PieceRef>
+        <PieceDate>2026-11-06</PieceDate>
+        <ValidDate>2026-12-02</ValidDate>
+        <ligne>
+          <CompteNum>445660</CompteNum>
+          <CompteLib>TVA déductible sur biens et services</CompteLib>
+          <Debit>789.23</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>607000</CompteNum>
+          <CompteLib>Achats de marchandises</CompteLib>
+          <Debit>3946.14</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>401000</CompteNum>
+          <CompteLib>Fournisseurs</CompteLib>
+          <CompAuxNum>SUP-SPORTEQUIP</CompAuxNum>
+          <CompAuxLib>SportEquip Distribution</CompAuxLib>
+          <Credit>4735.37</Credit>
+        </ligne>
+      </ecriture>
+    </journal>
+    <journal>
+      <JournalCode>VE</JournalCode>
+      <JournalLib>Ventes caisse</JournalLib>
+      <ecriture>
+        <EcritureNum>VE202611-00001</EcritureNum>
+        <EcritureDate>2026-11-03</EcritureDate>
+        <EcritureLib>Ventes caisse Villeneuve d'Ascq du 2026-11-03 (4 tickets)</EcritureLib>
+        <PieceRef>Z-0001-20261103</PieceRef>
+        <PieceDate>2026-11-03</PieceDate>
+        <ValidDate>2026-12-02</ValidDate>
+        <ligne>
+          <CompteNum>511500</CompteNum>
+          <CompteLib>Cartes bancaires à encaisser</CompteLib>
+          <Debit>44.97</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>419100</CompteNum>
+          <CompteLib>Clients - avances (cartes cadeaux, avoirs)</CompteLib>
+          <Credit>25.00</Credit>
+        </ligne>
+        <ligne>
+          <CompteNum>445712</CompteNum>
+          <CompteLib>TVA collectée 20 %</CompteLib>
+          <Credit>3.33</Credit>
+        </ligne>
+        <ligne>
+          <CompteNum>707000</CompteNum>
+          <CompteLib>Ventes de marchandises</CompteLib>
+          <Credit>16.64</Credit>
+        </ligne>
+      </ecriture>
+      <ecriture>
+        <EcritureNum>VE202611-00002</EcritureNum>
+        <EcritureDate>2026-11-05</EcritureDate>
+        <EcritureLib>Ventes caisse Villeneuve d'Ascq du 2026-11-05 (4 tickets)</EcritureLib>
+        <PieceRef>Z-0001-20261105</PieceRef>
+        <PieceDate>2026-11-05</PieceDate>
+        <ValidDate>2026-12-02</ValidDate>
+        <ligne>
+          <CompteNum>511500</CompteNum>
+          <CompteLib>Cartes bancaires à encaisser</CompteLib>
+          <Debit>238.99</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>445712</CompteNum>
+          <CompteLib>TVA collectée 20 %</CompteLib>
+          <Credit>39.83</Credit>
+        </ligne>
+        <ligne>
+          <CompteNum>707000</CompteNum>
+          <CompteLib>Ventes de marchandises</CompteLib>
+          <Credit>199.16</Credit>
+        </ligne>
+      </ecriture>
+      <ecriture>
+        <EcritureNum>VE202611-00003</EcritureNum>
+        <EcritureDate>2026-11-16</EcritureDate>
+        <EcritureLib>Ventes caisse Villeneuve d'Ascq du 2026-11-16 (1 tickets)</EcritureLib>
+        <PieceRef>Z-0001-20261116</PieceRef>
+        <PieceDate>2026-11-16</PieceDate>
+        <ValidDate>2026-12-02</ValidDate>
+        <ligne>
+          <CompteNum>511500</CompteNum>
+          <CompteLib>Cartes bancaires à encaisser</CompteLib>
+          <Debit>92.95</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>445712</CompteNum>
+          <CompteLib>TVA collectée 20 %</CompteLib>
+          <Credit>15.49</Credit>
+        </ligne>
+        <ligne>
+          <CompteNum>707000</CompteNum>
+          <CompteLib>Ventes de marchandises</CompteLib>
+          <Credit>77.46</Credit>
+        </ligne>
+      </ecriture>
+      <ecriture>
+        <EcritureNum>VE202611-00004</EcritureNum>
+        <EcritureDate>2026-11-18</EcritureDate>
+        <EcritureLib>Ventes caisse Villeneuve d'Ascq du 2026-11-18 (10 tickets)</EcritureLib>
+        <PieceRef>Z-0001-20261118</PieceRef>
+        <PieceDate>2026-11-18</PieceDate>
+        <ValidDate>2026-12-02</ValidDate>
+        <ligne>
+          <CompteNum>511500</CompteNum>
+          <CompteLib>Cartes bancaires à encaisser</CompteLib>
+          <Debit>407.72</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>445712</CompteNum>
+          <CompteLib>TVA collectée 20 %</CompteLib>
+          <Credit>67.95</Credit>
+        </ligne>
+        <ligne>
+          <CompteNum>707000</CompteNum>
+          <CompteLib>Ventes de marchandises</CompteLib>
+          <Credit>339.77</Credit>
+        </ligne>
+      </ecriture>
+      <ecriture>
+        <EcritureNum>VE202611-00005</EcritureNum>
+        <EcritureDate>2026-11-19</EcritureDate>
+        <EcritureLib>Ventes caisse Villeneuve d'Ascq du 2026-11-19 (5 tickets)</EcritureLib>
+        <PieceRef>Z-0001-20261119</PieceRef>
+        <PieceDate>2026-11-19</PieceDate>
+        <ValidDate>2026-12-02</ValidDate>
+        <ligne>
+          <CompteNum>511500</CompteNum>
+          <CompteLib>Cartes bancaires à encaisser</CompteLib>
+          <Debit>74.95</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>445712</CompteNum>
+          <CompteLib>TVA collectée 20 %</CompteLib>
+          <Credit>12.50</Credit>
+        </ligne>
+        <ligne>
+          <CompteNum>707000</CompteNum>
+          <CompteLib>Ventes de marchandises</CompteLib>
+          <Credit>62.45</Credit>
+        </ligne>
+      </ecriture>
+      <ecriture>
+        <EcritureNum>VE202611-00006</EcritureNum>
+        <EcritureDate>2026-11-20</EcritureDate>
+        <EcritureLib>Ventes caisse Villeneuve d'Ascq du 2026-11-20 (7 tickets)</EcritureLib>
+        <PieceRef>Z-0001-20261120</PieceRef>
+        <PieceDate>2026-11-20</PieceDate>
+        <ValidDate>2026-12-02</ValidDate>
+        <ligne>
+          <CompteNum>511500</CompteNum>
+          <CompteLib>Cartes bancaires à encaisser</CompteLib>
+          <Debit>164.71</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>419100</CompteNum>
+          <CompteLib>Clients - avances (cartes cadeaux, avoirs)</CompteLib>
+          <Credit>29.98</Credit>
+        </ligne>
+        <ligne>
+          <CompteNum>445712</CompteNum>
+          <CompteLib>TVA collectée 20 %</CompteLib>
+          <Credit>19.14</Credit>
+        </ligne>
+        <ligne>
+          <CompteNum>707000</CompteNum>
+          <CompteLib>Ventes de marchandises</CompteLib>
+          <Credit>115.59</Credit>
+        </ligne>
+      </ecriture>
+      <ecriture>
+        <EcritureNum>VE202611-00007</EcritureNum>
+        <EcritureDate>2026-11-23</EcritureDate>
+        <EcritureLib>Ventes caisse Villeneuve d'Ascq du 2026-11-23 (5 tickets)</EcritureLib>
+        <PieceRef>Z-0001-20261123</PieceRef>
+        <PieceDate>2026-11-23</PieceDate>
+        <ValidDate>2026-12-02</ValidDate>
+        <ligne>
+          <CompteNum>419100</CompteNum>
+          <CompteLib>Clients - avances (cartes cadeaux, avoirs)</CompteLib>
+          <Debit>29.98</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>511500</CompteNum>
+          <CompteLib>Cartes bancaires à encaisser</CompteLib>
+          <Debit>1358.35</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>530000</CompteNum>
+          <CompteLib>Caisse</CompteLib>
+          <Debit>20.00</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>445712</CompteNum>
+          <CompteLib>TVA collectée 20 %</CompteLib>
+          <Credit>218.04</Credit>
+        </ligne>
+        <ligne>
+          <CompteNum>707000</CompteNum>
+          <CompteLib>Ventes de marchandises</CompteLib>
+          <Credit>1190.29</Credit>
+        </ligne>
+      </ecriture>
+      <ecriture>
+        <EcritureNum>VE202611-00008</EcritureNum>
+        <EcritureDate>2026-11-24</EcritureDate>
+        <EcritureLib>Ventes caisse Villeneuve d'Ascq du 2026-11-24 (4 tickets)</EcritureLib>
+        <PieceRef>Z-0001-20261124</PieceRef>
+        <PieceDate>2026-11-24</PieceDate>
+        <ValidDate>2026-12-02</ValidDate>
+        <ligne>
+          <CompteNum>511500</CompteNum>
+          <CompteLib>Cartes bancaires à encaisser</CompteLib>
+          <Debit>270.94</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>419100</CompteNum>
+          <CompteLib>Clients - avances (cartes cadeaux, avoirs)</CompteLib>
+          <Credit>190.96</Credit>
+        </ligne>
+        <ligne>
+          <CompteNum>445712</CompteNum>
+          <CompteLib>TVA collectée 20 %</CompteLib>
+          <Credit>13.33</Credit>
+        </ligne>
+        <ligne>
+          <CompteNum>707000</CompteNum>
+          <CompteLib>Ventes de marchandises</CompteLib>
+          <Credit>66.65</Credit>
+        </ligne>
+      </ecriture>
+      <ecriture>
+        <EcritureNum>VE202611-00009</EcritureNum>
+        <EcritureDate>2026-11-25</EcritureDate>
+        <EcritureLib>Ventes caisse Villeneuve d'Ascq du 2026-11-25 (2 tickets)</EcritureLib>
+        <PieceRef>Z-0001-20261125</PieceRef>
+        <PieceDate>2026-11-25</PieceDate>
+        <ValidDate>2026-12-02</ValidDate>
+        <ligne>
+          <CompteNum>511500</CompteNum>
+          <CompteLib>Cartes bancaires à encaisser</CompteLib>
+          <Debit>50.99</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>530000</CompteNum>
+          <CompteLib>Caisse</CompteLib>
+          <Debit>10.00</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>445712</CompteNum>
+          <CompteLib>TVA collectée 20 %</CompteLib>
+          <Credit>10.17</Credit>
+        </ligne>
+        <ligne>
+          <CompteNum>707000</CompteNum>
+          <CompteLib>Ventes de marchandises</CompteLib>
+          <Credit>50.82</Credit>
+        </ligne>
+      </ecriture>
+      <ecriture>
+        <EcritureNum>VE202611-00010</EcritureNum>
+        <EcritureDate>2026-11-27</EcritureDate>
+        <EcritureLib>Ventes caisse Villeneuve d'Ascq du 2026-11-27 (6 tickets)</EcritureLib>
+        <PieceRef>Z-0001-20261127</PieceRef>
+        <PieceDate>2026-11-27</PieceDate>
+        <ValidDate>2026-12-02</ValidDate>
+        <ligne>
+          <CompteNum>511500</CompteNum>
+          <CompteLib>Cartes bancaires à encaisser</CompteLib>
+          <Debit>198.92</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>445712</CompteNum>
+          <CompteLib>TVA collectée 20 %</CompteLib>
+          <Credit>33.14</Credit>
+        </ligne>
+        <ligne>
+          <CompteNum>707000</CompteNum>
+          <CompteLib>Ventes de marchandises</CompteLib>
+          <Credit>165.78</Credit>
+        </ligne>
+      </ecriture>
+      <ecriture>
+        <EcritureNum>VE202611-00011</EcritureNum>
+        <EcritureDate>2026-11-29</EcritureDate>
+        <EcritureLib>Ventes caisse Villeneuve d'Ascq du 2026-11-29 (12 tickets)</EcritureLib>
+        <PieceRef>Z-0001-20261129</PieceRef>
+        <PieceDate>2026-11-29</PieceDate>
+        <ValidDate>2026-12-02</ValidDate>
+        <ligne>
+          <CompteNum>511500</CompteNum>
+          <CompteLib>Cartes bancaires à encaisser</CompteLib>
+          <Debit>900.10</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>530000</CompteNum>
+          <CompteLib>Caisse</CompteLib>
+          <Debit>224.98</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>445712</CompteNum>
+          <CompteLib>TVA collectée 20 %</CompteLib>
+          <Credit>187.49</Credit>
+        </ligne>
+        <ligne>
+          <CompteNum>707000</CompteNum>
+          <CompteLib>Ventes de marchandises</CompteLib>
+          <Credit>937.59</Credit>
+        </ligne>
+      </ecriture>
+      <ecriture>
+        <EcritureNum>VE202611-00012</EcritureNum>
+        <EcritureDate>2026-11-30</EcritureDate>
+        <EcritureLib>Ventes caisse Villeneuve d'Ascq du 2026-11-30 (17 tickets)</EcritureLib>
+        <PieceRef>Z-0001-20261130</PieceRef>
+        <PieceDate>2026-11-30</PieceDate>
+        <ValidDate>2026-12-02</ValidDate>
+        <ligne>
+          <CompteNum>411000</CompteNum>
+          <CompteLib>Clients comptoir</CompteLib>
+          <CompAuxNum>0001</CompAuxNum>
+          <CompAuxLib>Villeneuve d'Ascq</CompAuxLib>
+          <Debit>62.99</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>419100</CompteNum>
+          <CompteLib>Clients - avances (cartes cadeaux, avoirs)</CompteLib>
+          <Debit>190.96</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>511500</CompteNum>
+          <CompteLib>Cartes bancaires à encaisser</CompteLib>
+          <Debit>1360.90</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>530000</CompteNum>
+          <CompteLib>Caisse</CompteLib>
+          <Debit>266.98</Debit>
+        </ligne>
+        <ligne>
+          <CompteNum>445712</CompteNum>
+          <CompteLib>TVA collectée 20 %</CompteLib>
+          <Credit>313.62</Credit>
+        </ligne>
+        <ligne>
+          <CompteNum>707000</CompteNum>
+          <CompteLib>Ventes de marchandises</CompteLib>
+          <Credit>1568.21</Credit>
+        </ligne>
+      </ecriture>
+    </journal>
+  </exercice>
+</comptabilite>
