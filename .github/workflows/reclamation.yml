@@ -1,0 +1,51 @@
+name: Réclamation fournisseur (litige facture)
+run-name: "Réclamation · ${{ inputs.facture_no }} ${{ inputs.demande }}"
+# Lancé par l'onglet « Contrôle de factures » : envoie la réclamation par e-mail (SMTP) et passe le litige en « avoir demandé ».
+# Secrets : SMTP_HOST, SMTP_PORT (587 ou 465), SMTP_USER, SMTP_PASSWORD, SMTP_FROM.
+on:
+  workflow_dispatch:
+    inputs:
+      facture_id: {description: "Identifiant de la facture (contrôle)", required: true}
+      facture_no: {description: "N° de facture (affichage)", required: false, default: ""}
+      a: {description: "Destinataire", required: true}
+      cc: {description: "Copie", required: false, default: ""}
+      objet: {description: "Objet", required: true}
+      message: {description: "Message", required: true}
+      demande: {description: "Identifiant de la demande", required: false, default: ""}
+permissions:
+  contents: write
+concurrency:
+  group: factures
+  cancel-in-progress: false
+jobs:
+  reclamation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OB_MOCK: "1"
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      SMTP_FROM: ${{ secrets.SMTP_FROM }}
+      FACTURE_ID: ${{ inputs.facture_id }}
+      RECLAM_A: ${{ inputs.a }}
+      RECLAM_CC: ${{ inputs.cc }}
+      RECLAM_OBJET: ${{ inputs.objet }}
+      RECLAM_MESSAGE: ${{ inputs.message }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Envoi de la réclamation
+        run: python -m collector.run reclamation
+      - name: Enregistrer le suivi
+        run: |
+          git config user.name "reporting-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/data/factures
+          if git diff --cached --quiet; then echo "Aucune modification"; exit 0; fi
+          git commit -m "Factures : réclamation ${{ inputs.facture_no }}"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; sleep 5; done
+          echo "::error::Impossible d'enregistrer le suivi"; exit 1

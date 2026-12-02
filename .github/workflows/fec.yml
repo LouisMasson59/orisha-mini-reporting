@@ -1,0 +1,44 @@
+name: Export comptable FEC
+run-name: "FEC · ${{ inputs.du }} → ${{ inputs.au }} ${{ inputs.demande }}"
+# Lancé par l'onglet « Export comptable » : génère le FEC (XML + fichier à plat) de la période et des magasins choisis.
+# Les fichiers sont écrits dans exports/fec/ (hors docs/ : non publiés sur GitHub Pages).
+on:
+  workflow_dispatch:
+    inputs:
+      du: {description: "Début de période (AAAA-MM-JJ)", required: true}
+      au: {description: "Fin de période (AAAA-MM-JJ)", required: true}
+      magasins: {description: "Codes magasins séparés par des virgules (vide = tous)", required: false, default: ""}
+      demande: {description: "Identifiant de la demande", required: false, default: ""}
+permissions:
+  contents: write
+concurrency:
+  group: fec
+  cancel-in-progress: false
+jobs:
+  fec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OB_URL: ${{ secrets.OB_URL }}
+      OB_USER: ${{ secrets.OB_USER }}
+      OB_PASSWORD: ${{ secrets.OB_PASSWORD }}
+      OB_MOCK: ${{ vars.OB_MOCK || '1' }}
+      FEC_DU: ${{ inputs.du }}
+      FEC_AU: ${{ inputs.au }}
+      FEC_MAGASINS: ${{ inputs.magasins }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Génération du FEC
+        run: python -m collector.run fec
+      - name: Enregistrer les fichiers
+        run: |
+          git config user.name "reporting-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A exports/fec docs/data/fec
+          if git diff --cached --quiet; then echo "Aucune modification"; exit 0; fi
+          git commit -m "FEC : ${{ inputs.du }} → ${{ inputs.au }}"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; sleep 5; done
+          echo "::error::Impossible d'enregistrer le FEC"; exit 1
