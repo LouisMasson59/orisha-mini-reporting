@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace Franchisé · Orisha Commerce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="vendor/chart.umd.js"></script>
+<style>
+  :root{
+    --violet:#482882; --violet2:#6946AA; --magenta:#E8005F; --jaune:#FFBC00; --teal:#12B5A4;
+    --ink:#1d1b26; --ink2:#5b5868; --muted:#8a8796; --line:#ececf1; --bg:#f6f5fa; --card:#ffffff;
+    --good:#1a7f4b; --good-bg:#e6f4ec; --warn:#9a6700; --warn-bg:#fdf3d7; --crit:#b42318; --crit-bg:#fdeceb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px}
+  h1,h2,h3,.poppins{font-family:Poppins,Calibri,sans-serif}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  header h1{font-size:20px;margin:0;color:var(--violet);font-weight:600}
+  .brand{display:flex;align-items:center;gap:10px;margin-left:auto}
+  .brand .dot{width:12px;height:12px;border-radius:50%;background:var(--magenta);box-shadow:16px 0 0 var(--jaune),32px 0 0 var(--teal)}
+  .brand span{font-weight:700;color:var(--violet);letter-spacing:.2px}
+  .badge{font-size:12px;padding:3px 10px;border-radius:99px;background:#efeaf8;color:var(--violet);font-weight:600}
+  .badge.sim{background:var(--warn-bg);color:var(--warn)}
+  .maj{color:var(--muted);font-size:13px}
+  nav{display:flex;gap:4px;padding:0 28px;background:#fff;border-bottom:1px solid var(--line)}
+  nav button{border:0;background:none;padding:12px 16px;font:600 14px Poppins;color:var(--ink2);cursor:pointer;border-bottom:3px solid transparent}
+  nav button.on{color:var(--violet);border-color:var(--magenta)}
+  .filters{display:flex;gap:12px;align-items:center;padding:16px 28px 0;flex-wrap:wrap}
+  .filters label{font-size:13px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+  select{font:inherit;padding:6px 10px;border:1px solid #d9d6e3;border-radius:8px;background:#fff;color:var(--ink)}
+  main{padding:16px 28px 40px}
+  .grid{display:grid;gap:16px}
+  .g-hero{grid-template-columns:minmax(260px,1.2fr) repeat(auto-fit,minmax(150px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+  .card h3{margin:0 0 2px;font-size:15px;font-weight:600}
+  .card .sub{color:var(--muted);font-size:13px;margin-bottom:10px}
+  .tile .lbl{color:var(--ink2);font-size:13px}
+  .tile .val{font-family:Poppins;font-weight:600;font-size:26px;margin-top:4px}
+  .tile.hero{background:linear-gradient(135deg,var(--violet),var(--violet2));color:#fff;border:0}
+  .tile.hero .lbl{color:#e5ddf5}
+  .tile.hero .val{font-size:48px;line-height:1.1}
+  .delta{font-size:13px;margin-top:4px;color:var(--ink2)}
+  .delta b.up{color:var(--good)} .delta b.down{color:var(--crit)}
+  .tile.hero .delta{color:#e5ddf5} .tile.hero .delta b{color:#fff}
+  .chart{position:relative;height:260px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-weight:600;color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--line);padding:6px 8px}
+  td{padding:7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  td.n,th.n{text-align:right}
+  .bar{height:8px;border-radius:4px;background:var(--violet2);min-width:2px}
+  .st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+  .st.good{background:var(--good-bg);color:var(--good)} .st.warn{background:var(--warn-bg);color:var(--warn)} .st.crit{background:var(--crit-bg);color:var(--crit)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-bottom:6px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  details{margin-top:8px;font-size:13px;color:var(--ink2)} summary{cursor:pointer}
+  .heat td.c{text-align:right;font-size:13px}
+  .empty{color:var(--muted);padding:24px;text-align:center}
+  .hidden{display:none !important}
+  .card{position:relative}
+  .card > h3:has(+ .sub)::after{content:"ⓘ";margin-left:6px;color:var(--muted);font-size:13px;font-weight:400;cursor:help}
+  .card > h3 + .sub{display:none;position:absolute;z-index:40;left:18px;top:44px;max-width:560px;background:#1d1b26;color:#fff;padding:9px 12px;border-radius:9px;font-size:12.5px;line-height:1.45;box-shadow:0 10px 30px rgba(29,27,38,.25)}
+  .card > h3:hover + .sub{display:block}
+  .tip{display:inline-block;margin-left:5px;color:var(--muted);cursor:help;position:relative;font-weight:400;text-transform:none;letter-spacing:0}
+  .tip:hover::after{content:attr(data-tip);position:absolute;left:-8px;top:130%;width:300px;white-space:normal;background:#1d1b26;color:#fff;padding:9px 12px;border-radius:9px;font-size:12.5px;line-height:1.45;z-index:50;box-shadow:0 10px 30px rgba(29,27,38,.25)}
+  .tile.hero .tip{color:rgba(255,255,255,.8)}
+  .grid > .tile:nth-last-child(-n+2) .tip:hover::after{left:auto;right:-8px}
+  .warnline{font-size:12.5px;color:var(--ink2);margin:-4px 0 8px}
+  .pager{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .pg{font:600 13px Calibri,sans-serif;min-width:32px;height:32px;border:1px solid #d9d6e3;background:#fff;color:var(--ink2);border-radius:8px;cursor:pointer}
+  .pg.on{background:var(--violet);border-color:var(--violet);color:#fff}
+  .pg:disabled{opacity:.35;cursor:default}
+  .pg-gap{color:var(--muted);padding:0 4px}
+  .pager .maj{margin-left:10px}
+  table.tri{table-layout:fixed;width:100%} table.tri td{vertical-align:top}
+  tr.tri-ko td{background:#fdf3f6}
+  .tri-head{display:flex;gap:28px;font-size:13px;margin:4px 0 6px;color:var(--ink2)}
+  a.oblink{color:var(--violet);text-decoration:none;border-bottom:1px dotted var(--violet2)} a.oblink:hover{border-bottom-style:solid}
+  .ob-ext{font-size:10px;margin-left:2px;opacity:.7}
+  #cptTable h4{margin:6px 0;font-size:14px;color:var(--violet)} #cptTable table td{padding:3px 8px}
+  tr.fecE td{background:#f6f4fb;border-top:1px solid var(--line)}
+  #fecMags .chip{margin:0}
+  .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+  .tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .btn{font:600 14px Poppins,Calibri,sans-serif;border-radius:10px;padding:8px 14px;cursor:pointer;border:1px solid transparent}
+  .btn.primary{background:var(--violet);color:#fff} .btn.primary:hover{background:var(--violet2)}
+  .btn.ghost{background:#fff;border-color:#d9d6e3;color:var(--violet)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .rfilters{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 10px;font-size:13px;color:var(--ink2)}
+  .rfilters label{display:flex;gap:6px;align-items:center}
+  .rfilters input[type=search]{font:inherit;padding:6px 10px;border:1px solid #d9d6e3;border-radius:8px;min-width:200px}
+  .chips{display:inline-flex;gap:6px}
+  .chip{font:600 12px Calibri,sans-serif;border:1px solid #d9d6e3;background:#fff;color:var(--ink2);border-radius:99px;padding:4px 10px;cursor:pointer}
+  .chip b{font-weight:600;color:var(--muted);margin-left:2px}
+  .chip.on{background:#efeaf8;border-color:var(--violet2);color:var(--violet)}
+  .tscroll{overflow-x:auto}
+  td select,td input[type=number]{font:inherit;font-size:13px;padding:4px 6px;border:1px solid #d9d6e3;border-radius:6px;background:#fff}
+  td input[type=number]{width:72px;text-align:right}
+  td input[type=text]{font:inherit;font-size:13px;padding:4px 6px;border:1px solid #d9d6e3;border-radius:6px}
+  td input[type=text]:disabled{background:#f6f5f9;color:var(--muted)}
+  td input.warnq{border-color:var(--warn);background:var(--warn-bg)}
+  tr.sel td{background:#faf8fe}
+  .tag{font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px;background:#eef6f5;color:#0d7d71;margin-left:4px}
+  .banner{border-radius:10px;padding:8px 12px;font-size:14px}
+  .banner.run{background:#efeaf8;color:var(--violet)} .banner.ok{background:var(--good-bg);color:var(--good)} .banner.ko{background:var(--crit-bg);color:var(--crit)}
+  dialog{border:0;border-radius:14px;padding:20px 24px;max-width:560px;box-shadow:0 20px 60px rgba(29,27,38,.25);font-size:14px}
+  dialog::backdrop{background:rgba(29,27,38,.35)}
+  dialog h3{margin-top:0;color:var(--violet)} dialog input{font:inherit;padding:8px 10px;border:1px solid #d9d6e3;border-radius:8px}
+  .dlg-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+  #mailDlg{width:640px;max-width:92vw} .mlrow{display:flex;align-items:center;gap:8px;margin:6px 0} .mlrow label{width:56px;color:var(--ink2);font-size:13px}
+  .mlrow input{flex:1} #mlMsg{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:8px 10px;border:1px solid #d9d6e3;border-radius:8px;margin:8px 0 4px}
+  @media (max-width:700px){header,nav,.filters,main{padding-left:14px;padding-right:14px}.g2{grid-template-columns:1fr}}
+
+  /* ================= Charte Openbravo (BackOffice) + disposition Espace Franchisé ================= */
+  :root{--violet:#4B2A86;--violet2:#6946AA;--lilas:#E6DEF2;--lilas2:#F3EFF9;--ink:#202020;--ink2:#4a4a52;--muted:#7c7a86;--line:#E2E0E8;--bg:#F7F6FA;
+        --side:#ffffff;--sideW:232px;--sideMini:60px;--req:#FFF9DF}
+  body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;background:var(--bg)}
+  h1,h2,h3,.poppins,.btn,nav button,.tile .val{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif}
+  .app{display:flex;min-height:100vh}
+  aside#side{position:sticky;top:0;height:100vh;width:var(--sideW);flex:0 0 var(--sideW);background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:60;transition:width .15s,flex-basis .15s}
+  .side-head{display:flex;align-items:center;gap:10px;height:56px;padding:0 10px;border-bottom:2px solid var(--violet)}
+  .side-toggle{flex:0 0 40px;height:40px;border:0;background:none;border-radius:6px;cursor:pointer;color:var(--violet);display:flex;align-items:center;justify-content:center}
+  .side-toggle:hover{background:var(--lilas2)}
+  .side-toggle svg{width:22px;height:22px;stroke-width:2}
+  .side-name{font-weight:700;color:var(--violet);font-size:15px;white-space:nowrap}
+  .logo-dots{width:30px;height:10px;flex:0 0 30px;background:radial-gradient(circle at 5px 5px,var(--magenta) 4px,transparent 4.5px),radial-gradient(circle at 15px 5px,var(--jaune) 4px,transparent 4.5px),radial-gradient(circle at 25px 5px,var(--teal) 4px,transparent 4.5px)}
+  aside nav{display:flex;flex-direction:column;gap:2px;padding:10px 8px;background:none;border:0;flex:1;overflow-y:auto}
+  aside nav button{border-bottom:0 !important;display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 12px;border:0;border-radius:6px;background:none;color:var(--ink2);font:500 14px Inter,"Segoe UI",sans-serif;cursor:pointer;border-left:3px solid transparent;position:relative;white-space:nowrap}
+  aside nav button:hover{background:var(--lilas2);color:var(--violet)}
+  aside nav button.on{background:var(--lilas);color:var(--violet);font-weight:600;border-left-color:var(--violet)}
+  aside svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .nav-sep{height:1px;background:var(--line);margin:8px 6px}
+  aside nav button:last-child{margin-top:auto}
+  .nbadge{margin-left:auto;font:700 11px Inter,sans-serif;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--magenta);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+  .nbadge.warn{background:var(--jaune);color:#3d2b00}
+  .side-collapse{display:flex;align-items:center;gap:12px;margin:8px;padding:9px 12px;border:0;background:none;color:var(--muted);font:500 13px Inter,sans-serif;cursor:pointer;border-radius:6px;white-space:nowrap}
+  .side-collapse:hover{background:var(--lilas2);color:var(--violet)}
+  .app.mini aside#side{width:var(--sideMini);flex-basis:var(--sideMini)}
+  .app.mini aside nav button span,.app.mini .side-name{display:none}
+  .app.mini aside nav button{justify-content:center;padding:10px 0}
+  .app.mini .side-head{justify-content:center;padding:0}
+  .app.mini .nbadge{position:absolute;top:2px;right:4px;min-width:16px;height:16px;font-size:10px;padding:0 4px}
+  .content{flex:1;min-width:0;display:flex;flex-direction:column}
+  header.top{position:sticky;top:0;z-index:50;height:56px;background:#fff;border-bottom:2px solid var(--violet);padding:0 24px;display:flex;align-items:center;gap:14px;flex-wrap:nowrap}
+  header.top h1{font-size:18px;font-weight:600;color:var(--ink);margin:0;white-space:nowrap}
+  .burger{display:none;border:0;background:none;padding:6px;border-radius:6px;cursor:pointer;color:var(--violet)}
+  .burger svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .brand{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .brand span:last-child{font-weight:700;color:var(--violet);letter-spacing:.2px;white-space:nowrap}
+  .badge{border-radius:4px;background:var(--lilas);color:var(--violet)}
+  .filters{padding:14px 24px 0} main{padding:14px 24px 40px}
+  .card{border-radius:8px;border-color:var(--line);box-shadow:0 1px 2px rgba(32,32,32,.04)}
+  .card h3{font-size:14px;font-weight:600;color:var(--ink)}
+  .tile .val{font-size:24px;font-weight:600}
+  .tile.hero{background:var(--violet)} .tile.hero .val{font-size:40px}
+  select,.rfilters input[type=search],td input[type=text],td input[type=number],dialog input{border-radius:4px;border-color:#cfcdd8}
+  select:focus,input:focus,textarea:focus{outline:none;border-color:var(--violet2);box-shadow:0 0 0 2px rgba(105,70,170,.15)}
+  .btn{border-radius:18px;font-weight:600;font-size:13.5px;padding:8px 16px}
+  .btn.primary{background:var(--violet)} .btn.ghost{border-color:var(--violet2);color:var(--violet)}
+  .toolbar{border-radius:8px}
+  th{color:#3c3c44;font-size:11.5px;background:var(--lilas2)}
+  .chip.on{background:var(--lilas);border-color:var(--violet2)}
+  .pg{border-radius:4px} .pg.on{background:var(--violet)}
+  .scrim{display:none}
+  /* Accueil */
+  .hello{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:2px 0 12px}
+  .hello b{font-size:20px;font-weight:600;color:var(--ink)} .hello span{color:var(--muted)}
+  .g-home{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+  .al{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent}
+  .al + .al{margin-top:4px}
+  .al:hover{background:var(--lilas2);border-color:var(--line)}
+  .al .ic{flex:0 0 22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 12px Inter,sans-serif;margin-top:1px}
+  .al.crit .ic{background:var(--crit-bg);color:var(--crit)} .al.warn .ic{background:var(--warn-bg);color:var(--warn)} .al.info .ic{background:#e9f1fb;color:#1f5fa8}
+  .al .tx{flex:1;min-width:0} .al .tx b{font-weight:600} .al .tx div{color:var(--muted);font-size:12.5px;margin-top:1px}
+  .al .mg{font-size:11.5px;font-weight:600;color:var(--violet);background:var(--lilas2);border-radius:4px;padding:1px 6px;white-space:nowrap;margin-left:6px}
+  .al .go{color:var(--violet2);font-weight:700;align-self:center}
+  .td{display:flex;align-items:center;gap:12px;padding:10px 8px;border-bottom:1px solid var(--line)}
+  .td:last-child{border-bottom:0}
+  .td .n{font:600 22px Inter,sans-serif;color:var(--violet);min-width:44px;text-align:right}
+  .td .n.z{color:#c2c0ca}
+  .td .tx{flex:1;min-width:0} .td .tx div{color:var(--muted);font-size:12.5px}
+  .al-filter{display:flex;gap:6px;margin:-2px 0 8px}
+  .ok-all{display:flex;gap:10px;align-items:center;color:var(--good);background:var(--good-bg);border-radius:6px;padding:12px}
+  /* Intégration dans le BackOffice (iframe) */
+  .embedded header.top .brand{display:none}
+  .embedded header.top{height:48px} .embedded .side-head{height:48px}
+  .embedded main{padding-top:10px}
+  @media (max-width:1100px){.g-home{grid-template-columns:1fr}}
+  @media (max-width:800px){
+    aside#side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .2s;box-shadow:0 10px 40px rgba(0,0,0,.2);width:var(--sideW)!important}
+    .app.open aside#side{transform:none}
+    .app.open .scrim{display:block;position:fixed;inset:0;background:rgba(32,32,32,.3);z-index:55}
+    .app.mini aside nav button span,.app.mini .side-name{display:inline}
+    .app.mini aside nav button{justify-content:flex-start;padding:9px 12px}
+    .side-toggle{display:none}
+    .burger{display:inline-flex}
+    header.top{padding:0 12px} .filters,main{padding-left:12px;padding-right:12px}
+    .brand,header.top #maj{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<aside id="side">
+  <div class="side-head"><button class="side-toggle" id="sideToggle" title="Ouvrir / fermer le menu" aria-label="Ouvrir ou fermer le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span class="side-name">Espace Franchisé</span></div>
+  <nav>
+    <button data-tab="accueil" title="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h5v-6h3v6h5V10"/></svg><span>Accueil</span><b class="nbadge hidden" id="nb-accueil"></b></button>
+    <button data-tab="ventes" title="Ventes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Ventes</span></button>
+    <button data-tab="stocks" title="Stocks &amp; achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><span>Stocks &amp; achats</span></button>
+    <button data-tab="reappro" title="Réapprovisionnement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.5h10.6L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg><span>Réapprovisionnement</span><b class="nbadge hidden" id="nb-reappro"></b></button>
+    <button data-tab="factures" title="Contrôle de factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="m9 11 2 2 4-4"/></svg><span>Contrôle de factures</span><b class="nbadge hidden" id="nb-factures"></b></button>
+    <button data-tab="fec" title="Export comptable"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg><span>Export comptable</span></button>
+    <div class="nav-sep"></div>
+    <button data-tab="admin" title="Administration"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Administration</span></button>
+  </nav>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="content">
+<header class="top">
+  <button class="burger" id="burger" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <h1 id="pageTitle">Accueil</h1>
+  <span class="badge" id="srcBadge">Event</span>
+  <span class="maj" id="maj"></span>
+  <div class="brand" aria-label="Orisha Commerce"><span>orisha commerce</span></div>
+</header>
+<div class="filters">
+  <label id="lblStore">Magasin <select id="fStore"></select></label>
+  <label id="lblRStore" class="hidden">Magasin franchisé <select id="fRStore"></select></label>
+  <label id="lblDate">Journée <select id="fDate"></select></label>
+  <span class="maj" id="note"></span>
+</div>
+<main>
+  <!-- ============================ ACCUEIL ============================ -->
+  <section id="tab-accueil">
+    <div class="hello" id="hello"></div>
+    <div class="grid g-hero" id="tilesHome"></div>
+    <div class="grid g-home" style="margin-top:16px">
+      <div class="card"><h3>Alertes</h3><div class="sub">Calculées après chaque collecte : ventes, stock, achats, factures et comptabilité. Cliquez pour ouvrir l'écran concerné.</div><div id="alertes"></div></div>
+      <div class="card"><h3>À faire</h3><div class="sub">Les actions en attente dans vos magasins</div><div id="todo"></div></div>
+    </div>
+    <div class="card" id="cardMags" style="margin-top:16px"><h3>Mes magasins</h3><div class="sub">Vue d'ensemble par magasin : ventes, stock, réappro et factures. Cliquez sur un magasin pour filtrer l'accueil.</div><div id="homeMags" class="tscroll"></div></div>
+    <div class="grid" style="margin-top:16px">
+      <div class="card"><h3>CA des 14 derniers jours</h3><div class="sub">CA TTC par jour (journées complètes), comparé au même jour de la semaine précédente (pointillés)</div>
+        <div class="legend" id="legHome"></div><div class="chart" style="height:230px"><canvas id="cHome"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- ============================ VENTES ============================ -->
+  <section id="tab-ventes" class="hidden">
+    <div class="grid g-hero" id="tiles"></div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h3>CA TTC par heure</h3><div class="sub" id="subHeure"></div>
+        <div class="legend" id="legHeure"></div><div class="chart"><canvas id="cHeure"></canvas></div>
+        <details><summary>Voir les données</summary><div id="tHeure"></div></details></div>
+      <div class="card"><h3>Tendance sur 30 jours</h3><div class="sub">CA TTC par jour (journées complètes)</div>
+        <div class="legend" id="legTrend"></div><div class="chart"><canvas id="cTrend"></canvas></div>
+        <details><summary>Voir les données</summary><div id="tTrend"></div></details></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h3>Top 10 produits</h3><div class="sub">Classés par CA TTC</div><div id="topProd"></div></div>
+      <div class="card"><h3>Vendeurs</h3><div class="sub">CA TTC, tickets et panier moyen</div><div id="vendeurs"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h3>Secteurs</h3><div class="sub">CA TTC et taux de marge</div><div id="secteurs"></div></div>
+      <div class="card"><h3>Moyens de paiement</h3><div class="sub">Montants encaissés</div><div id="paiements"></div>
+        <h3 style="margin-top:18px" id="hMag">Magasins</h3><div class="sub" id="subMag">CA TTC de la journée</div><div id="magasins"></div></div>
+    </div>
+  </section>
+
+  <!-- ============================ STOCKS & ACHATS ============================ -->
+  <section id="tab-stocks" class="hidden">
+    <div class="grid g-hero" id="tilesStock"></div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h3>Valeur de stock</h3><div class="sub" id="subStockVal">Reconstituée à partir des mouvements de stock (réceptions au prix facture, sinon commande)</div>
+        <div class="legend" id="legStock"></div><div class="chart"><canvas id="cStock"></canvas></div>
+        <details><summary>Voir les données</summary><div id="tStock"></div></details></div>
+      <div class="card"><h3>Stock par secteur</h3><div class="sub" id="subHeat">Valeur et couverture (jours de vente)</div><div class="warnline" id="heatWarn"></div><div id="heat"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h3>Ruptures</h3><div class="sub">Stock nul sur un article vendu sur 30 jours ou suivi en réappro (mini &gt; 0)</div><div id="ruptures"></div></div>
+      <div class="card"><h3>Stock dormant</h3><div class="sub">En stock, aucune vente sur 30 jours</div><div id="dormants"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Performance fournisseurs</h3><div class="sub">Sur les 30 derniers jours · ✓ ≥ 95 % · ! 85–95 % · ✕ &lt; 85 %</div><div id="fournisseurs"></div></div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h3>Commandes fournisseurs en retard</h3><div class="sub">Lignes non soldées après la date prévue</div><div id="retards"></div></div>
+      <div class="card"><h3>Réceptions fournisseurs</h3><div class="sub">Valeur reçue par jour, 30 derniers jours</div><div class="chart"><canvas id="cRec"></canvas></div>
+        <details><summary>Voir les données</summary><div id="tRec"></div></details></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Valorisation par article</h3>
+      <div class="sub">Quantité, PMP et dernier prix d'achat par article ; valeur selon la méthode du magasin (Administration)</div>
+      <div class="rfilters"><input type="search" id="vaTxt" placeholder="Rechercher un article…"><label>Secteur <select id="vaSec"></select></label>
+        <span id="vaSum" class="maj"></span><button class="btn ghost" id="vaCsv" style="margin-left:auto">⤓ Export Excel (CSV)</button></div>
+      <div id="vaTable" class="tscroll"></div></div>
+  </section>
+
+  <!-- ============================ FACTURES FOURNISSEURS ============================ -->
+  <section id="tab-factures" class="hidden">
+    <div class="toolbar">
+      <div id="fRun" class="maj"></div>
+      <div class="tb-right">
+        <button class="btn ghost" id="btnFactCsv">⤓ Export litiges</button>
+        <button class="btn primary" id="btnFactRun">↻ Contrôler maintenant</button>
+      </div>
+    </div>
+    <div class="grid g-hero" id="tilesFact" style="margin-top:12px"></div>
+    <div class="card" style="margin-top:16px"><h3>Factures fournisseurs contrôlées</h3>
+      <div class="sub" id="factSub">Rapprochement facture ↔ commande (prix) ↔ réceptions (quantités), avec les tolérances de l'Administration</div>
+      <div class="rfilters">
+        <span class="chips" id="fcStatut">
+          <button class="chip on" data-v="ouvert">Litige ouvert <b></b></button>
+          <button class="chip on" data-v="avoir_demande">Avoir demandé <b></b></button>
+          <button class="chip on" data-v="a_verifier">À vérifier <b></b></button>
+          <button class="chip" data-v="avoir_recu">Avoir reçu <b></b></button>
+          <button class="chip" data-v="accepte">Écart accepté <b></b></button>
+          <button class="chip" data-v="clos">Clos <b></b></button>
+          <button class="chip" data-v="conforme">Bon à payer <b></b></button>
+        </span>
+        <label>Fournisseur <select id="fcFour"></select></label>
+        <input type="search" id="fcTxt" placeholder="N° de facture, commande, article…">
+      </div>
+      <div id="factTable" class="tscroll"></div><div id="factMore"></div>
+    </div>
+  </section>
+
+  <!-- ============================ EXPORT COMPTABLE (FEC) ============================ -->
+  <section id="tab-fec" class="hidden">
+    <div class="toolbar">
+      <div class="rfilters" style="margin:0">
+        <label>Du <input type="date" id="fecDu"></label><label>au <input type="date" id="fecAu"></label>
+        <span id="fecMags" class="chips"></span>
+      </div>
+      <div class="tb-right"><span id="fecRun" class="maj"></span><button class="btn primary" id="btnFec">Générer le FEC</button></div>
+    </div>
+    <div class="grid g-hero" id="tilesFec" style="margin-top:12px"></div>
+    <div class="card" style="margin-top:16px"><h3>Dernier export</h3>
+      <div class="sub">Écritures reconstruites depuis Openbravo (tickets de caisse, factures et règlements fournisseurs) avec le plan de correspondance de l'Administration. Fichier XML conforme au schéma DGFiP (A47 A-I-VII-1) et fichier à plat (18 champs, séparateur |) pour l'import chez l'expert-comptable.</div>
+      <div id="fecSum"></div><div id="fecWarn"></div>
+      <div class="rfilters"><span class="chips" id="fecJ"></span><input type="search" id="fecTxt" placeholder="Pièce, libellé, compte…"></div>
+      <div id="fecTable" class="tscroll"></div><div id="fecPager"></div></div>
+    <div class="card" style="margin-top:16px"><h3>Exports précédents</h3><div class="sub">Fichiers conservés dans le dépôt (exports/fec), hors du site publié</div><div id="fecHist"></div></div>
+  </section>
+
+  <!-- ============================ RÉAPPROVISIONNEMENT ============================ -->
+  <section id="tab-reappro" class="hidden">
+    <div class="toolbar">
+      <div id="rRun" class="maj"></div>
+      <div class="tb-right">
+        <button class="btn ghost" id="btnDlSeuils" title="Télécharger le fichier de seuils actuel">⤓ Seuils</button>
+        <button class="btn ghost" id="btnUpSeuils" title="Remplacer les seuils par un fichier CSV (produit;mini;maxi;fournisseur)">⤒ Importer des seuils</button>
+        <input type="file" id="fileSeuils" accept=".csv,text/csv" class="hidden">
+        <button class="btn ghost" id="btnCalc">↻ Recalculer</button>
+        <button class="btn primary" id="btnCmd" disabled>Commander la sélection</button>
+      </div>
+    </div>
+    <div class="grid g-hero" id="tilesReappro" style="margin-top:12px"></div>
+    <div class="card" style="margin-top:16px"><h3>Votre sélection par fournisseur</h3><div class="sub">Une commande d'achat sera créée par fournisseur (statut « Booked »)</div><div id="propFour"></div></div>
+    <div class="card" style="margin-top:16px"><h3>Propositions</h3>
+      <div class="sub" id="regle"></div>
+      <div class="rfilters">
+        <span class="chips" id="fStatut">
+          <button class="chip on" data-v="a_commander">À commander <b></b></button>
+          <button class="chip on" data-v="couvert">Couvert <b></b></button>
+          <button class="chip" data-v="ok">OK <b></b></button>
+          <button class="chip" data-v="sans_seuil">Sans seuil <b></b></button>
+        </span>
+        <label>Fournisseur <select id="fFour"></select></label>
+        <label>Famille <select id="fFam"></select></label>
+        <label><input type="checkbox" id="fRupt"> Ruptures</label>
+        <label><input type="checkbox" id="fRetard"> Commande en retard</label>
+        <label><input type="checkbox" id="fSel"> Sélectionnés</label>
+        <input type="search" id="fTxt" placeholder="Rechercher un article…">
+      </div>
+      <div id="propLignes" class="tscroll"></div>
+      <div id="propMore"></div>
+      <div id="anomalies"></div></div>
+    <div class="card" style="margin-top:16px"><h3>Commandes créées dans Openbravo</h3><div class="sub">Propositions validées, importées au statut « Booked »</div><div id="cmdCreees"></div></div>
+  </section>
+  <!-- ============================ ADMINISTRATION ============================ -->
+  <section id="tab-admin" class="hidden">
+    <div class="toolbar">
+      <div id="aRun" class="maj"></div>
+      <div class="tb-right">
+        <span id="aGhState" class="maj"></span>
+        <button class="btn ghost" id="btnPwd" title="Définir ou changer le mot de passe de cet onglet">🔒 Mot de passe</button>
+        <button class="btn ghost" id="btnOrgs">↻ Relire les magasins Openbravo</button>
+        <button class="btn primary" id="btnSaveAdmin">Enregistrer</button>
+      </div>
+    </div>
+    <div class="card" id="aLock" style="margin-top:16px;max-width:420px">
+      <h3>Administration protégée</h3><div class="sub">Saisissez le mot de passe d'administration.</div>
+      <div style="display:flex;gap:8px;margin-top:10px"><input type="password" id="aPwdIn" placeholder="Mot de passe" style="flex:1;font:inherit;padding:8px 10px;border:1px solid #d9d6e3;border-radius:8px"><button class="btn primary" id="aPwdOk">Entrer</button></div>
+      <div id="aPwdErr" class="maj" style="color:var(--crit);margin-top:6px"></div></div>
+    <div class="card" id="aMain" style="margin-top:16px"><h3>Magasins par onglet</h3>
+      <div class="sub" id="aSub">Choisissez les magasins proposés dans chaque onglet. La liste vient d'Openbravo (organisations avec entrepôt) et se relit chaque nuit ou avec le bouton.</div>
+      <div class="rfilters"><label><input type="checkbox" id="aAll"> Afficher aussi les organisations sans entrepôt (regroupements)</label></div>
+      <div id="aTable" class="tscroll"></div>
+      <div class="maj" style="margin-top:8px">Les changements Ventes / Stocks s'appliquent aux données à la prochaine collecte (ventes : chaque heure ; stocks : chaque nuit). L'historique des ventes d'un nouveau magasin se reprend avec le traitement « Rattrapage de l'historique ».</div>
+    </div>
+    <div class="card" id="aCpt" style="margin-top:16px"><h3>Plan de correspondance comptable (FEC)</h3>
+      <div class="sub">Openbravo n'expose pas les comptes de l'onglet Accounting des articles : les comptes sont définis ici. Valeurs par défaut du plan comptable général, à adapter au plan de l'expert-comptable du franchisé.</div>
+      <div id="cptTable"></div>
+      <div class="rfilters" style="margin-top:10px"><button class="btn primary" id="cptSave">Enregistrer le plan comptable</button></div></div>
+    <div class="card" id="aTol" style="margin-top:16px"><h3>Tolérances des factures fournisseurs</h3>
+      <div class="sub">Une facture est « bon à payer » si ses écarts restent dans ces limites ; sinon un litige est ouvert. Règle par défaut, adaptable par fournisseur.</div>
+      <div id="tolTable" class="tscroll"></div></div>
+  </section>
+    <dialog id="ghDlg">
+      <h3>Connecter le tableau de bord à GitHub</h3>
+      <p>Les boutons <b>Recalculer</b> et <b>Commander</b> lancent le traitement « Réappro mini/maxi » du dépôt. Ils ont besoin d'un jeton GitHub personnel, conservé <b>uniquement dans ce navigateur</b>.</p>
+      <ol>
+        <li>GitHub › Settings › Developer settings › <b>Fine-grained tokens</b> › Generate new token</li>
+        <li>Repository access : <b>Only select repositories</b> › <span id="ghRepoName"></span></li>
+        <li>Permissions : <b>Actions : Read and write</b>, <b>Contents : Read and write</b> (import des seuils)</li>
+      </ol>
+      <input type="password" id="ghTok" placeholder="github_pat_…" style="width:100%">
+      <div class="dlg-btns"><button class="btn ghost" id="ghOff">Déconnecter</button><button class="btn ghost" id="ghCancel">Annuler</button><button class="btn primary" id="ghOk">Enregistrer</button></div>
+    </dialog>
+    <dialog id="mailDlg">
+      <h3>Envoyer la réclamation au fournisseur</h3>
+      <div class="maj" id="mlInfo" style="margin-bottom:8px"></div>
+      <div class="mlrow"><label>À</label><input type="email" id="mlA" placeholder="compta@fournisseur.fr"></div>
+      <div class="mlrow"><label>Copie</label><input type="text" id="mlCc" placeholder="facultatif"></div>
+      <div class="mlrow"><label>Objet</label><input type="text" id="mlObj"></div>
+      <textarea id="mlMsg" rows="9"></textarea>
+      <div class="maj">Le détail des écarts est ajouté au message (tableau) et joint en CSV. Le litige passe en « Avoir demandé ».</div>
+      <div class="dlg-btns"><button class="btn ghost" id="mlClient">Ouvrir dans ma messagerie</button><button class="btn ghost" id="mlCancel">Annuler</button><button class="btn primary" id="mlSend">Envoyer</button></div>
+    </dialog>
+</main>
+</div>
+</div>
+
+<script>
+const STORE_COLORS = {"0001":"#6946AA","0002":"#E8005F","0003":"#12B5A4","ECOM":"#D69800","CW":"#8a8796"}; // validées (contraste : légende + tableau)
+const EXTRA_COLORS = ["#2F6FDB","#C2410C","#15803D","#9D174D","#0E7490","#7C3AED","#B45309"];
+function storeColor(c){  // couleur choisie dans l'Administration, sinon couleur par défaut
+  const a = (((S.admin||{}).magasins)||[]).find(m => m.code===c);
+  if(a && a.couleur) return a.couleur;
+  if(STORE_COLORS[c]) return STORE_COLORS[c];
+  const codes = [...new Set([...(S.meta?S.meta.magasins.map(m=>m.code):[]), c])].filter(x=>!STORE_COLORS[x]);
+  return EXTRA_COLORS[Math.max(0, codes.indexOf(c)) % EXTRA_COLORS.length];
+}
+const PRIMARY = "#482882", GHOST = "#b9b5c6", GRID = "#ececf1";
+const TABS = ["accueil","ventes","stocks","reappro","factures","fec","admin"];
+const S = {store:"ALL", date:null, tab: TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "accueil"};
+let CMP = "vs même jour S-1";
+const charts = {};
+const eur0 = new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+const eur2 = new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:2});
+const n0 = new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0});
+const n1 = new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1});
+const compact = v => Math.abs(v) >= 10000 ? new Intl.NumberFormat("fr-FR",{notation:"compact",maximumFractionDigits:1}).format(v)+" €" : eur0.format(v);
+const pct = v => v==null ? "–" : n1.format(v)+" %";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const addDays = (d,k) => { const x = new Date(d+"T12:00:00"); x.setDate(x.getDate()+k); return x.toISOString().slice(0,10); };
+const frDate = d => new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+const shortDate = d => new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"});
+
+async function j(path){ try{ const r = await fetch("data/"+path+"?v="+Date.now()); return r.ok ? r.json() : null; }catch(e){ return null; } }
+
+Chart.defaults.font.family = 'Calibri,"Segoe UI",Arial,sans-serif';
+Chart.defaults.color = "#5b5868";
+Chart.defaults.plugins.legend.display = false;
+function draw(id, cfg){
+  if (charts[id]) charts[id].destroy();
+  cfg.options = Object.assign({responsive:true, maintainAspectRatio:false, animation:false,
+    interaction:{mode:"index", intersect:false},
+    plugins:{tooltip:{backgroundColor:"#1d1b26", padding:10, callbacks:{label:c => ` ${c.dataset.label} : ${eur0.format(c.parsed.y)}`}}},
+    scales:{x:{grid:{display:false}, ticks:{maxRotation:0, autoSkipPadding:12}},
+            y:{beginAtZero:true, grid:{color:GRID}, border:{display:false}, ticks:{callback:v => compact(v)}}}}, cfg.options||{});
+  charts[id] = new Chart(document.getElementById(id), cfg);
+}
+const barDs = (label, data, color) => ({label, data, backgroundColor:color, borderRadius:{topLeft:4, topRight:4}, borderSkipped:"start", maxBarThickness:24, categoryPercentage:.8, barPercentage:.9});
+const lineDs = (label, data, color, dashed) => ({type:"line", label, data, borderColor:color, backgroundColor:color, borderWidth:2, pointRadius:0, pointHoverRadius:5, pointHoverBorderColor:"#fff", pointHoverBorderWidth:2, tension:.15, spanGaps:true, borderDash: dashed?[4,3]:[]});
+const legend = (el, items) => document.getElementById(el).innerHTML = items.map(([l,c]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join("");
+const dataTable = (el, head, rows) => document.getElementById(el).innerHTML = `<table><tr>${head.map((h,i)=>`<th class="${i?'n':''}">${esc(h)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i?'n':''}">${c}</td>`).join("")}</tr>`).join("")}</table>`;
+
+function storeLabel(code){ return ([...S.meta.magasins, ...(S.meta.entrepots||[]), ...((S.photo&&S.photo.emplacements)||[])].find(m=>m.code===code)||{label:code}).label; }
+// magasin sans bloc dans le fichier du jour (ajouté après la collecte, ou jour antérieur à son ajout) : bloc vide,
+// affiché comme un magasin sans vente (tuiles à 0, tableaux vides)
+const EMPTY_BLOCK = {kpi:{ca_ttc:0, ca_ht:0, tickets:0, articles:0, panier:null, upt:null, marge:0, taux_marge:null, retours_ttc:0, retours_tickets:0, taux_retour:null, remise:0, taux_remise:null},
+                     par_heure:Array(24).fill(0), tickets_heure:Array(24).fill(0), vendeurs:[], produits:[], paiements:{}, secteurs:{}};
+function block(day){ if(!day) return null; return S.store==="ALL" ? day.total : ((day.magasins||{})[S.store] || EMPTY_BLOCK); }
+function histDay(date){
+  const rows = (S.hist||[]).filter(r => r.date===date && (S.store==="ALL" || r.magasin===S.store));
+  if(!rows.length) return null;
+  const t = rows.reduce((a,r)=>({ca_ttc:a.ca_ttc+(r.ca_ttc||0), ca_ht:a.ca_ht+(r.ca_ht||0), tickets:a.tickets+(r.tickets||0), articles:a.articles+(r.articles||0), marge:a.marge+(r.marge||0), remise:a.remise+(r.remise||0), hc:a.hc+(r.ca_ht_avec_cout ?? r.ca_ht ?? 0)}), {ca_ttc:0,ca_ht:0,tickets:0,articles:0,marge:0,remise:0,hc:0});
+  t.panier = t.tickets ? t.ca_ttc/t.tickets : null; t.upt = t.tickets ? t.articles/t.tickets : null;
+  t.taux_marge = t.hc ? t.marge/t.hc*100 : null; t.taux_remise = (t.ca_ttc+t.remise) ? t.remise/(t.ca_ttc+t.remise)*100 : null;
+  return t;
+}
+function delta(cur, prev, goodUp=true, isPts=false){
+  if(cur==null || prev==null || (!isPts && !prev)) return `<div class="delta">${CMP} : –</div>`;
+  const d = isPts ? cur-prev : (cur-prev)/Math.abs(prev)*100;
+  const up = d >= 0, good = up===goodUp;
+  return `<div class="delta">${CMP} : <b class="${good?'up':'down'}">${up?'▲':'▼'} ${n1.format(Math.abs(d))}${isPts?' pt':' %'}</b></div>`;
+}
+
+// ------------------------------------------------------------------ VENTES
+function renderVentes(){
+  const b = block(S.jour), k = b && b.kpi;
+  const live = S.date === S.jours[S.jours.length-1] && S.date === S.meta.maj.slice(0,10);
+  let p = histDay(addDays(S.date,-7)), cmpLbl = "vs même jour S-1";
+  const bp = block(S.jourS1);
+  if(live && p && bp && bp.par_heure && bp.tickets_heure){
+    // journée en cours : on compare à S-1 jusqu'à la même heure
+    const h = +S.meta.maj.slice(11,13), f = +S.meta.maj.slice(14,16)/60; // heure de Paris de la dernière collecte
+    const cum = arr => arr.slice(0,h).reduce((a,x)=>a+(x||0),0) + (arr[h]||0)*f;
+    p = Object.assign({}, p, {ca_ttc:cum(bp.par_heure), tickets:cum(bp.tickets_heure)});
+    p.panier = p.tickets ? p.ca_ttc/p.tickets : null;
+    cmpLbl = "vs S-1 même heure";
+  }
+  CMP = cmpLbl;
+  document.querySelectorAll("#tab-ventes > .grid.g2").forEach(g => g.classList.toggle("hidden", !k));
+  if(!k){ document.getElementById("tiles").innerHTML = `<div class="card empty" style="grid-column:1/-1">Aucune donnée pour cette journée.</div>`; return; }
+  const tiles = [
+    ["CA TTC "+(live?"en cours":"de la journée"), eur0.format(k.ca_ttc), delta(k.ca_ttc, p&&p.ca_ttc), true],
+    ["Tickets", n0.format(k.tickets), delta(k.tickets, p&&p.tickets)],
+    ["Panier moyen", k.panier==null?"–":eur2.format(k.panier), delta(k.panier, p&&p.panier)],
+    ["Articles par ticket", k.upt==null?"–":n1.format(k.upt), delta(k.upt, p&&p.upt)],
+    ["Taux de marge", pct(k.taux_marge), delta(k.taux_marge, p&&p.taux_marge, true, true)],
+    ["Taux de remise", pct(k.taux_remise), delta(k.taux_remise, p&&p.taux_remise, false, true)],
+    ["Retours", eur0.format(k.retours_ttc||0), `<div class="delta">${n0.format(k.retours_tickets||0)} document(s) de retour · ${pct(k.taux_retour)} des ventes</div>`],
+  ];
+  document.getElementById("tiles").innerHTML = tiles.map(([l,v,d,h]) => `<div class="card tile ${h?'hero':''}"><div class="lbl">${l}</div><div class="val">${v}</div>${d}</div>`).join("");
+
+  // Heures (aujourd'hui vs même jour S-1)
+  const hb = b.par_heure, hp = block(S.jourS1) && block(S.jourS1).par_heure;
+  const hours = [...Array(24).keys()];
+  let lo = hours.findIndex(h => (hb&&hb[h]) || (hp&&hp[h])), hi = 23 - [...hours].reverse().findIndex(h => (hb&&hb[h]) || (hp&&hp[h]));
+  if(lo<0){lo=8;hi=20}
+  const hs = hours.slice(lo, hi+1);
+  document.getElementById("subHeure").textContent = frDate(S.date) + (hb ? "" : (k.tickets ? " · heure non disponible pour cette journée" : " · aucune vente pour l'instant"));
+  if(hb){
+    const ds = [barDs("Ce jour", hs.map(h=>hb[h]||0), PRIMARY)];
+    if(hp) ds.push(lineDs("Même jour S-1", hs.map(h=>hp[h]||0), GHOST, true));
+    legend("legHeure", hp ? [["Ce jour",PRIMARY],["Même jour S-1",GHOST]] : []);
+    draw("cHeure", {type:"bar", data:{labels:hs.map(h=>h+"h"), datasets:ds}});
+    dataTable("tHeure", ["Heure","Ce jour","S-1"], hs.map(h=>[h+"h", eur0.format(hb[h]||0), hp?eur0.format(hp[h]||0):"–"]));
+  } else { if(charts.cHeure) charts.cHeure.destroy(); legend("legHeure", []); document.getElementById("tHeure").innerHTML=""; }
+
+  // Tendance 30 jours
+  const tEnd = live ? addDays(S.date,-1) : S.date; // la journée en cours (partielle) n'entre pas dans la tendance
+  const dates = []; for(let i=29;i>=0;i--) dates.push(addDays(tEnd,-i));
+  const stores = S.store==="ALL" ? tabStores("ventes") : [S.store];
+  const val = (d,c) => { const r = S.hist.find(x=>x.date===d && x.magasin===c); return r && r.tickets ? r.ca_ttc : null; }; // jour fermé = trou
+  draw("cTrend", {type:"line", data:{labels:dates.map(shortDate), datasets:stores.map(c => lineDs(storeLabel(c), dates.map(d=>val(d,c)), storeColor(c)))}});
+  legend("legTrend", stores.length>1 ? stores.map(c=>[storeLabel(c), storeColor(c)]) : []);
+  dataTable("tTrend", ["Date", ...stores.map(storeLabel)], dates.map(d => [shortDate(d), ...stores.map(c => { const v=val(d,c); return v==null?"–":eur0.format(v); })]));
+
+  // Top produits
+  const top = (b.produits||[]).slice(0,10), maxP = Math.max(1, ...top.map(x=>x.ca_ttc));
+  document.getElementById("topProd").innerHTML = top.length ? `<table><tr><th>Produit</th><th>Secteur</th><th class="n">Qté</th><th class="n">CA TTC</th><th style="width:22%"></th></tr>${top.map(x=>`<tr><td>${esc(x.nom)}</td><td>${esc(x.secteur)}</td><td class="n">${n0.format(x.qte)}</td><td class="n">${eur0.format(x.ca_ttc)}</td><td><div class="bar" style="width:${x.ca_ttc/maxP*100}%"></div></td></tr>`).join("")}</table>` : `<div class="empty">Aucune vente</div>`;
+
+  // Vendeurs
+  const v = b.vendeurs||[], maxV = Math.max(1, ...v.map(x=>x.ca_ttc));
+  document.getElementById("vendeurs").innerHTML = v.length ? `<table><tr><th>Vendeur</th><th class="n">CA TTC</th><th class="n">Tickets</th><th class="n">Panier</th><th style="width:22%"></th></tr>${v.map(x=>`<tr><td>${esc(x.nom)}</td><td class="n">${eur0.format(x.ca_ttc)}</td><td class="n">${n0.format(x.tickets)}</td><td class="n">${x.tickets?eur0.format(x.ca_ttc/x.tickets):"–"}</td><td><div class="bar" style="width:${Math.max(0,x.ca_ttc)/maxV*100}%"></div></td></tr>`).join("")}</table>` : `<div class="empty">Aucune vente</div>`;
+
+  // Secteurs
+  const sec = Object.entries(b.secteurs||{}), maxS = Math.max(1, ...sec.map(([,x])=>x.ca_ttc));
+  document.getElementById("secteurs").innerHTML = sec.length ? `<table><tr><th>Secteur</th><th class="n">CA TTC</th><th class="n">Marge</th><th style="width:30%"></th></tr>${sec.map(([n,x])=>`<tr><td>${esc(n)}</td><td class="n">${eur0.format(x.ca_ttc)}</td><td class="n">${x.ca_ht?pct(x.marge/x.ca_ht*100):"–"}</td><td><div class="bar" style="width:${Math.max(0,x.ca_ttc)/maxS*100}%"></div></td></tr>`).join("")}</table>` : `<div class="empty">Aucune vente</div>`;
+
+  // Paiements
+  const pay = Object.entries(b.paiements||{}), tot = pay.reduce((a,[,x])=>a+x,0) || 1, maxPay = Math.max(1, ...pay.map(([,x])=>x));
+  document.getElementById("paiements").innerHTML = pay.length ? `<table>${pay.map(([n,x])=>`<tr><td>${esc(n)}</td><td class="n">${eur0.format(x)}</td><td class="n">${pct(x/tot*100)}</td><td style="width:30%"><div class="bar" style="width:${Math.max(0,x)/maxPay*100}%"></div></td></tr>`).join("")}</table>` : `<div class="empty">Aucun encaissement</div>`;
+
+  // Magasins (vue groupe uniquement)
+  const showMag = S.store==="ALL";
+  ["hMag","subMag","magasins"].forEach(id => document.getElementById(id).classList.toggle("hidden", !showMag));
+  if(showMag){
+    const ms = S.meta.magasins.filter(m => tabStores("ventes").includes(m.code)).map(m => ({code:m.code, label:m.label, k:(S.jour.magasins[m.code]||{}).kpi||{}}));
+    const maxM = Math.max(1, ...ms.map(m=>m.k.ca_ttc||0));
+    document.getElementById("magasins").innerHTML = `<table><tr><th>Magasin</th><th class="n">CA TTC</th><th class="n">Tickets</th><th class="n">Panier</th><th style="width:26%"></th></tr>${ms.map(m=>`<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${storeColor(m.code)};margin-right:6px"></i>${esc(m.label)}</td><td class="n">${eur0.format(m.k.ca_ttc||0)}</td><td class="n">${n0.format(m.k.tickets||0)}</td><td class="n">${m.k.panier?eur0.format(m.k.panier):"–"}</td><td><div class="bar" style="width:${(m.k.ca_ttc||0)/maxM*100}%"></div></td></tr>`).join("")}</table>`;
+  }
+}
+
+// ------------------------------------------------------------------ STOCKS & ACHATS
+function status(v){ if(v==null) return `<span class="st">–</span>`; const c = v>=95?"good":v>=85?"warn":"crit", ic = v>=95?"✓":v>=85?"!":"✕"; return `<span class="st ${c}">${ic} ${n1.format(v)} %</span>`; }
+function renderStocks(){
+  const ph = S.photo, fo = S.four;
+  if(!ph){ document.getElementById("tilesStock").innerHTML = `<div class="card empty">Pas encore de photo de stock : elle est prise chaque nuit.</div>`; return; }
+  const stores = S.store==="ALL" ? tabStores("stocks") : [S.store];
+  let val=0, rup=0, dorm=0, qte=0, vendu=0, surs=0;
+  const secAgg = {};
+  // valorisation par les mouvements (PMP ou dernier prix d'achat selon le magasin) ; à défaut, valeur de la photo
+  const V = (S.valo||{}).magasins || {};
+  const methode = c => { const a = (((S.admin||{}).magasins)||[]).find(m=>m.code===c); return (a && a.valorisation) || (V[c]||{}).methode || "PMP"; };
+  const mk = c => methode(c)==="DPA" ? "dpa" : "pmp";
+  stores.forEach(c => { const m = ph.magasins[c]; if(!m) return; const v = V[c];
+    Object.entries(m.secteurs).forEach(([s,x]) => {
+      const valeur = v ? ((v.secteurs||{})[s]||{})[mk(c)] || 0 : x.valeur||0;
+      val+=valeur; rup+=x.ruptures; dorm+=x.dormants; if(x.surstock) surs++;
+      const a = secAgg[s] = secAgg[s] || {}; a[c] = Object.assign({}, x, {valeur}); }); });
+  const meths = [...new Set(stores.filter(c=>V[c]).map(c => methode(c)==="DPA" ? "dernier prix d'achat" : "PMP"))];
+  // indicateurs du magasin choisi (si ses commandes ont pu lui être rattachées ; sinon vue réseau, signalée)
+  const pm = S.store!=="ALL" && fo && fo.par_magasin ? fo.par_magasin[S.store] : null;
+  const fm = pm && (pm.fournisseurs.length || !Object.keys(fo.commandes_sans_magasin||{}).length) ? pm : null;
+  const f = fm ? fm.fournisseurs : (fo&&fo.fournisseurs)||[];
+  const retard = f.reduce((a,x)=>a+(x.valeur_retard||0),0);
+  const sumOf = k => f.reduce((a,x)=>a+(x[k]||0),0);
+  // pondérés par les quantités / réceptions (et non moyenne simple des fournisseurs)
+  const cmd = f.filter(x=>x.taux_service_30j!=null), pc = f.filter(x=>x.ponctualite_30j!=null);
+  const ts = "cmd_30j" in (f[0]||{}) ? (sumOf("cmd_30j") ? sumOf("recu_30j")/sumOf("cmd_30j")*100 : null) : (cmd.length ? cmd.reduce((a,x)=>a+x.taux_service_30j,0)/cmd.length : null);
+  const pu = "rec_rapprochees_30j" in (f[0]||{}) ? (sumOf("rec_rapprochees_30j") ? sumOf("rec_a_l_heure_30j")/sumOf("rec_rapprochees_30j")*100 : null) : (pc.length ? pc.reduce((a,x)=>a+x.ponctualite_30j,0)/pc.length : null);
+  const tiles = [
+    ["Valeur de stock", compact(val), `<div class="delta">${meths.length ? (meths.length>1 ? "PMP / dernier prix d'achat selon le magasin" : meths[0]) : "au coût"} · ${frDate(ph.date)}</div>`, true],
+    ["Ruptures", n0.format(rup), `<div class="delta">${stores.length>1?"tous magasins":esc(storeLabel(S.store))}</div>`],
+    ["Secteurs en surstock", n0.format(surs), `<div class="delta">couverture &gt; 90 jours</div>`],
+    ["Références dormantes", stores.some(c => (ph.magasins[c]||{}).historique_ventes===false) && !dorm ? "–" : n0.format(dorm),
+      `<div class="delta">${stores.some(c => (ph.magasins[c]||{}).historique_ventes===false) ? "aucune vente sur 30 j · non évalué sans historique de ventes" : "aucune vente sur 30 j"}</div>`],
+    ["Commandes en retard", compact(retard), `<div class="delta">valeur restant à livrer · ${fm ? esc(storeLabel(S.store)) : "tous magasins"}</div>`],
+    ["Taux de service fournisseurs", pct(ts), `<div class="delta">ponctualité : ${pct(pu)} · 30 j</div>`],
+  ];
+  document.getElementById("tilesStock").innerHTML = tiles.map(([l,v,d,h]) => `<div class="card tile ${h?'hero':''}"><div class="lbl">${l}</div><div class="val">${v}</div>${d}</div>`).join("");
+
+  // Évolution de la valeur de stock
+  let dates, sv;
+  if(stores.some(c => V[c] && (V[c].historique||[]).length)){
+    // historique reconstruit à partir des mouvements de stock : valeur connue reportée jour par jour
+    const first = stores.map(c => ((V[c]||{}).historique||[])[0]).filter(Boolean).map(h=>h[0]).sort()[0];
+    const end = (S.valo||{}).date || ph.date; dates = [];
+    for(let d = first < addDays(end,-89) ? addDays(end,-89) : first; d <= end; d = addDays(d,1)) dates.push(d);
+    const at = (c, d) => { const h = (V[c]||{}).historique||[]; let v = null; for(const r of h){ if(r[0] > d) break; v = mk(c)==="dpa" ? r[2] : r[1]; } return v; };
+    sv = (d, c) => at(c, d);
+  } else {
+    const sh = S.stHist||[]; dates = [...new Set(sh.map(r=>r.date))].sort().slice(-60);
+    sv = (d,c) => sh.filter(r=>r.date===d && r.magasin===c).reduce((a,r)=>a+(r.valeur||0),0) || null;
+  }
+  draw("cStock", {type:"line", data:{labels:dates.map(shortDate), datasets:stores.map(c=>lineDs(storeLabel(c), dates.map(d=>sv(d,c)), storeColor(c)))}});
+  legend("legStock", stores.length>1 ? stores.map(c=>[storeLabel(c), storeColor(c)]) : []);
+  dataTable("tStock", ["Date", ...stores.map(storeLabel)], dates.slice(-30).map(d=>[shortDate(d), ...stores.map(c=>{const v=sv(d,c);return v==null?"–":eur0.format(v);})]));
+
+  // Carte magasin × secteur (valeur : teinte séquentielle violette)
+  const sansCout = stores.reduce((a,c)=>a+((ph.magasins[c]||{}).refs_sans_cout||0),0);
+  const negatifs = stores.reduce((a,c)=>a+((ph.magasins[c]||{}).refs_stock_negatif||0),0);
+  const sansPrix = stores.reduce((a,c)=>a+((V[c]||{}).sans_prix||0),0), ecarts = stores.reduce((a,c)=>a+((V[c]||{}).ecarts_recales||0),0);
+  document.getElementById("subHeat").textContent = (meths.length ? `Valeur (${meths.join(" / ")})` : "Valeur au coût")
+    + ` par secteur. Couverture = stock ÷ ventes moyennes par jour des 30 derniers jours ; « surstock » au-delà de 90 jours. Ce n'est pas un objectif paramétré, mais le nombre de jours de stock au rythme actuel des ventes.`;
+  document.getElementById("heatWarn").textContent = [((meths.length ? sansPrix : sansCout) ? `⚠ ${meths.length ? sansPrix : sansCout} réf. sans prix (valorisées à 0)` : ""),
+    (negatifs ? `⚠ ${negatifs} réf. en stock négatif (comptées à 0)` : ""), (ecarts ? `${ecarts} écart(s) mouvements / stock recalé(s)` : "")].filter(Boolean).join(" · ");
+  const secs = Object.keys(secAgg).sort(); let maxVal = 1;
+  secs.forEach(s => stores.forEach(c => { const x = secAgg[s][c]; if(x) maxVal = Math.max(maxVal, x.valeur||0); }));
+  const shade = v => { const t = Math.sqrt((v||0)/maxVal); return `rgba(72,40,130,${(0.06+0.5*t).toFixed(2)})`; };
+  document.getElementById("heat").innerHTML = `<table class="heat"><tr><th>Secteur</th>${stores.map(c=>`<th class="n">${esc(storeLabel(c))}</th>`).join("")}</tr>${secs.map(s=>`<tr><td>${esc(s)}</td>${stores.map(c=>{const x=secAgg[s][c]; if(!x) return `<td class="c">–</td>`; const dark=Math.sqrt((x.valeur||0)/maxVal)>0.6; return `<td class="c" style="background:${shade(x.valeur)};color:${dark?'#fff':'inherit'}" title="${esc(s)} · ${esc(storeLabel(c))} : ${eur0.format(x.valeur||0)}, couverture ${x.couverture_j==null?'–':n0.format(x.couverture_j)+' j'}">${compact(x.valeur||0)}<br><small>${x.couverture_j==null?'–':n0.format(x.couverture_j)+' j'}${x.surstock?' · <b>surstock</b>':''}</small></td>`;}).join("")}</tr>`).join("")}</table>`;
+
+  // Ruptures / dormants
+  const lst = (key) => stores.flatMap(c => ((ph.magasins[c]||{})[key]||[]).map(x=>({...x, mag:c})));
+  const rp = lst("ruptures").sort((a,b)=>b.vendu-a.vendu).slice(0,10);
+  document.getElementById("ruptures").innerHTML = rp.length ? `<table><tr><th>Produit</th><th>Magasin</th><th class="n">Vendu 30 j</th></tr>${rp.map(x=>`<tr><td><span class="st crit">✕ rupture</span> ${esc(x.nom)}</td><td>${esc(storeLabel(x.mag))}</td><td class="n">${n0.format(x.vendu)}</td></tr>`).join("")}</table>` : `<div class="empty">Aucune rupture 🎉</div>`;
+  const dm = lst("dormants").sort((a,b)=>b.valeur-a.valeur).slice(0,10);
+  document.getElementById("dormants").innerHTML = dm.length ? `<table><tr><th>Produit</th><th>Magasin</th><th class="n">Qté</th><th class="n">Valeur</th></tr>${dm.map(x=>`<tr><td>${esc(x.nom)}</td><td>${esc(storeLabel(x.mag))}</td><td class="n">${n0.format(x.qte)}</td><td class="n">${eur0.format(x.valeur)}</td></tr>`).join("")}</table>` : `<div class="empty">Aucun stock dormant</div>`;
+
+  // Fournisseurs
+  document.getElementById("fournisseurs").innerHTML = f.length ? `<table><tr><th>Fournisseur</th><th>Secteur</th><th>Taux de service</th><th>Ponctualité</th><th class="n">Délai moyen</th><th class="n">Lignes en retard</th><th class="n">Valeur en retard</th><th class="n">Reste à livrer</th></tr>${f.map(x=>`<tr><td>${esc(x.fournisseur)}</td><td>${esc(x.secteur||"–")}</td><td>${status(x.taux_service_30j)}</td><td>${status(x.ponctualite_30j)}</td><td class="n">${x.delai_moyen_j==null?"–":n1.format(x.delai_moyen_j)+" j"}</td><td class="n">${n0.format(x.lignes_retard)}</td><td class="n">${eur0.format(x.valeur_retard||0)}</td><td class="n">${eur0.format(x.valeur_restante||0)}</td></tr>`).join("")}</table>` : `<div class="empty">Pas encore de données achats.</div>`;
+
+  const rt = ((fm ? fm.retards : fo&&fo.retards)||[]).slice(0,10);
+  document.getElementById("retards").innerHTML = rt.length ? `<table><tr><th>Commande</th><th>Fournisseur</th><th>Produit</th><th class="n">Reste</th><th class="n">Retard</th></tr>${rt.map(x=>`<tr><td>${obLink("commande_achat", x.id, x.doc)}</td><td>${esc(x.fournisseur)}</td><td>${esc(x.produit)}${x.sk?`<br><small style="color:var(--muted)">${esc(x.sk)}</small>`:""}</td><td class="n">${n0.format(x.qte_restante)}</td><td class="n"><span class="st ${x.jours_retard>14?'crit':'warn'}">${x.jours_retard>14?'✕':'!'} ${x.jours_retard} j</span></td></tr>`).join("")}</table>` : `<div class="empty">Aucune commande en retard</div>`;
+
+  // Réceptions
+  const rec = S.rec||[]; const end = (fo&&fo.date) || ph.date; const rd = []; for(let i=29;i>=0;i--) rd.push(addDays(end,-i));
+  const rv = rd.map(d => rec.filter(r=>r.date===d).reduce((a,r)=>a+(r.valeur||0),0));
+  draw("cRec", {type:"bar", data:{labels:rd.map(shortDate), datasets:[barDs("Valeur reçue", rv, PRIMARY)]}});
+  dataTable("tRec", ["Date","Valeur reçue"], rd.map((d,i)=>[shortDate(d), eur0.format(rv[i])]));
+}
+
+// ------------------------------------------------------------------ CHARGEMENT
+async function loadDay(){
+  [S.jour, S.jourS1] = await Promise.all([j(`ventes/jour/${S.date}.json`), j(`ventes/jour/${addDays(S.date,-7)}.json`)]);
+}
+async function loadAll(first){
+  const [meta, jours, hist, photo, stHist, four, rec, valo] = await Promise.all([j("meta.json"), j("ventes/jours.json"), j("ventes/historique.json"), j("stocks/photo.json"), j("stocks/historique.json"), j("achats/fournisseurs.json"), j("achats/receptions.json"), j("stocks/valorisation.json")]);
+  S.valo = valo;
+  if(!meta || !jours || !jours.length){ document.querySelector("main").innerHTML = `<div class="card empty">Aucune donnée pour l'instant : lancez la collecte (onglet Actions du dépôt GitHub).</div>`; return; }
+  const wasLatest = !S.date || S.auto || S.date === (S.jours||[])[S.jours.length-1];
+  S.auto = false;
+  Object.assign(S, {meta, jours, hist, photo, stHist, four, rec});
+  await Promise.all([loadReappro(), loadAdmin(), loadFactures(), loadTolerances(), loadFec()]);
+  await loadAccueil();
+  fillStoreSelect();
+  if(wasLatest) S.date = jours[jours.length-1];
+  document.getElementById("fDate").innerHTML = [...jours].reverse().slice(0,90).map(d=>`<option value="${d}" ${d===S.date?"selected":""}>${frDate(d)}</option>`).join("");
+  const sim = meta.source === "simulation";
+  const b = document.getElementById("srcBadge"); b.textContent = sim ? "Event · données simulées" : "Event · données réelles"; b.classList.toggle("sim", sim);
+  document.getElementById("maj").textContent = "Mis à jour le " + new Date(meta.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"});
+  await loadDay();
+  // Avant l'ouverture : pas encore de vente aujourd'hui → on affiche la veille
+  const note = document.getElementById("note"); note.textContent = "";
+  if(wasLatest && S.jour && !S.jour.total.kpi.tickets && jours.length > 1){
+    S.date = jours[jours.length-2]; S.auto = true; await loadDay();
+    document.getElementById("fDate").value = S.date;
+    note.textContent = "Pas encore de vente aujourd'hui : affichage de la dernière journée.";
+  }
+  render();
+}
+// ------------------------------------------------------------------ LIENS VERS OPENBRAVO
+// URL d'une fiche : <url>/?tabId=<onglet>&recordId=<identifiant interne du document> (onglets dans config.json > openbravo_ui)
+function obLink(kind, id, label){
+  const ui = (S.meta||{}).openbravo_ui || (S.fact||{}).openbravo_ui;
+  const tab = ui && ui.onglets && ui.onglets[kind];
+  if(!ui || !ui.url || !tab || !id) return esc(label || "–");
+  return `<a class="oblink" href="${esc(ui.url)}/?tabId=${encodeURIComponent(tab)}&recordId=${encodeURIComponent(id)}" target="_blank" rel="noopener" title="Ouvrir dans Openbravo">${esc(label)}<span class="ob-ext">↗</span></a>`;
+}
+
+// ------------------------------------------------------------------ PAGINATION
+function pagerHtml(total, page, size, key){
+  const n = Math.ceil(total / size); if(n <= 1) return "";
+  const b = (p, label, dis, cur) => `<button class="pg${cur?" on":""}" data-pg="${p}" data-key="${key}" ${dis?"disabled":""}>${label}</button>`;
+  const pages = new Set([1, n, page-2, page-1, page, page+1, page+2].filter(p => p>=1 && p<=n));
+  let out = b(page-1, "‹", page===1), prev = 0;
+  [...pages].sort((a,c)=>a-c).forEach(p => { if(p - prev > 1) out += `<span class="pg-gap">…</span>`; out += b(p, p, false, p===page); prev = p; });
+  out += b(page+1, "›", page===n);
+  return `<div class="pager">${out}<span class="maj">${n0.format((page-1)*size+1)}–${n0.format(Math.min(total, page*size))} sur ${n0.format(total)}</span></div>`;
+}
+const PAGERS = {};  // clé → fonction (page) appelée au clic
+document.addEventListener("click", e => { const t = e.target.closest(".pg"); if(t && !t.disabled && PAGERS[t.dataset.key]) PAGERS[t.dataset.key](Number(t.dataset.pg)); });
+
+// ------------------------------------------------------------------ RÉAPPRO
+const RSTAT = {a_commander:["crit","À commander"], couvert:["warn","Couvert"], ok:["good","OK"], sans_seuil:["","Sans seuil"]};
+const RF = {statut:new Set(["a_commander","couvert"]), four:"", fam:"", rupt:false, retard:false, sel:false, txt:"", page:1, size:50};
+PAGERS.reappro = p => { RF.page = p; renderGrid(); };
+const allLines = R => R ? R.lignes.concat(R.lignes_ok||[]) : [];
+const GH = (() => { // dépôt GitHub : déduit de l'URL GitHub Pages (<owner>.github.io/<repo>/), sinon valeur par défaut
+  const h = location.hostname, seg = location.pathname.split("/").filter(Boolean);
+  return h.endsWith(".github.io") && seg.length ? {owner:h.split(".")[0], repo:seg[0]} : {owner:"LouisMasson59", repo:"orisha-mini-reporting"};
+})();
+const ghToken = () => { try { return localStorage.getItem("orisha_gh_token") || ""; } catch(e){ return ""; } };
+async function ghApi(path, opt={}){
+  const r = await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}${path}`, Object.assign({}, opt, {headers:Object.assign({
+    "Authorization":"Bearer "+ghToken(), "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28"}, opt.headers||{})}));
+  if(!r.ok) throw new Error(`GitHub ${r.status} : ${(await r.text()).slice(0,200)}`);
+  if(r.status===204) return null;
+  return opt.text ? r.text() : r.json();
+}
+const ghFile = async p => JSON.parse(await ghApi(`/contents/docs/data/${p}?ref=main&t=${Date.now()}`, {text:true, headers:{"Accept":"application/vnd.github.raw+json"}}));
+
+async function loadReappro(fromApi=false){
+  const get = p => fromApi && ghToken() ? ghFile(p).catch(()=>j(p)) : j(p);
+  const idx = await get("reappro/index.json") || [];
+  if(!S.rstore && idx.length) S.rstore = idx[0].code;
+  document.getElementById("fRStore").innerHTML = idx.map(m=>`<option value="${m.code}" ${m.code===S.rstore?"selected":""}>${esc(m.label)}</option>`).join("");
+  S.ridx = idx;
+  const R = S.rstore ? await get(`reappro/${S.rstore}.json`) : null;
+  S.cmds = await get("reappro/commandes.json") || [];
+  if(R && (!S.reappro || R.maj !== S.reappro.maj || fromApi)) initSelection(R);
+  S.reappro = R;
+}
+// ---- sélection modifiable : fournisseur, quantité, coché
+function altOf(l, sup){ return (l.alternatives||[]).find(a=>a.fournisseur===sup) || null; }
+function roundQ(besoin, a){ if(!a) return Math.max(0, Math.ceil(besoin)); const m = a.multiple||1; return Math.ceil(Math.max(besoin, a.minimum_cde||0)/m - 1e-9)*m; }
+function initSelection(R){
+  S.sel = {};
+  allLines(R).forEach(l => S.sel[l.sk] = {on: l.statut==="a_commander" && l.qte_proposee>0, qte: l.qte_proposee||0, four: l.fournisseur||null, edited:false});
+}
+function lineCalc(l){
+  const s = S.sel[l.sk], a = altOf(l, s.four);
+  const prix = a ? a.prix : l.prix || 0;
+  return {s, a, prix, montant: (s.qte||0)*(prix||0), liv: a ? addDays(S.reappro.date, a.delai_j) : null,
+          warn: a && s.qte>0 && (s.qte < (a.minimum_cde||0) || Math.abs(s.qte/(a.multiple||1) - Math.round(s.qte/(a.multiple||1))) > 1e-9)};
+}
+function selection(){ return allLines(S.reappro).filter(l => S.sel[l.sk] && S.sel[l.sk].on && S.sel[l.sk].qte>0); }
+function filtered(){
+  const t = RF.txt.trim().toLowerCase();
+  return allLines(S.reappro).filter(l => RF.statut.has(l.statut)
+    && (!RF.four || (S.sel[l.sk]||{}).four===RF.four) && (!RF.fam || l.famille===RF.fam)
+    && (!RF.rupt || l.rupture) && (!RF.retard || l.commande_en_retard) && (!RF.sel || (S.sel[l.sk]||{}).on)
+    && (!t || (l.nom+" "+l.sk).toLowerCase().includes(t)));
+}
+function renderReappro(){
+  const R = S.reappro;
+  document.querySelectorAll("#tab-reappro > .card, #tab-reappro > .toolbar").forEach(c => c.classList.toggle("hidden", !R));
+  document.getElementById("lblRStore").classList.toggle("hidden", S.tab!=="reappro" || !R);
+  if(!R){ document.getElementById("tilesReappro").innerHTML = `<div class="card empty" style="grid-column:1/-1">Pas encore de calcul de réappro : lancer « Réappro mini/maxi » (action calcul) dans l'onglet Actions du dépôt GitHub.</div>`; return; }
+  const r = R.resume, retard = R.lignes.filter(l=>l.commande_en_retard).length;
+  const sel = selection(), tot = sel.reduce((a,l)=>a+lineCalc(l).montant,0);
+  document.getElementById("tilesReappro").innerHTML = `
+    <div class="card tile hero"><div class="lbl">Sélection à commander HT</div><div class="val">${eur0.format(tot)}</div>
+      <div class="delta">${sel.length} ligne(s) · proposition initiale ${eur0.format(r.montant_propose||0)} · calcul du ${new Date(R.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</div></div>
+    <div class="card tile"><div class="lbl">Articles à commander</div><div class="val">${r.a_commander}</div><div class="delta">sur ${n0.format(r.articles_suivis)} articles avec seuil${r.assortiment!=null?` · assortiment ${n0.format(r.assortiment)}`:""}${r.hors_assortiment?` · <b class="down">${r.hors_assortiment} seuil(s) hors assortiment</b>`:""}</div></div>
+    <div class="card tile"><div class="lbl">Ruptures</div><div class="val" style="color:${r.ruptures?'var(--crit)':'inherit'}">${r.ruptures}</div><div class="delta">stock nul en magasin${r.en_stock_sans_seuil?` · ${n0.format(r.en_stock_sans_seuil)} en stock sans seuil`:""}</div></div>
+    <div class="card tile"><div class="lbl">Couverts par une commande</div><div class="val">${r.couverts}</div><div class="delta">${retard ? `<b class="down">dont ${retard} en retard</b>` : "aucune en retard"}</div></div>`;
+  document.getElementById("regle").textContent = R.regle;
+  // sélection par fournisseur (reflète les changements de fournisseur et de quantité)
+  const g = {};
+  sel.forEach(l => { const c = lineCalc(l), k = c.s.four; const x = g[k] = g[k] || {nom:(c.a||{}).nom||k, lignes:0, qte:0, montant:0, liv:null};
+    x.lignes++; x.qte += c.s.qte; x.montant += c.montant; if(c.liv && (!x.liv || c.liv > x.liv)) x.liv = c.liv; });
+  const gk = Object.keys(g).sort();
+  document.getElementById("propFour").innerHTML = gk.length ? `<table><tr><th>Fournisseur</th><th class="n">Lignes</th><th class="n">Quantité</th><th class="n">Montant HT</th><th class="n">Livraison prévue</th></tr>${
+    gk.map(k=>`<tr><td>${esc(g[k].nom)}</td><td class="n">${g[k].lignes}</td><td class="n">${n0.format(g[k].qte)}</td><td class="n">${eur2.format(g[k].montant)}</td><td class="n">${g[k].liv?shortDate(g[k].liv):"–"}</td></tr>`).join("")}</table>`
+    : `<div class="empty">Aucune ligne sélectionnée.</div>`;
+  const btn = document.getElementById("btnCmd");
+  btn.disabled = !sel.length || S.running; btn.textContent = sel.length ? `Commander la sélection (${gk.length} cde · ${eur0.format(tot)})` : "Commander la sélection";
+  document.getElementById("btnCalc").disabled = !!S.running;
+  // filtres
+  const cnt = {a_commander:r.a_commander, couvert:r.couverts, ok:r.ok ?? (R.lignes_ok||[]).length, sans_seuil:r.sans_seuil||0};
+  const okDispo = !!R.lignes_ok; if(!okDispo){ RF.statut.delete("ok"); RF.statut.delete("sans_seuil"); }
+  document.querySelectorAll("#fStatut .chip").forEach(c => { c.classList.toggle("on", RF.statut.has(c.dataset.v)); c.querySelector("b").textContent = n0.format(cnt[c.dataset.v]);
+    if(c.dataset.v==="ok" || c.dataset.v==="sans_seuil"){ c.disabled = !okDispo; c.title = okDispo ? "" : "Trop d'articles OK pour les afficher : seules les exceptions sont chargées"; } });
+  const fours = [...new Map(allLines(R).flatMap(l=>l.alternatives||[]).map(a=>[a.fournisseur,a.nom])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+  document.getElementById("fFour").innerHTML = `<option value="">Tous</option>` + fours.map(([k,n])=>`<option value="${esc(k)}" ${k===RF.four?"selected":""}>${esc(n)}</option>`).join("");
+  const fams = [...new Set(allLines(R).map(l=>l.famille))].sort();
+  document.getElementById("fFam").innerHTML = `<option value="">Toutes</option>` + fams.map(f=>`<option ${f===RF.fam?"selected":""}>${esc(f)}</option>`).join("");
+  renderGrid();
+  document.getElementById("anomalies").innerHTML = (R.anomalies||[]).length ? `<details><summary>${R.anomalies.length} anomalie(s)</summary>${R.anomalies.map(a=>`<div>${esc(a)}</div>`).join("")}</details>` : "";
+  renderCmds();
+}
+function renderGrid(){
+  const rows = filtered(); RF.page = Math.min(RF.page, Math.max(1, Math.ceil(rows.length/RF.size)));
+  const shown = rows.slice((RF.page-1)*RF.size, RF.page*RF.size);
+  const cmdTxt = l => (l.commandes||[]).map(c=>`${obLink("commande_achat", c.id, c.doc)} · ${n0.format(c.qte)} le ${c.date_prevue?shortDate(c.date_prevue):"?"}${c.retard?' <span class="st crit">retard</span>':''}`).join("<br>");
+  const allOn = shown.length && shown.every(l=>S.sel[l.sk].on);
+  document.getElementById("propLignes").innerHTML = rows.length ? `<table><tr><th><input type="checkbox" id="selAll" ${allOn?"checked":""} title="Tout cocher (lignes affichées)"></th><th>Statut</th><th>Article</th><th class="n">Stock</th><th class="n">En commande</th><th class="n">Mini / Maxi</th><th>Fournisseur</th><th class="n">Qté</th><th class="n">Livraison</th><th class="n">Montant HT</th></tr>${
+    shown.map(l=>{ const [c,t] = RSTAT[l.statut], k = lineCalc(l), alts = l.alternatives||[];
+      return `<tr data-sk="${esc(l.sk)}" class="${k.s.on?'sel':''}"><td><input type="checkbox" class="rOn" ${k.s.on?"checked":""}></td>
+        <td><span class="st ${c}">${t}</span></td><td>${esc(l.nom)}<div class="maj">${esc(l.sk)} · ${esc(l.famille)}</div></td>
+        <td class="n" style="${l.rupture?'color:var(--crit);font-weight:600':''}">${n0.format(l.stock)}</td>
+        <td class="n">${l.en_commande?`${n0.format(l.en_commande)}<div class="maj">${cmdTxt(l)}</div>`:"–"}</td>
+        <td class="n">${l.statut==="sans_seuil" ? "–" : `${n0.format(l.mini)} / ${n0.format(l.maxi)}`}</td>
+        <td>${alts.length ? `<select class="rFour">${alts.map(a=>`<option value="${esc(a.fournisseur)}" ${a.fournisseur===k.s.four?"selected":""}>${esc(a.nom)}${a.habituel?" ★":""} · ${eur2.format(a.prix||0)} · ${a.delai_j} j</option>`).join("")}</select>` : `<span class="maj">${l.statut==="ok"||l.statut==="sans_seuil" ? "Fournisseur habituel (prix à la commande)" : "–"}</span>`}
+          ${k.a?`<div class="maj">${[k.a.minimum_cde>1?`min ${n0.format(k.a.minimum_cde)}`:"", k.a.multiple>1?`par ${n0.format(k.a.multiple)}`:"", l.besoin?`besoin ${n0.format(l.besoin)}`:""].filter(Boolean).join(" · ")}</div>`:""}</td>
+        <td class="n"><input type="number" min="0" step="${(k.a&&k.a.multiple)||1}" class="rQte ${k.warn?'warnq':''}" value="${k.s.qte||0}" ${k.warn?'title="Ne respecte pas le colisage du fournisseur"':''}></td>
+        <td class="n">${k.s.qte>0&&k.liv?shortDate(k.liv):"–"}</td><td class="n">${k.s.qte>0?eur2.format(k.montant):"–"}</td></tr>`; }).join("")}</table>`
+    : `<div class="empty">Aucun article ne correspond aux filtres.</div>`;
+  document.getElementById("propMore").innerHTML = pagerHtml(rows.length, RF.page, RF.size, "reappro")
+    + (rows.length ? `<div class="maj" style="margin-top:6px">${n0.format(rows.length)} article(s) filtré(s) · ${n0.format(S.reappro.resume.assortiment ?? S.reappro.resume.articles_suivis)} dans l'assortiment</div>` : "");
+}
+function renderCmds(){
+  const cmds = (S.cmds||[]).filter(c=>c.magasin===S.rstore).slice(-15).reverse();
+  const ET = {ok:["good","Créée"], erreur:["crit","Erreur"], rejet:["crit","Rejetée"], en_cours:["warn","En cours"]};
+  document.getElementById("cmdCreees").innerHTML = cmds.length ? `<table><tr><th>Date</th><th>Commande</th><th>Fournisseur</th><th class="n">Lignes</th><th class="n">Montant HT</th><th class="n">Livraison prévue</th><th>État</th></tr>${
+    cmds.map(c=>{ const [k,t] = ET[c.etat]||["warn",c.etat];
+      return `<tr><td>${new Date(c.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</td><td>${esc(c.documentNo||"–")}</td><td>${esc(c.fournisseur||"")}</td>
+        <td class="n">${c.lignes??"–"}</td><td class="n">${c.montant_ht!=null?eur2.format(c.montant_ht):"–"}</td><td class="n">${c.livraison_prevue?shortDate(c.livraison_prevue):"–"}</td>
+        <td><span class="st ${k}">${t}</span>${c.detail?`<div class="maj">${esc(detailTxt(c.detail)).slice(0,300)}</div>`:""}</td></tr>`; }).join("")}</table>`
+    : `<div class="empty">Aucune commande créée depuis le réappro pour l'instant.</div>`;
+}
+function detailTxt(d){
+  if(typeof d === "string") return d;
+  const errs = [...(((d||{}).data||{}).errors||[]), ...((d||{}).errors||[])].map(e => e.message||e.detail||e.title).filter(Boolean);
+  return errs.length ? errs.join(" ; ").replace(/^Error while importing an item: OBException: /, "") : JSON.stringify(d);
+}
+// ---- interactions de la grille
+const grid = document.getElementById("propLignes");
+grid.addEventListener("change", e => {
+  if(e.target.id==="selAll"){ filtered().slice((RF.page-1)*RF.size, RF.page*RF.size).forEach(l => { const s = S.sel[l.sk]; if(e.target.checked && !s.qte){ s.qte = roundQ(l.besoin||1, altOf(l, s.four)); } s.on = e.target.checked && s.qte>0; }); return renderReappro(); }
+  const tr = e.target.closest("tr[data-sk]"); if(!tr) return;
+  const l = allLines(S.reappro).find(x=>x.sk===tr.dataset.sk), s = S.sel[l.sk];
+  if(e.target.classList.contains("rOn")){ s.on = e.target.checked; if(s.on && !s.qte) s.qte = roundQ(l.besoin||1, altOf(l, s.four)); }
+  if(e.target.classList.contains("rFour")){ s.four = e.target.value; if(!s.edited && (l.besoin||s.qte)) s.qte = roundQ(l.besoin||s.qte, altOf(l, s.four)); }
+  if(e.target.classList.contains("rQte")){ s.qte = Math.max(0, Number(e.target.value)||0); s.edited = true; s.on = s.qte>0; }
+  renderReappro();
+});
+document.querySelectorAll("#fStatut .chip").forEach(c => c.onclick = () => { RF.statut.has(c.dataset.v) ? RF.statut.delete(c.dataset.v) : RF.statut.add(c.dataset.v); RF.page = 1; renderReappro(); });
+[["fFour","four"],["fFam","fam"]].forEach(([id,k]) => document.getElementById(id).onchange = e => { RF[k] = e.target.value; RF.page = 1; renderReappro(); });
+[["fRupt","rupt"],["fRetard","retard"],["fSel","sel"]].forEach(([id,k]) => document.getElementById(id).onchange = e => { RF[k] = e.target.checked; RF.page = 1; renderReappro(); });
+document.getElementById("fTxt").oninput = e => { RF.txt = e.target.value; RF.page = 1; renderGrid(); };
+// ---- Recalculer / Commander : lancement du workflow GitHub puis suivi
+const ghStateHtml = () => ghToken() ? `GitHub connecté · <a href="#" class="ghEdit">modifier</a>` : `<a href="#" class="ghEdit">Connecter GitHub</a> pour activer les boutons des onglets`;
+function ghStateText(){ const el = document.getElementById("aGhState"); if(el) el.innerHTML = ghStateHtml(); }
+function openGhDialog(){ document.getElementById("ghRepoName").textContent = `${GH.owner}/${GH.repo}`; document.getElementById("ghTok").value = ""; document.getElementById("ghDlg").showModal(); }
+function openGh(){  // hors Administration : on renvoie vers l'Administration, seul endroit où se connecte GitHub
+  if(S.tab==="admin") return openGhDialog();
+  const el = {reappro:"rRun", factures:"fRun", fec:"fecRun"}[S.tab];
+  if(el) document.getElementById(el).innerHTML = `<span class="banner ko">GitHub n'est pas connecté : <a href="#" class="goAdmin">connectez-le dans l'Administration</a></span>`;
+}
+document.addEventListener("click", e => { if(e.target.classList.contains("goAdmin")){ e.preventDefault(); document.querySelector('nav button[data-tab="admin"]').click(); } });
+document.getElementById("ghOk").onclick = () => { const v = document.getElementById("ghTok").value.trim(); try { if(v) localStorage.setItem("orisha_gh_token", v); } catch(e){} document.getElementById("ghDlg").close(); ghStateText(); };
+document.getElementById("ghOff").onclick = () => { try { localStorage.removeItem("orisha_gh_token"); } catch(e){} document.getElementById("ghDlg").close(); ghStateText(); };
+document.getElementById("ghCancel").onclick = () => document.getElementById("ghDlg").close();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function runMsg(cls, html){ document.getElementById("rRun").innerHTML = html ? `<span class="banner ${cls}">${html}</span>` : ""; }
+async function launch(action, lignes){
+  if(!ghToken()) return openGh();
+  const demande = (action==="commande" ? "CDE-" : "CALC-") + new Date().toISOString().replace(/\D/g,"").slice(0,14);
+  S.running = true; renderReappro();
+  const t0 = Date.now();
+  try {
+    runMsg("run", action==="commande" ? "Création des commandes dans Openbravo…" : "Calcul en cours…");
+    await runWorkflow("reappro.yml", {action, magasin:S.rstore, demande, lignes_json: lignes ? JSON.stringify(lignes) : ""},
+      (run, sec) => runMsg("run", `${action==="commande" ? "Création des commandes" : "Calcul"} en cours… ${sec} s · <a href="${run.html_url}" target="_blank">suivre</a>`));
+    await loadReappro(true);
+    if(action==="commande"){
+      const mine = (S.cmds||[]).filter(c => c.demande===demande), ok = mine.filter(c=>c.etat==="ok");
+      runMsg(ok.length===mine.length && ok.length ? "ok" : "ko", ok.length ? `${ok.length} commande(s) créée(s) : ${ok.map(c=>esc(c.documentNo)).join(", ")}` + (ok.length<mine.length ? ` · ${mine.length-ok.length} en erreur (voir ci-dessous)` : "") : "Aucune commande créée (voir le détail ci-dessous)");
+    } else runMsg("ok", `Calcul terminé en ${Math.round((Date.now()-t0)/1000)} s`);
+  } catch(err){ runMsg("ko", "Échec : " + (err.message||err)); }
+  S.running = false; renderReappro();
+}
+document.getElementById("btnCalc").onclick = () => launch("calcul");
+// ---- seuils : export du fichier actuel, import d'un CSV (validé dans le navigateur puis enregistré dans le dépôt)
+const seuilsPath = () => `collector/seuils/${S.rstore}.csv`;
+function b64utf8(str){ const bytes = new TextEncoder().encode(str); let bin = ""; for(let i=0; i<bytes.length; i+=0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000)); return btoa(bin); }
+function splitCsv(ln, sep){ const out = []; let cur = "", q = false;
+  for(const ch of ln){ if(ch === '"') q = !q; else if(ch === sep && !q){ out.push(cur); cur = ""; } else cur += ch; }
+  out.push(cur); return out.map(x=>x.trim()); }
+function parseSeuils(txt){
+  txt = txt.replace(/^\ufeff/, "");
+  const lines = txt.split(/\r?\n/).filter(x=>x.trim());
+  if(!lines.length) return {rows:[], errors:["fichier vide"]};
+  const sep = (lines[0].match(/;/g)||[]).length >= (lines[0].match(/,/g)||[]).length ? ";" : ",";
+  const head = splitCsv(lines[0], sep).map(h=>h.toLowerCase());
+  const col = names => head.findIndex(h => names.includes(h));
+  const ci = {sk:col(["produit","sk","code","article","searchkey"]), mini:col(["mini","min","minimum"]), maxi:col(["maxi","max","maximum"]), four:col(["fournisseur","supplier","vendor"])};
+  if(ci.sk<0 || ci.mini<0 || ci.maxi<0) return {rows:[], errors:["en-tête attendu : produit;mini;maxi;fournisseur (fournisseur facultatif)"]};
+  const rows = [], errors = [], seen = new Set();
+  const nb = v => Number(String(v??"").replace(",", ".").trim());
+  lines.slice(1).forEach((ln, i) => {
+    const c = splitCsv(ln, sep), sk = c[ci.sk], mi = nb(c[ci.mini]), ma = nb(c[ci.maxi]);
+    if(!sk) return;
+    if(seen.has(sk)){ errors.push(`ligne ${i+2} : ${sk} en double`); return; }
+    if(!isFinite(mi) || !isFinite(ma) || mi < 0 || ma < 0){ errors.push(`ligne ${i+2} : ${sk} mini/maxi invalide`); return; }
+    if(ma < mi){ errors.push(`ligne ${i+2} : ${sk} maxi < mini`); return; }
+    seen.add(sk); rows.push([sk, mi, ma, ci.four>=0 ? (c[ci.four]||"") : ""]);
+  });
+  return {rows, errors};
+}
+document.getElementById("btnDlSeuils").onclick = async () => {
+  if(!ghToken()) return openGh();
+  try {
+    let txt;
+    try { txt = await ghApi(`/contents/${seuilsPath()}?ref=main&t=${Date.now()}`, {text:true, headers:{"Accept":"application/vnd.github.raw+json"}}); }
+    catch(e){ if(!String(e.message).includes("404")) throw e; txt = "produit;mini;maxi;fournisseur\n"; }  // pas encore de seuils : modèle vide
+    const blob = new Blob(["\ufeff" + txt], {type:"text/csv;charset=utf-8"});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `seuils_${S.rstore}.csv`; a.click();
+  } catch(err){ runMsg("ko", "Téléchargement impossible : " + esc(err.message||err)); }
+};
+document.getElementById("btnUpSeuils").onclick = () => { if(!ghToken()) return openGh(); document.getElementById("fileSeuils").click(); };
+document.getElementById("fileSeuils").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+  const {rows, errors} = parseSeuils(await f.text());
+  if(!rows.length){ runMsg("ko", "Fichier refusé : " + esc(errors.slice(0,3).join(" ; "))); return; }
+  const msg = `${n0.format(rows.length)} article(s) avec seuil` + (errors.length ? `, ${errors.length} ligne(s) ignorée(s) :\n- ${errors.slice(0,8).join("\n- ")}${errors.length>8?"\n…":""}` : "") +
+    `\n\nRemplacer les seuils du magasin ${S.rstore} puis recalculer ?`;
+  if(!confirm(msg)) return;
+  const csv = "produit;mini;maxi;fournisseur\n" + rows.map(r => r.join(";")).join("\n") + "\n";
+  try {
+    runMsg("run", "Enregistrement des seuils…");
+    let sha; try { sha = (await ghApi(`/contents/${seuilsPath()}?ref=main`)).sha; } catch(_) {}
+    await ghApi(`/contents/${seuilsPath()}`, {method:"PUT", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({message:`Seuils ${S.rstore} : ${rows.length} articles (import tableau de bord)`, content:b64utf8(csv), sha, branch:"main"})});
+    await launch("calcul");
+  } catch(err){ runMsg("ko", "Import impossible : " + esc(err.message||err) + (String(err.message).includes("403") ? " — le jeton doit avoir Contents : Read and write" : "")); }
+};
+document.getElementById("btnCmd").onclick = () => {
+  const lignes = selection().map(l => ({produit:l.sk, qte:S.sel[l.sk].qte, fournisseur:S.sel[l.sk].four}));
+  const nf = new Set(lignes.map(x=>x.fournisseur)).size;
+  if(confirm(`Créer ${nf} commande(s) fournisseur dans Openbravo pour ${lignes.length} ligne(s) ?`)) launch("commande", lignes);
+};
+ghStateText();
+
+// ------------------------------------------------------------------ ADMINISTRATION
+async function runWorkflow(file, inputs, onTick){
+  // lance un workflow GitHub (workflow_dispatch) et attend sa fin ; le run est retrouvé par son titre (demande)
+  await ghApi(`/actions/workflows/${file}/dispatches`, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ref:"main", inputs})});
+  if(!inputs.demande) return null;
+  let run = null; const t0 = Date.now();
+  for(let i=0; i<40 && !run; i++){ await sleep(3000);
+    const rs = await ghApi(`/actions/workflows/${file}/runs?event=workflow_dispatch&per_page=10`);
+    run = (rs.workflow_runs||[]).find(x => (x.display_title||"").includes(inputs.demande)); }
+  if(!run) throw new Error("le traitement n'a pas démarré (vérifier l'onglet Actions)");
+  while(run.status !== "completed"){ await sleep(4000); run = await ghApi(`/actions/runs/${run.id}`); onTick && onTick(run, Math.round((Date.now()-t0)/1000)); }
+  if(run.conclusion !== "success") throw new Error(`traitement en échec · <a href="${run.html_url}" target="_blank">voir le détail</a>`);
+  return run;
+}
+const demandeId = p => p + "-" + new Date().toISOString().replace(/\D/g,"").slice(0,14);
+function aMsg(cls, html){ document.getElementById("aRun").innerHTML = html ? `<span class="banner ${cls}">${html}</span>` : ""; }
+async function loadAdmin(fromApi=false){
+  const get = p => fromApi && ghToken() ? ghFile(p).catch(()=>j(p)) : j(p);
+  [S.orgs, S.admin] = await Promise.all([get("ref/organisations.json"), get("admin/magasins.json")]);
+}
+function adminRows(){
+  // une ligne par organisation Openbravo (par search key), complétée par la configuration en vigueur
+  const orgs = (S.orgs||{}).organisations || [], conf = (S.orgs||{}).config_actuelle || {};
+  const saved = {}; ((S.admin||{}).magasins||[]).forEach(m => saved[m.search_key||m.code] = m);
+  const rows = orgs.map(o => ({o, e: S.aEdit[o.code] || (S.aEdit[o.code] = Object.assign(
+    {code:o.code, search_key:o.code, api_name:o.nom, label:o.nom, warehouse:o.entrepots[0]||"", type:"Magasin", ventes:false, stocks:false, reappro:false, prefixe_commande:""},
+    conf[o.code]||{}, saved[o.code]||{}, {search_key:o.code, api_name:o.nom}))}));
+  Object.entries(saved).forEach(([sk, m]) => { if(m.type!=="Entrepôt" && !orgs.some(o=>o.code===sk)) rows.push({o:{code:sk, nom:m.api_name, entrepots:[m.warehouse], magasin:true, absent:true}, e: S.aEdit[sk] || (S.aEdit[sk] = Object.assign({}, m))}); });
+  // entrepôts hors magasin vus dans la photo de stock (dépôt central, transit…) : seulement l'onglet Stocks
+  const known = new Set(rows.map(r=>r.e.code));
+  ((S.photo||{}).emplacements||[]).filter(x => x.type==="Entrepôt" && !known.has(x.code)).forEach(x => {
+    const k = "WH:" + x.code;
+    rows.push({o:{code:x.code, nom:x.label, entrepots:[x.code], magasin:false, entrepot:true, parent:"Entrepôt (photo de stock)"},
+               e: S.aEdit[k] || (S.aEdit[k] = Object.assign({code:x.code, search_key:x.code, api_name:x.label, label:x.label, warehouse:x.code, type:"Entrepôt", ventes:false, stocks:true, reappro:false},
+                                                            saved[x.code]||{}))});
+  });
+  return rows;
+}
+// ---- mot de passe de l'onglet (verrou d'interface ; l'écriture reste protégée par le jeton GitHub)
+async function sha256(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+const adminUnlocked = () => { const h = (S.admin||{}).mdp_sha256; try { return !h || sessionStorage.getItem("orisha_admin_ok")===h; } catch(e){ return !h; } };
+document.getElementById("aPwdOk").onclick = async () => {
+  const h = await sha256(document.getElementById("aPwdIn").value);
+  if(h === (S.admin||{}).mdp_sha256){ try { sessionStorage.setItem("orisha_admin_ok", h); } catch(e){} document.getElementById("aPwdIn").value = ""; render(); }
+  else document.getElementById("aPwdErr").textContent = "Mot de passe incorrect";
+};
+document.getElementById("aPwdIn").addEventListener("keydown", e => { if(e.key==="Enter") document.getElementById("aPwdOk").click(); });
+document.getElementById("btnPwd").onclick = async () => {
+  const p1 = prompt("Nouveau mot de passe d'administration (vide = supprimer la protection) :"); if(p1===null) return;
+  if(p1 && prompt("Confirmez le mot de passe :") !== p1) return aMsg("ko", "Les deux saisies ne correspondent pas");
+  S.admin = Object.assign({}, S.admin||{magasins:[]}, {mdp_sha256: p1 ? await sha256(p1) : undefined});
+  try { sessionStorage.setItem("orisha_admin_ok", S.admin.mdp_sha256 || ""); } catch(e){}
+  aMsg("run", "Mot de passe défini : cliquez sur « Enregistrer » pour l'appliquer.");
+};
+function renderAdmin(){
+  S.aEdit = S.aEdit || {};
+  const ok = adminUnlocked();
+  ["aMain","aTol","aCpt"].forEach(id => document.getElementById(id).classList.toggle("hidden", !ok));
+  document.querySelectorAll("#tab-admin .toolbar").forEach(t => t.classList.toggle("hidden", !ok));
+  document.getElementById("aLock").classList.toggle("hidden", ok);
+  if(!ok){ document.getElementById("aPwdErr").textContent = ""; setTimeout(()=>document.getElementById("aPwdIn").focus(), 0); return; }
+  document.getElementById("aGhState").innerHTML = ghStateHtml();
+  if(!S.orgs){ document.getElementById("aTable").innerHTML = `<div class="empty">Liste des magasins pas encore disponible : cliquez sur « Relire les magasins Openbravo ».</div>`; return; }
+  document.getElementById("aSub").textContent = `Choisissez les magasins proposés dans chaque onglet. Liste Openbravo relue le ${new Date(S.orgs.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} (chaque nuit ou avec le bouton).`;
+  const all = document.getElementById("aAll").checked;
+  const rows = adminRows().filter(r => all || r.o.magasin || r.o.entrepot || r.e.ventes || r.e.stocks || r.e.reappro || r.e.factures);
+  const cb = (r,k) => `<input type="checkbox" data-k="${k}" ${r.e[k]?"checked":""} ${r.o.entrepot && k!=="stocks" ? "disabled" : ""}>`;
+  document.getElementById("aTable").innerHTML = `<table><tr><th>Code</th><th>Organisation Openbravo</th><th>Libellé affiché</th><th>Entrepôt</th><th>Type</th><th class="n">Couleur</th><th>Valorisation</th><th class="n">Ventes</th><th class="n">Stocks</th><th class="n">Réappro</th><th class="n">Factures</th><th>Préfixe des commandes</th></tr>${
+    rows.map(r => { const whs = [...new Set([...(r.o.entrepots||[]), r.e.warehouse].filter(Boolean))];
+      return `<tr data-org="${esc(r.o.entrepot ? "WH:"+r.o.code : r.o.code)}"><td>${esc(r.o.code)}${r.e.code!==r.o.code?`<div class="maj">historique : ${esc(r.e.code)}</div>`:""}</td>
+        <td>${esc(r.o.nom||"")}<div class="maj">${r.o.absent?'<span class="st crit">introuvable dans Openbravo</span>':esc(r.o.parent||"")}</div></td>
+        <td><input type="text" data-k="label" value="${esc(r.e.label||"")}" style="width:180px"></td>
+        <td>${whs.length>1||!whs.length ? `<select data-k="warehouse">${whs.map(w=>`<option ${w===r.e.warehouse?"selected":""}>${esc(w)}</option>`).join("")}</select>` : esc(whs[0])}</td>
+        <td>${r.o.entrepot ? "Entrepôt" : `<select data-k="type">${["Magasin","Web"].map(t=>`<option ${t===r.e.type?"selected":""}>${t}</option>`).join("")}</select>`}</td>
+        <td class="n"><input type="color" data-k="couleur" value="${r.e.couleur || storeColor(r.e.code)}" title="Couleur dans les graphiques"></td>
+        <td><select data-k="valorisation">${[["PMP","PMP"],["DPA","Dernier prix d'achat"]].map(([v,t])=>`<option value="${v}" ${(r.e.valorisation||"PMP")===v?"selected":""}>${t}</option>`).join("")}</select></td>
+        <td class="n">${cb(r,"ventes")}</td><td class="n">${cb(r,"stocks")}</td><td class="n">${cb(r,"reappro")}</td><td class="n">${cb(r,"factures")}</td>
+        <td><input type="text" data-k="prefixe_commande" value="${esc(r.e.prefixe_commande||"")}" placeholder="ex. FR11-PO-" style="width:110px" ${r.e.reappro?"":"disabled"}></td></tr>`; }).join("")}</table>`;
+}
+document.getElementById("aTable").addEventListener("change", e => {
+  const tr = e.target.closest("tr[data-org]"), k = e.target.dataset.k; if(!tr || !k) return;
+  const ed = S.aEdit[tr.dataset.org]; ed[k] = e.target.type==="checkbox" ? e.target.checked : e.target.value.trim();
+  if(k==="reappro" && ed.reappro && !ed.prefixe_commande) ed.prefixe_commande = `${ed.code}-PO-`;
+  renderAdmin();
+});
+document.getElementById("aAll").onchange = renderAdmin;
+document.getElementById("aGhState").addEventListener("click", e => { if(e.target.classList.contains("ghEdit")){ e.preventDefault(); openGhDialog(); } });
+document.getElementById("btnOrgs").onclick = async () => {
+  if(!ghToken()) return openGh();
+  const btn = document.getElementById("btnOrgs"); btn.disabled = true;
+  try { aMsg("run", "Lecture des organisations Openbravo…");
+    await runWorkflow("admin.yml", {action:"organisations", demande:demandeId("ORG")}, (run, s) => aMsg("run", `Lecture des organisations… ${s} s · <a href="${run.html_url}" target="_blank">suivre</a>`));
+    await loadAdmin(true); aMsg("ok", "Liste des magasins à jour"); renderAdmin();
+  } catch(err){ aMsg("ko", "Échec : " + (err.message||err)); }
+  btn.disabled = false;
+};
+document.getElementById("btnSaveAdmin").onclick = async () => {
+  if(!ghToken()) return openGh();
+  const ms = adminRows().map(r=>r.e).filter(e => e.ventes || e.stocks || e.reappro || e.factures || e.type==="Entrepôt")
+    .map(e => ({code:e.code, search_key:e.search_key, api_name:e.api_name, label:e.label||e.api_name, warehouse:e.warehouse, type:e.type,
+                ventes:!!e.ventes, stocks:!!e.stocks, reappro:!!e.reappro, factures:!!e.factures, couleur:e.couleur || undefined, valorisation:e.valorisation || "PMP",
+                prefixe_commande:e.reappro ? (e.prefixe_commande || `${e.code}-PO-`) : undefined}));
+  if(!ms.some(m=>m.ventes||m.stocks)) return aMsg("ko", "Cochez au moins un magasin pour les ventes ou les stocks.");
+  const sansEnt = ms.filter(m=>!m.warehouse); if(sansEnt.length) return aMsg("ko", `Entrepôt manquant : ${sansEnt.map(m=>esc(m.label)).join(", ")}`);
+  const body = JSON.stringify({maj:new Date().toISOString(), mdp_sha256:(S.admin||{}).mdp_sha256 || undefined, magasins:ms}, null, 2);
+  try { aMsg("run", "Enregistrement…");
+    const path = "docs/data/admin/magasins.json"; let sha; try { sha = (await ghApi(`/contents/${path}?ref=main`)).sha; } catch(_) {}
+    await ghApi(`/contents/${path}`, {method:"PUT", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({message:`Administration : magasins par onglet (${ms.length})`, content:b64utf8(body + "\n"), sha, branch:"main"})});
+    S.admin = JSON.parse(body); fillStoreSelect();
+    if(confirm("Magasins enregistrés.\n\nLancer maintenant la collecte de nuit (ventes, stocks, réappro) pour appliquer les changements ?")){
+      await runWorkflow("nuit.yml", {});
+      aMsg("ok", `Enregistré · collecte lancée (quelques minutes) · <a href="https://github.com/${GH.owner}/${GH.repo}/actions" target="_blank">suivre</a>`);
+    } else aMsg("ok", "Enregistré · appliqué à la prochaine collecte");
+  } catch(err){ aMsg("ko", "Enregistrement impossible : " + esc(err.message||err) + (String(err.message).includes("403") ? " — le jeton doit avoir Contents : Read and write" : "")); }
+};
+// magasins proposés dans les sélecteurs Ventes / Stocks selon l'administration
+function tabStores(tab){
+  const base = tab==="stocks" ? Object.keys((S.photo||{}).magasins||{}) : S.meta.magasins.filter(m => m.ventes!==false).map(m=>m.code);
+  const a = (S.admin||{}).magasins; if(!a) return base;
+  const known = new Set(a.map(m=>m.code)), ok = new Set(a.filter(m=>m[tab]).map(m=>m.code));
+  return base.filter(c => !known.has(c) || ok.has(c));   // les entrepôts hors administration (central) restent visibles
+}
+function factStores(){  // magasins cochés « Factures » dans l'Administration (sinon ceux présents dans le contrôle) + non rattachées
+  const a = (((S.admin||{}).magasins)||[]).filter(m => m.factures).map(m => m.code);
+  const data = ((S.fact||{}).factures||[]).map(f => f.magasin).filter(Boolean);
+  const codes = a.length ? a : [...new Set(data)].sort();
+  return ((S.fact||{}).factures||[]).some(f => !f.magasin) ? [...codes, "_"] : codes;
+}
+function fillStoreSelect(){
+  if(!S.meta) return;
+  const codes = S.tab==="factures" ? factStores() : S.tab==="accueil" ? homeStores() : tabStores(S.tab==="stocks" ? "stocks" : "ventes");
+  if(S.store!=="ALL" && !codes.includes(S.store)) S.store = "ALL";
+  document.getElementById("fStore").innerHTML = `<option value="ALL">Tous les magasins</option>` + codes.map(c=>`<option value="${esc(c)}" ${c===S.store?"selected":""}>${c==="_" ? "Non rattaché" : esc(storeLabel(c))}</option>`).join("");
+}
+
+// ------------------------------------------------------------------ FACTURES FOURNISSEURS
+const FSTAT = {conforme:["good","Bon à payer"], a_verifier:["warn","À vérifier"], ouvert:["crit","Litige ouvert"], avoir_demande:["warn","Avoir demandé"],
+               avoir_recu:["good","Avoir reçu"], accepte:["good","Écart accepté"], clos:["good","Clos"]};
+const FC = {statut:new Set(["ouvert","avoir_demande","a_verifier"]), four:"", txt:"", page:1, size:50, open:new Set()};
+PAGERS.factures = p => { FC.page = p; renderFactures(); };
+const ETYPE = {prix:"Écart de prix", quantite:"Facturé non reçu", non_commande:"Article non commandé", sans_commande:"Sans commande"};
+async function loadFactures(fromApi=false){
+  const get = p => fromApi && ghToken() ? ghFile(p).catch(()=>j(p)) : j(p);
+  [S.fact, S.factDec] = await Promise.all([get("factures/controle.json"), get("factures/decisions.json")]);
+}
+const decOf = f => ((S.factDec||{}).decisions||{})[f.id] || null;
+function fStatut(f){ if(f.statut!=="ecart") return f.statut; const d = decOf(f); return (d && d.statut) || f.statut_auto || "ouvert"; }
+function factRows(){
+  const t = FC.txt.trim().toLowerCase();
+  const choisis = new Set((((S.admin||{}).magasins)||[]).filter(m => m.factures).map(m => m.code));
+  return ((S.fact||{}).factures||[]).filter(f => FC.statut.has(fStatut(f)) && (S.store==="ALL" ? (!choisis.size || !f.magasin || choisis.has(f.magasin)) : (f.magasin||"_")===S.store) && (!FC.four || f.fournisseur===FC.four)
+    && (!t || [f.documentNo, f.commande, f.fournisseur_nom, ...f.ecarts.map(e=>e.nom+" "+e.sk)].join(" ").toLowerCase().includes(t)));
+}
+function renderFactures(){
+  const F = S.fact;
+  document.querySelectorAll("#tab-factures > .card").forEach(c => c.classList.toggle("hidden", !F));
+  if(!F){ document.getElementById("tilesFact").innerHTML = `<div class="card empty" style="grid-column:1/-1">Pas encore de contrôle : il tourne chaque nuit, ou avec « Contrôler maintenant ».</div>`; return; }
+  const choisis = new Set((((S.admin||{}).magasins)||[]).filter(m => m.factures).map(m => m.code));
+  const all = F.factures.filter(f => (S.store==="ALL" ? (!choisis.size || !f.magasin || choisis.has(f.magasin)) : (f.magasin||"_")===S.store)), st = all.map(fStatut);
+  const sum = (arr, k) => arr.reduce((a,f)=>a+(f[k]||0),0);
+  const lit = all.filter((f,i)=>["ouvert","avoir_demande"].includes(st[i])), ok = all.filter((f,i)=>st[i]==="conforme");
+  const avRecu = all.reduce((a,f)=>a+(f.avoir_recu||0),0), aver = all.filter((f,i)=>st[i]==="a_verifier");
+  document.getElementById("tilesFact").innerHTML = `
+    <div class="card tile hero"><div class="lbl">Montant contesté (litiges en cours)</div><div class="val">${eur0.format(sum(lit,"montant_conteste"))}</div><div class="delta">${lit.length} facture(s)${lit.filter(f=>(f.paiement||{}).statut==="payee").length ? ` · <b>${lit.filter(f=>(f.paiement||{}).statut==="payee").length} déjà payée(s)</b>` : ""} · contrôle du ${new Date(F.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</div></div>
+    <div class="card tile"><div class="lbl">Factures contrôlées</div><div class="val">${n0.format(all.length)}</div><div class="delta">${compact(sum(all,"montant_ht"))} HT · ${F.fenetre_j} derniers jours</div></div>
+    <div class="card tile"><div class="lbl">Bon à payer</div><div class="val">${all.length ? n0.format(ok.length/all.length*100) : 0} %</div><div class="delta">${ok.length} facture(s) · ${compact(sum(ok,"montant_ht"))} HT</div></div>
+    <div class="card tile"><div class="lbl">Avoirs reçus</div><div class="val">${compact(avRecu)}</div><div class="delta">${(F.avoirs_non_rattaches||[]).length} avoir(s) non rattaché(s)</div></div>
+    <div class="card tile"><div class="lbl">À vérifier</div><div class="val">${aver.length}</div><div class="delta">factures sans commande rattachée</div></div>`;
+  const cnt = {}; st.forEach(s => cnt[s] = (cnt[s]||0)+1);
+  document.querySelectorAll("#fcStatut .chip").forEach(c => { c.classList.toggle("on", FC.statut.has(c.dataset.v)); c.querySelector("b").textContent = n0.format(cnt[c.dataset.v]||0); });
+  const fours = [...new Map(all.map(f=>[f.fournisseur, f.fournisseur_nom])).entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1])));
+  document.getElementById("fcFour").innerHTML = `<option value="">Tous</option>` + fours.map(([k,n])=>`<option value="${esc(k)}" ${k===FC.four?"selected":""}>${esc(n)}</option>`).join("");
+  const rows = factRows(); FC.page = Math.min(FC.page, Math.max(1, Math.ceil(rows.length/FC.size)));
+  const shown = rows.slice((FC.page-1)*FC.size, FC.page*FC.size);
+  document.getElementById("factTable").innerHTML = rows.length ? `<table><tr><th></th><th>Date</th><th>Facture</th><th>Fournisseur</th><th>Commande</th><th>Magasin</th><th class="n">Montant HT</th><th>Statut</th><th class="n">Contesté</th><th>Paiement</th></tr>${
+    shown.map(f => { const s = fStatut(f), [c,t] = FSTAT[s]||["warn",s], op = FC.open.has(f.id), d = decOf(f);
+      return `<tr data-f="${esc(f.id)}" class="fRow" style="cursor:pointer"><td>${f.ecarts.length?(op?"▾":"▸"):""}</td><td>${shortDate(f.date)}</td><td>${obLink("facture_achat", f.id, f.documentNo||"")}</td><td>${esc(f.fournisseur_nom||"")}</td>
+        <td>${f.commande ? obLink("commande_achat", f.commande_id, f.commande) : "–"}</td><td>${f.magasin?esc(storeLabel(f.magasin)):"–"}</td><td class="n">${eur2.format(f.montant_ht||0)}</td>
+        <td><span class="st ${c}">${t}</span>${d&&d.commentaire?`<div class="maj">${esc(d.commentaire).slice(0,60)}</div>`:""}</td><td class="n">${f.montant_conteste?eur2.format(f.montant_conteste):"–"}</td><td>${payHtml(f)}</td></tr>`
+        + (op ? `<tr class="fDet"><td></td><td colspan="9">${factDetail(f)}</td></tr>` : ""); }).join("")}</table>`
+    : `<div class="empty">Aucune facture ne correspond aux filtres.</div>`;
+  document.getElementById("factMore").innerHTML = pagerHtml(rows.length, FC.page, FC.size, "factures");
+}
+function payHtml(f){
+  const p = f.paiement || {}, s = fStatut(f), litige = ["ouvert","avoir_demande"].includes(s);
+  if(p.statut==="payee") return `<span class="st ${litige?"crit":"good"}">Payée${p.date?` le ${shortDate(p.date)}`:""}</span>${litige?'<div class="maj" style="color:var(--crit)">payée malgré le litige</div>':""}`;
+  if(p.statut==="partielle") return `<span class="st warn">Partielle</span><div class="maj">${eur2.format(p.paye)} payés</div>`;
+  const late = p.echeance && p.echeance < (S.fact.date||"");
+  return `<span class="st ${late?"warn":""}">À payer</span>${p.echeance?`<div class="maj">${late?"échue le":"échéance"} ${shortDate(p.echeance)}</div>`:""}`;
+}
+function triWay(f){
+  // commande / réception(s) / facture, ligne à ligne ; colonnes de largeur fixe pour un alignement identique d'une facture à l'autre
+  const ec = {}; f.ecarts.forEach(e => { (ec[e.sk] = ec[e.sk] || []).push(e); });
+  const head = `<div class="tri-head"><span>Commande ${f.commande ? obLink("commande_achat", f.commande_id, f.commande) : "–"}${f.commande_date?` du ${shortDate(f.commande_date)}`:""}</span>
+    <span>Facture ${obLink("facture_achat", f.id, f.documentNo)} du ${shortDate(f.date)}</span></div>`;
+  const recTxt = l => (l.receptions||[]).length ? l.receptions.map(r => `${obLink("reception", r.id, r.doc)} · ${shortDate(r.date)}${r.heure?` ${r.heure}`:""} · <b>${n0.format(r.qte)}</b>`).join("<br>") : `<span class="maj">aucune réception</span>`;
+  const chip = e => e.type==="prix" ? `<span class="st crit">Prix +${n1.format(e.ecart_pct)} %</span>` : e.type==="quantite" ? `<span class="st crit">Facturé non reçu : ${n0.format(e.qte)}</span>`
+    : `<span class="st warn">${ETYPE[e.type]||e.type}</span>`;
+  return head + `<table class="tri"><colgroup><col style="width:24%"><col style="width:14%"><col style="width:26%"><col style="width:14%"><col style="width:13%"><col style="width:9%"></colgroup>
+    <tr><th>Article</th><th class="n">Commande</th><th>Réception(s)</th><th class="n">Facture</th><th>Écart</th><th class="n">Montant écart</th></tr>${
+    f.lignes.map(l => { const es = ec[l.sk] || [];
+      return `<tr class="${es.length?"tri-ko":""}"><td>${esc(l.nom)}<div class="maj">${esc(l.sk)}</div></td>
+        <td class="n">${l.cde_qte!=null ? `${n0.format(l.cde_qte)} × ${eur2.format(l.cde_prix)}` : "–"}</td>
+        <td>${recTxt(l)}${(l.receptions||[]).length>1?`<div class="maj">total reçu ${n0.format(l.recu)}</div>`:""}</td>
+        <td class="n">${n0.format(l.fac_qte)} × ${eur2.format(l.fac_prix)}</td>
+        <td>${es.length ? es.map(chip).join(" ") : '<span class="st good">OK</span>'}</td>
+        <td class="n">${es.length ? eur2.format(es.reduce((a,e)=>a+e.montant,0)) : "–"}</td></tr>`; }).join("")}</table>`;
+}
+function factDetail(f){
+  const d = decOf(f) || {}, s = fStatut(f);
+  const lignes = f.lignes ? triWay(f) : `<table class="tri"><tr><th>Écart</th><th>Article</th><th class="n">Qté</th><th>Détail</th><th class="n">Montant</th></tr>${f.ecarts.map(e=>`<tr><td>${ETYPE[e.type]||e.type}</td><td>${esc(e.nom||e.sk)}<div class="maj">${esc(e.sk||"")}</div></td><td class="n">${n0.format(e.qte)}</td><td>${esc(e.detail)}</td><td class="n">${eur2.format(e.montant)}</td></tr>`).join("")}</table>`;
+  const av = (f.avoirs||[]).length ? `<div class="maj" style="margin-top:6px">Avoir(s) rattaché(s) : ${f.avoirs.map(a=>`${esc(a.documentNo)} du ${shortDate(a.date)} · ${eur2.format(a.montant_ht)}`).join(" ; ")}</div>` : "";
+  const tol = f.tolerances ? `<div class="maj">Tolérances appliquées : prix ±${n1.format(f.tolerances.prix_pct)} %, ${eur2.format(f.tolerances.montant_facture)} par facture, quantité ${n0.format(f.tolerances.quantite)}</div>` : "";
+  const form = f.statut==="ecart" || f.statut==="a_verifier" ? `<div class="rfilters" style="margin-top:8px">
+      <label>Suivi <select class="fDecSt">${["ouvert","avoir_demande","avoir_recu","accepte","clos"].map(k=>`<option value="${k}" ${k===s?"selected":""}>${FSTAT[k][1]}</option>`).join("")}</select></label>
+      <input type="text" class="fDecCom" placeholder="Commentaire (ex. avoir promis le 05/12)" value="${esc(d.commentaire||"")}" style="flex:1;min-width:260px">
+      <button class="btn primary fDecSave">Enregistrer</button><button class="btn ghost fMail">✉ Envoyer la réclamation</button></div>` : "";
+  const lr = (f.litiges_reception||[]).length ? `<div class="maj" style="margin-top:6px">Litige(s) de réception SSMS sur la commande : ${f.litiges_reception.map(l =>
+      `<b>${esc(l.documentNo)}</b> du ${shortDate(l.date)} (${esc(l.statut||"")}) — ${l.lignes.map(x=>`${esc(x.nom||x.sk)} : ${n0.format(x.qte)}${x.incident?` ${esc(x.incident)}`:""}`).join(", ")}`).join(" ; ")}</div>` : "";
+  const hist = ((decOf(f)||{}).historique||[]).filter(h => h.action==="reclamation").map(h =>
+      `<div class="maj">✉ Réclamation ${h.envoyee ? `envoyée le ${new Date(h.date).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} à ${esc(h.a)}${h.cc?` (copie ${esc(h.cc)})`:""}` : `non envoyée le ${new Date(h.date).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} : ${esc(h.erreur||"")}`}</div>`).join("");
+  return lignes + av + lr + tol + hist + form;
+}
+function claimText(f){
+  return `Bonjour,\n\nNous constatons les écarts suivants sur votre facture ${f.documentNo} du ${frDate(f.date)} (commande ${f.commande||"–"}) :\n\n`
+    + f.ecarts.map(e => `- ${ETYPE[e.type]||e.type} · ${e.nom||e.sk} : ${e.detail} → ${eur2.format(e.montant)}`).join("\n")
+    + `\n\nMontant contesté : ${eur2.format(f.montant_conteste)} HT.\nMerci de nous adresser un avoir correspondant.\n\nCordialement`;
+}
+function claimMail(f){  // fenêtre d'envoi : destinataire proposé depuis la fiche fournisseur Openbravo
+  S.mailF = f;
+  document.getElementById("mlA").value = f.fournisseur_email || "";
+  document.getElementById("mlCc").value = "";
+  document.getElementById("mlObj").value = `Réclamation facture ${f.documentNo}${f.commande?` (commande ${f.commande})`:""} — ${(S.store!=="ALL"&&S.store!=="_") ? storeLabel(S.store) : (f.magasin ? storeLabel(f.magasin) : "")}`.replace(/ — $/, "");
+  document.getElementById("mlMsg").value = claimText(f).replace(/\n\nNous constatons[\s\S]*?Montant contesté/, "\n\nNous constatons des écarts sur votre facture " + f.documentNo + " (détail ci-dessous et en pièce jointe).\n\nMontant contesté");
+  document.getElementById("mlInfo").textContent = f.fournisseur_email ? "Destinataire repris de la fiche fournisseur Openbravo." : "Aucun e-mail sur la fiche fournisseur Openbravo : saisissez le destinataire.";
+  document.getElementById("mailDlg").showModal();
+}
+document.getElementById("mlCancel").onclick = () => document.getElementById("mailDlg").close();
+document.getElementById("mlClient").onclick = () => { const f = S.mailF;
+  location.href = `mailto:${encodeURIComponent(document.getElementById("mlA").value)}?subject=${encodeURIComponent(document.getElementById("mlObj").value)}&body=${encodeURIComponent(claimText(f))}`; };
+document.getElementById("mlSend").onclick = async () => {
+  const f = S.mailF, a = document.getElementById("mlA").value.trim();
+  if(!a){ document.getElementById("mlInfo").textContent = "Indiquez un destinataire."; return; }
+  if(!ghToken()){ document.getElementById("mailDlg").close(); return openGh(); }
+  document.getElementById("mailDlg").close();
+  const banner = (c,h) => document.getElementById("fRun").innerHTML = `<span class="banner ${c}">${h}</span>`;
+  try { banner("run", "Envoi de la réclamation…");
+    await runWorkflow("reclamation.yml", {facture_id:String(f.id), facture_no:f.documentNo||"", a, cc:document.getElementById("mlCc").value.trim(),
+      objet:document.getElementById("mlObj").value, message:document.getElementById("mlMsg").value, demande:demandeId("REC")},
+      (run, s) => banner("run", `Envoi de la réclamation… ${s} s · <a href="${run.html_url}" target="_blank">suivre</a>`));
+    await loadFactures(true);
+    const h = (((decOf(f)||{}).historique)||[]).filter(x=>x.action==="reclamation").slice(-1)[0];
+    h && h.envoyee ? banner("ok", `Réclamation envoyée à ${esc(a)} · litige passé en « Avoir demandé »`) : banner("ko", `Réclamation non envoyée : ${esc((h||{}).erreur||"voir le détail")}`);
+    renderFactures();
+  } catch(err){ banner("ko", "Échec : " + (err.message||err)); }
+};
+async function saveDecision(f, statut, commentaire){
+  if(!ghToken()) return openGh();
+  const path = "docs/data/factures/decisions.json";
+  try {
+    document.getElementById("fRun").innerHTML = `<span class="banner run">Enregistrement…</span>`;
+    let sha, cur = {decisions:{}};
+    try { const meta = await ghApi(`/contents/${path}?ref=main`); sha = meta.sha; cur = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(meta.content.replace(/\n/g,"")), c=>c.charCodeAt(0)))); } catch(_) {}
+    cur.decisions = cur.decisions || {};
+    cur.decisions[f.id] = {statut, commentaire, documentNo:f.documentNo, fournisseur:f.fournisseur, maj:new Date().toISOString()};
+    cur.maj = new Date().toISOString();
+    await ghApi(`/contents/${path}`, {method:"PUT", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({message:`Factures : suivi ${f.documentNo} → ${FSTAT[statut][1]}`, content:b64utf8(JSON.stringify(cur, null, 2)+"\n"), sha, branch:"main"})});
+    S.factDec = cur; document.getElementById("fRun").innerHTML = `<span class="banner ok">Suivi enregistré : ${esc(f.documentNo)} → ${FSTAT[statut][1]}</span>`; renderFactures();
+  } catch(err){ document.getElementById("fRun").innerHTML = `<span class="banner ko">Enregistrement impossible : ${esc(err.message||err)}</span>`; }
+}
+document.getElementById("factTable").addEventListener("click", e => {
+  const det = e.target.closest("tr.fDet"), row = e.target.closest("tr.fRow");
+  if(row){ const id = row.dataset.f; FC.open.has(id) ? FC.open.delete(id) : FC.open.add(id); return renderFactures(); }
+  if(!det) return;
+  const f = (S.fact.factures||[]).find(x => x.id === det.previousElementSibling.dataset.f);
+  if(e.target.classList.contains("fDecSave")) saveDecision(f, det.querySelector(".fDecSt").value, det.querySelector(".fDecCom").value.trim());
+  if(e.target.classList.contains("fMail")) claimMail(f);
+});
+document.querySelectorAll("#fcStatut .chip").forEach(c => c.onclick = () => { FC.statut.has(c.dataset.v) ? FC.statut.delete(c.dataset.v) : FC.statut.add(c.dataset.v); FC.page = 1; renderFactures(); });
+document.getElementById("fcFour").onchange = e => { FC.four = e.target.value; renderFactures(); };
+document.getElementById("fcTxt").oninput = e => { FC.txt = e.target.value; FC.page = 1; renderFactures(); };
+document.getElementById("btnFactRun").onclick = async () => {
+  if(!ghToken()) return openGh();
+  const btn = document.getElementById("btnFactRun"); btn.disabled = true;
+  try { document.getElementById("fRun").innerHTML = `<span class="banner run">Contrôle en cours…</span>`;
+    await runWorkflow("factures.yml", {action:"factures", demande:demandeId("FAC")}, (run, s) => document.getElementById("fRun").innerHTML = `<span class="banner run">Contrôle en cours… ${s} s · <a href="${run.html_url}" target="_blank">suivre</a></span>`);
+    await loadFactures(true); document.getElementById("fRun").innerHTML = `<span class="banner ok">Contrôle terminé</span>`; renderFactures();
+  } catch(err){ document.getElementById("fRun").innerHTML = `<span class="banner ko">Échec : ${err.message||err}</span>`; }
+  btn.disabled = false;
+};
+function downloadCsv(name, head, rows){
+  const q = v => { const s = v==null ? "" : String(v); return /[;"\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
+  const num = v => typeof v === "number" ? String(v).replace(".", ",") : v;
+  const txt = "﻿" + [head, ...rows].map(r => r.map(v => q(num(v))).join(";")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type:"text/csv;charset=utf-8"})); a.download = name; a.click();
+}
+document.getElementById("btnFactCsv").onclick = () => {
+  const rows = factRows().flatMap(f => (f.ecarts.length ? f.ecarts : [{}]).map(e => [f.date, f.documentNo, f.fournisseur_nom, f.commande, f.magasin ? storeLabel(f.magasin) : "",
+    f.montant_ht, FSTAT[fStatut(f)][1], f.montant_conteste, ETYPE[e.type]||"", e.sk||"", e.nom||"", e.qte, e.detail||"", e.montant, (decOf(f)||{}).commentaire||""]));
+  downloadCsv(`factures_${(S.fact||{}).date||"export"}.csv`, ["Date","Facture","Fournisseur","Commande","Magasin","Montant HT","Statut","Contesté","Écart","Article","Libellé","Qté","Détail","Montant écart","Commentaire"], rows);
+};
+
+// ------------------------------------------------------------------ TOLÉRANCES (Administration)
+async function loadTolerances(fromApi=false){ S.tol = await (fromApi && ghToken() ? ghFile("admin/tolerances.json").catch(()=>j("admin/tolerances.json")) : j("admin/tolerances.json")); }
+function renderTolerances(){
+  const T = S.tolEdit = S.tolEdit || JSON.parse(JSON.stringify(S.tol || {defaut:{prix_pct:2, montant_facture:5, quantite:0}, fournisseurs:{}}));
+  const fours = [...new Map([...((S.fact||{}).factures||[]).map(f=>[f.fournisseur, f.fournisseur_nom]), ...Object.keys(T.fournisseurs||{}).map(k=>[k,k])]).entries()].sort();
+  const inp = (k, v, sup) => `<input type="number" step="any" min="0" data-tk="${k}" ${sup?`data-sup="${esc(sup)}"`:""} value="${v??""}" style="width:80px">`;
+  document.getElementById("tolTable").innerHTML = `<table><tr><th>Règle</th><th class="n">Écart de prix (%)</th><th class="n">Montant toléré par facture (€)</th><th class="n">Écart de quantité</th><th></th></tr>
+    <tr><td><b>Par défaut</b></td><td class="n">${inp("prix_pct", T.defaut.prix_pct)}</td><td class="n">${inp("montant_facture", T.defaut.montant_facture)}</td><td class="n">${inp("quantite", T.defaut.quantite)}</td><td></td></tr>
+    ${Object.entries(T.fournisseurs||{}).map(([sup, t]) => `<tr><td>${esc((fours.find(f=>f[0]===sup)||[sup,sup])[1])}</td><td class="n">${inp("prix_pct", t.prix_pct, sup)}</td><td class="n">${inp("montant_facture", t.montant_facture, sup)}</td><td class="n">${inp("quantite", t.quantite, sup)}</td><td><button class="btn ghost tolDel" data-sup="${esc(sup)}">Retirer</button></td></tr>`).join("")}</table>
+    <div class="rfilters" style="margin-top:8px"><label>Ajouter un fournisseur <select id="tolAddSel"><option value="">—</option>${fours.filter(f=>!(T.fournisseurs||{})[f[0]]).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("")}</select></label>
+    <button class="btn primary" id="tolSave">Enregistrer les tolérances</button></div>`;
+}
+document.getElementById("tolTable").addEventListener("change", e => {
+  const T = S.tolEdit, k = e.target.dataset.tk;
+  if(e.target.id==="tolAddSel" && e.target.value){ T.fournisseurs = T.fournisseurs || {}; T.fournisseurs[e.target.value] = {...T.defaut}; return renderTolerances(); }
+  if(!k) return; const v = e.target.value === "" ? undefined : Number(e.target.value);
+  if(e.target.dataset.sup) T.fournisseurs[e.target.dataset.sup][k] = v; else T.defaut[k] = v;
+});
+document.getElementById("tolTable").addEventListener("click", async e => {
+  const T = S.tolEdit;
+  if(e.target.classList.contains("tolDel")){ delete T.fournisseurs[e.target.dataset.sup]; return renderTolerances(); }
+  if(e.target.id !== "tolSave") return;
+  if(!ghToken()) return openGh();
+  const path = "docs/data/admin/tolerances.json";
+  try { aMsg("run", "Enregistrement des tolérances…");
+    let sha; try { sha = (await ghApi(`/contents/${path}?ref=main`)).sha; } catch(_) {}
+    const body = JSON.stringify(Object.assign({}, T, {maj:new Date().toISOString()}), null, 2);
+    await ghApi(`/contents/${path}`, {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({message:"Administration : tolérances des factures", content:b64utf8(body+"\n"), sha, branch:"main"})});
+    S.tol = JSON.parse(body); aMsg("ok", "Tolérances enregistrées · appliquées au prochain contrôle (nuit ou « Contrôler maintenant »)");
+  } catch(err){ aMsg("ko", "Enregistrement impossible : " + esc(err.message||err)); }
+});
+
+// ------------------------------------------------------------------ VALORISATION PAR ARTICLE (onglet Stocks)
+const VA = {txt:"", sec:"", page:1, size:50, sort:"valeur"};
+PAGERS.valo = p => { VA.page = p; renderValoArticles(); };
+function valoRows(){
+  const V = (S.valo||{}).magasins || {}, stores = S.store==="ALL" ? tabStores("stocks") : [S.store];
+  const meth = c => { const a = (((S.admin||{}).magasins)||[]).find(m=>m.code===c); return (a && a.valorisation) || (V[c]||{}).methode || "PMP"; };
+  const rows = [];
+  stores.forEach(c => Object.entries((V[c]||{}).articles||{}).forEach(([sk, a]) => {
+    const m = meth(c), pu = m==="DPA" ? a.dpa : a.pmp;
+    rows.push({c, sk, nom:a.nom||sk, sec:a.secteur||"", q:a.q, pmp:a.pmp, dpa:a.dpa, meth:m, valeur:a.q*pu, src:a.src, der:a.der_rec});
+  }));
+  return rows;
+}
+function renderValoArticles(){
+  const all = valoRows(), t = VA.txt.trim().toLowerCase();
+  const secs = [...new Set(all.map(r=>r.sec))].sort();
+  document.getElementById("vaSec").innerHTML = `<option value="">Tous</option>` + secs.map(s=>`<option ${s===VA.sec?"selected":""}>${esc(s)}</option>`).join("");
+  const rows = all.filter(r => (!VA.sec || r.sec===VA.sec) && (!t || (r.nom+" "+r.sk).toLowerCase().includes(t)))
+    .sort((a,b) => VA.sort==="nom" ? a.nom.localeCompare(b.nom) : b[VA.sort]-a[VA.sort]);
+  S.vaRows = rows; VA.page = Math.min(VA.page, Math.max(1, Math.ceil(rows.length/VA.size)));
+  const tot = rows.reduce((a,r)=>a+r.valeur,0);
+  document.getElementById("vaSum").textContent = rows.length ? `${n0.format(rows.length)} article(s) · ${eur0.format(tot)}` : "";
+  document.getElementById("vaTable").innerHTML = rows.length ? `<table><tr><th data-s="nom" style="cursor:pointer">Article</th><th>Secteur</th><th>Magasin</th><th class="n" data-s="q" style="cursor:pointer">Qté</th><th class="n" data-s="pmp" style="cursor:pointer">PMP</th><th class="n" data-s="dpa" style="cursor:pointer">Dernier prix d'achat</th><th class="n" data-s="valeur" style="cursor:pointer">Valeur ▾</th><th>Origine du prix</th><th class="n">Dernière réception</th></tr>${
+    rows.slice((VA.page-1)*VA.size, VA.page*VA.size).map(r=>`<tr><td>${esc(r.nom)}<div class="maj">${esc(r.sk)}</div></td><td>${esc(r.sec)}</td><td>${esc(storeLabel(r.c))}</td><td class="n">${n0.format(r.q)}</td><td class="n">${eur2.format(r.pmp)}</td><td class="n">${eur2.format(r.dpa)}</td><td class="n"><b>${eur2.format(r.valeur)}</b><div class="maj">${r.meth==="DPA"?"DPA":"PMP"}</div></td><td>${esc(r.src||"")}</td><td class="n">${r.der?shortDate(r.der):"–"}</td></tr>`).join("")}</table>`
+    + pagerHtml(rows.length, VA.page, VA.size, "valo")
+    : `<div class="empty">${(S.valo||{}).magasins ? "Aucun article ne correspond." : "La valorisation par article est calculée chaque nuit."}</div>`;
+}
+document.getElementById("vaTxt").oninput = e => { VA.txt = e.target.value; VA.page = 1; renderValoArticles(); };
+document.getElementById("vaSec").onchange = e => { VA.sec = e.target.value; VA.page = 1; renderValoArticles(); };
+document.getElementById("vaTable").addEventListener("click", e => {
+  const s = e.target.closest("th[data-s]"); if(s){ VA.sort = s.dataset.s; renderValoArticles(); }
+});
+document.getElementById("vaCsv").onclick = () => downloadCsv(`valorisation_${S.store==="ALL"?"tous":S.store}_${(S.valo||{}).date||""}.csv`,
+  ["Magasin","Article","Libellé","Secteur","Quantité","PMP","Dernier prix d'achat","Méthode","Valeur","Origine du prix","Dernière réception"],
+  (S.vaRows||[]).map(r => [storeLabel(r.c), r.sk, r.nom, r.sec, r.q, r.pmp, r.dpa, r.meth, Math.round(r.valeur*100)/100, r.src||"", r.der||""]));
+
+// infobulles des tuiles (définition des indicateurs), ajoutées après chaque rendu
+const TIPS = {
+  "Valeur de stock": "Quantité en stock × prix unitaire selon la méthode choisie pour le magasin (Administration). PMP : prix moyen pondéré des réceptions (prix facture, sinon prix commande ; stock d'ouverture au prix fournisseur). DPA : prix de la dernière réception.",
+  "Ruptures": "Articles à stock nul qui se sont vendus sur les 30 derniers jours ou qui ont un mini de réapprovisionnement.",
+  "Secteurs en surstock": "Secteurs dont la couverture dépasse 90 jours : stock ÷ ventes moyennes par jour sur 30 jours.",
+  "Références dormantes": "Articles en stock sans aucune vente sur 30 jours. Non évalué tant que le magasin n'a pas d'historique de ventes.",
+  "Commandes en retard": "Valeur restant à livrer des lignes de commande fournisseur dont la date de livraison prévue est dépassée.",
+  "Taux de service fournisseurs": "Quantités reçues ÷ quantités commandées, sur les lignes de commande dont la livraison était prévue dans les 30 derniers jours (pondéré par les quantités). Un fournisseur dont aucune livraison attendue n'est arrivée est à 0 %. Ponctualité : part des réceptions arrivées au plus tard à la date prévue.",
+  "Sélection à commander HT": "Montant des lignes cochées dans la grille, avec les fournisseurs et quantités que vous avez choisis.",
+  "Articles à commander": "Articles dont le disponible (stock + reste à recevoir des commandes en cours) est sous le mini.",
+  "Couverts par une commande": "Articles sous le mini en stock physique, mais dont une commande en cours couvre le besoin.",
+  "Montant contesté (litiges en cours)": "Somme des écarts hors tolérance des factures en litige ouvert ou avoir demandé : surfacturation de prix et quantités facturées non reçues.",
+  "Factures contrôlées": "Factures d'achat Openbravo de la période, rapprochées ligne à ligne avec la commande (prix) et les réceptions (quantités).",
+  "Bon à payer": "Factures conformes : tous les écarts restent dans les tolérances de l'Administration (par défaut prix ±2 %, 5 € par facture, quantité exacte).",
+  "Avoirs reçus": "Avoirs fournisseurs Openbravo (AP Credit Memo, facture inversée) rattachés à une facture en litige, par son numéro ou par le montant contesté.",
+  "À vérifier": "Factures sans commande rattachée : le rapprochement automatique est impossible, contrôle manuel nécessaire.",
+};
+function applyTips(){
+  document.querySelectorAll(".tile .lbl").forEach(el => {
+    if(el.querySelector(".tip")) return;
+    const k = el.textContent.trim(); if(TIPS[k]) el.insertAdjacentHTML("beforeend", `<span class="tip" data-tip="${esc(TIPS[k])}">ⓘ</span>`);
+  });
+}
+// ------------------------------------------------------------------ EXPORT COMPTABLE (FEC)
+const FX = {j:new Set(), txt:"", page:1, size:25, open:new Set(), mags:null};
+PAGERS.fec = p => { FX.page = p; renderFec(); };
+async function loadFec(fromApi=false){
+  const get = p => fromApi && ghToken() ? ghFile(p).catch(()=>j(p)) : j(p);
+  [S.fec, S.fecHist, S.cpt] = await Promise.all([get("fec/dernier.json"), get("fec/historique.json"), get("admin/comptabilite.json")]);
+}
+function fecStores(){ const a = (((S.admin||{}).magasins)||[]).filter(m => m.type!=="Entrepôt" && (m.ventes || m.factures || m.reappro));
+  return a.length ? a.map(m => [m.code, m.label]) : (S.meta ? S.meta.magasins.map(m => [m.code, m.label]) : []); }
+function renderFec(){
+  const du = document.getElementById("fecDu"), au = document.getElementById("fecAu");
+  if(!du.value){ const t = new Date(); const d1 = new Date(t.getFullYear(), t.getMonth(), 0), d0 = new Date(d1.getFullYear(), d1.getMonth(), 1);
+    const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; du.value = iso(d0); au.value = iso(d1); }
+  const st = fecStores(); if(!FX.mags) FX.mags = new Set(st.map(s=>s[0]));
+  document.getElementById("fecMags").innerHTML = st.map(([c,l]) => `<button class="chip ${FX.mags.has(c)?"on":""}" data-m="${esc(c)}">${esc(l)}</button>`).join("");
+  const F = S.fec;
+  document.querySelectorAll("#tab-fec > .card").forEach(c => c.classList.toggle("hidden", !F && !(S.fecHist||[]).length));
+  if(!F){ document.getElementById("tilesFec").innerHTML = `<div class="card empty" style="grid-column:1/-1">Aucun export pour l'instant : choisissez la période et les magasins, puis « Générer le FEC ».</div>`; return; }
+  const J = F.journaux||{}, tot = Object.values(J).reduce((a,x)=>a+x.debit,0);
+  document.getElementById("tilesFec").innerHTML = `
+    <div class="card tile hero"><div class="lbl">Écritures exportées</div><div class="val">${n0.format(Object.values(J).reduce((a,x)=>a+x.ecritures,0))}</div><div class="delta">${shortDate(F.periode[0])} → ${shortDate(F.periode[1])} · ${n0.format(F.lignes)} lignes</div></div>
+    ${Object.entries(J).map(([k,x]) => `<div class="card tile"><div class="lbl">${esc(k)} · ${esc(x.libelle)}</div><div class="val">${compact(x.debit)}</div><div class="delta">${n0.format(x.ecritures)} écritures · débit = crédit ${Math.abs(x.debit-x.credit)<0.01?"✓":"✗"}</div></div>`).join("")}
+    <div class="card tile"><div class="lbl">Contrôles</div><div class="val" style="color:${F.ecritures_desequilibrees||(F.non_parametres||[]).length?'var(--warn)':'var(--good)'}">${F.ecritures_desequilibrees ? "✗" : "✓"}</div><div class="delta">${F.ecritures_desequilibrees} écriture(s) déséquilibrée(s) · ${(F.non_parametres||[]).length} clé(s) non paramétrée(s)</div></div>`;
+  document.getElementById("fecSum").innerHTML = `<div class="rfilters"><b>${esc(F.fichier)}</b> · SIREN ${esc(F.siren)} · ${F.magasins.map(storeLabel).map(esc).join(", ")}
+    <button class="btn ghost fecDl" data-p="${esc(F.chemins.xml)}">⤓ XML</button><button class="btn ghost fecDl" data-p="${esc(F.chemins.txt)}">⤓ Fichier à plat (.txt)</button>
+    <span class="maj">généré le ${new Date(F.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</span></div>`;
+  document.getElementById("fecWarn").innerHTML = (F.sirens_multiples ? `<div class="warnline">⚠ Les magasins choisis relèvent de plusieurs SIREN : un FEC doit concerner une seule entité juridique. Générez un export par franchisé.</div>` : "")
+    + (F.siren === "000000000" ? `<div class="warnline">⚠ SIREN inconnu : renseignez le n° fiscal de l'organisation dans Openbravo, ou le SIREN dans l'Administration.</div>` : "")
+    + ((F.non_parametres||[]).length ? `<div class="warnline">⚠ Comptes par défaut utilisés pour : ${F.non_parametres.map(x => `${esc(x.cle.replace(":", " › "))} (${n0.format(x.occurrences)})`).join(" · ")} — <a href="#" class="goAdmin">compléter le plan dans l'Administration</a></div>` : "");
+  const js = Object.keys(J); if(!FX.j.size) js.forEach(k=>FX.j.add(k));
+  document.getElementById("fecJ").innerHTML = js.map(k => `<button class="chip ${FX.j.has(k)?"on":""}" data-j="${esc(k)}">${esc(k)} <b>${n0.format(J[k].ecritures)}</b></button>`).join("");
+  const t = FX.txt.trim().toLowerCase();
+  const rows = (F.apercu||[]).filter(e => FX.j.has(e.journal) && (!t || [e.piece, e.libelle, ...e.lignes.map(l=>l.compte+" "+(l.aux||""))].join(" ").toLowerCase().includes(t)));
+  FX.page = Math.min(FX.page, Math.max(1, Math.ceil(rows.length/FX.size)));
+  document.getElementById("fecTable").innerHTML = rows.length ? `<table class="tri"><colgroup><col style="width:14%"><col style="width:9%"><col style="width:16%"><col style="width:13%"><col style="width:26%"><col style="width:11%"><col style="width:11%"></colgroup>
+    <tr><th>N° écriture</th><th>Date</th><th>Pièce</th><th>Compte</th><th>Libellé</th><th class="n">Débit</th><th class="n">Crédit</th></tr>${
+    rows.slice((FX.page-1)*FX.size, FX.page*FX.size).map(e => `<tr class="fecE"><td><b>${esc(e.num)}</b></td><td>${shortDate(e.date)}</td><td>${esc(String(e.piece))}</td><td colspan="2">${esc(e.libelle)}</td>
+      <td class="n">${eur2.format(e.lignes.reduce((a,l)=>a+l.debit,0))}</td><td class="n">${eur2.format(e.lignes.reduce((a,l)=>a+l.credit,0))}</td></tr>`
+      + e.lignes.map(l => `<tr><td></td><td></td><td></td><td>${esc(l.compte)}${l.aux?`<div class="maj">${esc(l.aux)}</div>`:""}</td><td class="maj">${esc(l.libelle)}${l.lettrage?` · lettrage ${esc(l.lettrage)}`:""}</td>
+        <td class="n">${l.debit?eur2.format(l.debit):""}</td><td class="n">${l.credit?eur2.format(l.credit):""}</td></tr>`).join("")).join("")}</table>`
+    : `<div class="empty">Aucune écriture ne correspond.</div>`;
+  document.getElementById("fecPager").innerHTML = pagerHtml(rows.length, FX.page, FX.size, "fec") + ((F.apercu||[]).length >= 400 ? `<div class="maj" style="text-align:center">Aperçu limité aux 400 premières écritures ; le fichier contient tout.</div>` : "");
+  document.getElementById("fecHist").innerHTML = (S.fecHist||[]).length ? `<table><tr><th>Fichier</th><th>Période</th><th>Magasins</th><th class="n">Lignes</th><th>Généré le</th><th></th></tr>${
+    S.fecHist.map(h => `<tr><td>${esc(h.fichier)}</td><td>${shortDate(h.periode[0])} → ${shortDate(h.periode[1])}</td><td>${h.magasins.map(storeLabel).map(esc).join(", ")}</td><td class="n">${n0.format(h.lignes)}</td>
+      <td>${new Date(h.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</td><td><button class="btn ghost fecDl" data-p="${esc(h.chemins.xml)}">XML</button> <button class="btn ghost fecDl" data-p="${esc(h.chemins.txt)}">TXT</button></td></tr>`).join("")}</table>` : `<div class="empty">Aucun export.</div>`;
+}
+document.getElementById("fecMags").addEventListener("click", e => { const c = e.target.closest(".chip"); if(!c) return; FX.mags.has(c.dataset.m) ? FX.mags.delete(c.dataset.m) : FX.mags.add(c.dataset.m); renderFec(); });
+document.getElementById("fecJ").addEventListener("click", e => { const c = e.target.closest(".chip"); if(!c) return; FX.j.has(c.dataset.j) ? FX.j.delete(c.dataset.j) : FX.j.add(c.dataset.j); FX.page = 1; renderFec(); });
+document.getElementById("fecTxt").oninput = e => { FX.txt = e.target.value; FX.page = 1; renderFec(); };
+document.getElementById("tab-fec").addEventListener("click", async e => {
+  const b = e.target.closest(".fecDl"); if(!b) return;
+  if(!ghToken()) return openGh();
+  try { const txt = await ghApi(`/contents/${b.dataset.p}?ref=main&t=${Date.now()}`, {text:true, headers:{"Accept":"application/vnd.github.raw+json"}});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type: b.dataset.p.endsWith(".xml") ? "application/xml" : "text/plain;charset=utf-8"})); a.download = b.dataset.p.split("/").pop(); a.click();
+  } catch(err){ document.getElementById("fecRun").innerHTML = `<span class="banner ko">Téléchargement impossible : ${esc(err.message||err)}</span>`; }
+});
+document.getElementById("btnFec").onclick = async () => {
+  const du = document.getElementById("fecDu").value, au = document.getElementById("fecAu").value, banner = (c,h) => document.getElementById("fecRun").innerHTML = `<span class="banner ${c}">${h}</span>`;
+  if(!du || !au || du > au) return banner("ko", "Période invalide");
+  if(!FX.mags.size) return banner("ko", "Choisissez au moins un magasin");
+  if(!ghToken()){ S.tab = "fec"; return document.getElementById("fecRun").innerHTML = `<span class="banner ko">GitHub n'est pas connecté : <a href="#" class="goAdmin">connectez-le dans l'Administration</a></span>`; }
+  const btn = document.getElementById("btnFec"); btn.disabled = true;
+  try { banner("run", "Génération du FEC…");
+    await runWorkflow("fec.yml", {du, au, magasins:[...FX.mags].join(","), demande:demandeId("FEC")}, (run, s) => banner("run", `Génération du FEC… ${s} s · <a href="${run.html_url}" target="_blank">suivre</a>`));
+    await loadFec(true); FX.j = new Set(); FX.page = 1; banner("ok", `FEC généré : ${esc(S.fec.fichier)}`); renderFec();
+  } catch(err){ banner("ko", "Échec : " + (err.message||err)); }
+  btn.disabled = false;
+};
+
+// ---- plan de correspondance comptable (Administration)
+const CPT_DEF = {journaux:{VE:"Ventes caisse", HA:"Achats", BQ:"Banque - règlements fournisseurs"}, ventes:{_defaut:"707000"}, achats:{_defaut:"607000"},
+  tva_collectee:{"20":"445712","10":"445713","5.5":"445711","2.1":"445714",_defaut:"445710"}, tva_deductible:{_defaut:"445660"},
+  paiements:{Cash:"530000", CreditDebit:"511500", Check:"511200", GiftCard:"419100", Voucher:"419100", Loyalty:"419100", OnlinePayment:"511600", Financing:"511700", _defaut:"511000"},
+  fournisseurs:"401000", clients_comptoir:"411000", banque:"512000", ecart_debit:"658000", ecart_credit:"758000", libelles:{}, siren:{}};
+const PAY_LIB = {Cash:"Espèces", CreditDebit:"Carte bancaire", Check:"Chèque", GiftCard:"Carte cadeau", Voucher:"Avoir / bon d'achat", Loyalty:"Fidélité", OnlinePayment:"Paiement en ligne", Financing:"Financement", _defaut:"Autres moyens"};
+function sirenOB(code){  // SIREN lu dans Openbravo (n° fiscal de l'organisation ou de son organisation mère)
+  const a = (((S.admin||{}).magasins)||[]).find(m => m.code===code), sk = (a && a.search_key) || code;
+  const o = (((S.orgs||{}).organisations)||[]).find(x => x.code===sk);
+  return o && o.siren ? o : null;
+}
+function renderCpt(){
+  const C = S.cptEdit = S.cptEdit || (() => { const c = JSON.parse(JSON.stringify(CPT_DEF)); const s = S.cpt || {};
+    Object.keys(s).forEach(k => { if(typeof s[k]==="object" && s[k] && typeof c[k]==="object") Object.assign(c[k], s[k]); else if(s[k]!=null) c[k] = s[k]; }); return c; })();
+  // secteurs = noms réels : photo de stock + valorisation + secteurs signalés par le dernier FEC + secteurs déjà paramétrés
+  const secteurs = [...new Set([
+    ...Object.values(((S.photo||{}).magasins)||{}).flatMap(m => Object.keys(m.secteurs||{})),
+    ...Object.values(((S.valo||{}).magasins)||{}).flatMap(m => Object.keys(m.secteurs||{})),
+    ...((S.fec||{}).non_parametres||[]).map(x => x.cle.split(":")).filter(([t]) => t==="ventes"||t==="achats").map(([,k]) => k),
+    ...Object.keys(C.ventes), ...Object.keys(C.achats)].filter(k => k && k!=="_defaut" && !/^\d+$/.test(k)))].sort((a,b) => a.localeCompare(b,"fr"));
+  ((S.fec||{}).non_parametres||[]).forEach(x => { const [t,k] = x.cle.split(":"); if(t==="paiements" && !(k in C.paiements)) C.paiements[k] = ""; });
+  const inp = (path, v, ph) => `<input type="text" data-cp="${esc(path)}" value="${esc(v||"")}" placeholder="${esc(ph||"")}" style="width:100px">`;
+  const sec = t => `<table><tr><th>Secteur</th><th>Compte</th></tr><tr><td><i>Par défaut</i></td><td>${inp(t+"._defaut", C[t]._defaut)}</td></tr>${secteurs.map(s=>`<tr><td>${esc(s)}</td><td>${inp(t+"."+s, C[t][s], C[t]._defaut)}</td></tr>`).join("")}</table>`;
+  const mags = fecStores();
+  document.getElementById("cptTable").innerHTML = `<div class="grid g2" style="gap:16px">
+    <div><h4>Ventes (crédit)</h4>${sec("ventes")}</div><div><h4>Achats (débit)</h4>${sec("achats")}</div>
+    <div><h4>TVA collectée par taux</h4><table>${Object.keys(C.tva_collectee).map(k=>`<tr><td>${k==="_defaut"?"<i>Autre taux</i>":k+" %"}</td><td>${inp("tva_collectee."+k, C.tva_collectee[k])}</td></tr>`).join("")}
+      <tr><td><i>TVA déductible</i></td><td>${inp("tva_deductible._defaut", C.tva_deductible._defaut)}</td></tr></table></div>
+    <div><h4>Moyens de paiement (débit)</h4><table>${Object.keys(C.paiements).map(k=>`<tr><td>${esc(PAY_LIB[k]||k)}${PAY_LIB[k]?`<div class="maj">${esc(k)}</div>`:""}</td><td>${inp("paiements."+k, C.paiements[k], C.paiements._defaut)}</td></tr>`).join("")}</table></div>
+    <div><h4>Comptes généraux</h4><table>${[["fournisseurs","Fournisseurs (collectif)"],["clients_comptoir","Clients comptoir"],["banque","Banque (règlements)"],["ecart_debit","Écart d'arrondi (charge)"],["ecart_credit","Écart d'arrondi (produit)"]].map(([k,l])=>`<tr><td>${l}</td><td>${inp(k, C[k])}</td></tr>`).join("")}</table></div>
+    <div><h4>Journaux et SIREN</h4><table>${Object.keys(C.journaux).map(k=>`<tr><td>Journal ${k}</td><td><input type="text" data-cp="journaux.${k}" value="${esc(C.journaux[k])}" style="width:220px"></td></tr>`).join("")}
+      ${mags.map(([c,l])=>{ const o = sirenOB(c); return `<tr><td>SIREN ${esc(l)}${o?`<div class="maj">Openbravo : ${esc(o.siren)}${o.siren_herite_de?` (${esc(o.siren_herite_de)})`:""}${o.raison_sociale?` · ${esc(o.raison_sociale)}`:""}</div>`:`<div class="maj">absent d'Openbravo</div>`}</td><td>${inp("siren."+c, C.siren[c], o ? o.siren : "9 chiffres")}</td></tr>`; }).join("")}</table>
+      <div class="maj">Le SIREN vient du n° fiscal de l'organisation Openbravo (ou de son entité juridique) ; le saisir ici seulement pour le remplacer.</div></div></div>`;
+}
+document.getElementById("cptTable").addEventListener("change", e => {
+  const p = e.target.dataset.cp; if(!p) return; const [a, b] = p.split(/\.(.+)/); const v = e.target.value.trim();
+  if(b !== undefined){ S.cptEdit[a] = S.cptEdit[a] || {}; if(v) S.cptEdit[a][b] = v; else if(b !== "_defaut") delete S.cptEdit[a][b]; } else if(v) S.cptEdit[a] = v;
+});
+document.getElementById("cptSave").onclick = async () => {
+  if(!ghToken()) return openGh();
+  const bad = Object.entries(S.cptEdit).flatMap(([k,v]) => k==="journaux"||k==="libelles"||k==="siren" ? [] : (typeof v==="object" ? Object.values(v) : [v])).filter(v => v && !/^\d{3}/.test(v));
+  if(bad.length) return aMsg("ko", `Numéros de compte invalides (doivent commencer par 3 chiffres) : ${bad.map(esc).join(", ")}`);
+  const path = "docs/data/admin/comptabilite.json";
+  try { aMsg("run", "Enregistrement du plan comptable…");
+    let sha; try { sha = (await ghApi(`/contents/${path}?ref=main`)).sha; } catch(_) {}
+    const body = JSON.stringify(Object.assign({}, S.cptEdit, {maj:new Date().toISOString()}), null, 2);
+    await ghApi(`/contents/${path}`, {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({message:"Administration : plan de correspondance comptable", content:b64utf8(body+"\n"), sha, branch:"main"})});
+    S.cpt = JSON.parse(body); aMsg("ok", "Plan comptable enregistré · appliqué au prochain export");
+  } catch(err){ aMsg("ko", "Enregistrement impossible : " + esc(err.message||err)); }
+};
+
+// ------------------------------------------------------------------ ACCUEIL (vue d'ensemble + alertes écran)
+const ALF = {lvl:"all"};
+function homeStores(){
+  const a = (((S.admin||{}).magasins)||[]).filter(m => m.type!=="Entrepôt" && (m.ventes || m.stocks || m.reappro || m.factures)).map(m => m.code);
+  return a.length ? a : (S.meta ? S.meta.magasins.filter(m => m.ventes!==false).map(m => m.code) : []);
+}
+async function loadAccueil(){  // résumé de réappro de chaque magasin franchisé (le détail n'est chargé que dans l'onglet)
+  S.rres = S.rres || {};
+  await Promise.all((S.ridx||[]).map(async m => {
+    const R = (S.reappro && S.reappro.magasin && S.reappro.magasin.code===m.code) ? S.reappro : await j(`reappro/${m.code}.json`);
+    if(R) S.rres[m.code] = {maj:R.maj, resume:R.resume||{}, commandes:R.commandes_proposees||[]};
+  }));
+}
+const todayISO = () => (S.meta && S.meta.maj ? S.meta.maj.slice(0,10) : new Date().toISOString().slice(0,10));
+function histStore(c, d){ return (S.hist||[]).find(r => r.magasin===c && r.date===d) || null; }
+function sumHist(codes, dates){ const set = new Set(codes), ds = new Set(dates); return (S.hist||[]).filter(r => set.has(r.magasin) && ds.has(r.date)).reduce((a,r)=>a+(r.ca_ttc||0),0); }
+function completeDays(n){ const t = todayISO(); return [...new Set((S.hist||[]).map(r=>r.date))].filter(d => d < t).sort().slice(-n); }
+function stockValue(c){
+  const V = ((S.valo||{}).magasins||{})[c], a = (((S.admin||{}).magasins)||[]).find(m=>m.code===c);
+  if(V) return ((a && a.valorisation) || V.methode || "PMP")==="DPA" ? (V.valeur_dpa||0) : (V.valeur_pmp||0);
+  const m = ((S.photo||{}).magasins||{})[c]; return m ? Object.values(m.secteurs||{}).reduce((s,x)=>s+(x.valeur||0),0) : null;
+}
+function storeFacts(c){ return ((S.fact||{}).factures||[]).filter(f => f.magasin===c); }
+
+function homeData(codes){
+  const t = todayISO(), live = S.jours && S.jours[S.jours.length-1]===t;
+  const hh = S.meta && S.meta.maj ? S.meta.maj.slice(11,16) : "";
+  const days7 = completeDays(7), prev7 = days7.map(d => addDays(d,-7));
+  const lastDay = days7[days7.length-1];
+  const res = {stores:{}, alerts:[], todo:{}};
+  const A = (lvl, titre, detail, c, tab, extra) => res.alerts.push(Object.assign({lvl, titre, detail, mag:c, tab}, extra||{}));
+  codes.forEach(c => {
+    const adm = (((S.admin||{}).magasins)||[]).find(m=>m.code===c) || {};
+    const jb = S.jour && (S.jour.magasins||{})[c], k = jb ? jb.kpi : null;
+    const s1 = histStore(c, addDays(S.date||t, -7));
+    const ph = ((S.photo||{}).magasins||{})[c];
+    const ruptures = ph ? Object.values(ph.secteurs||{}).reduce((s,x)=>s+(x.ruptures||0),0) : null;
+    const facts = storeFacts(c).map(f => Object.assign({}, f, {st:fStatut(f)}));
+    const rr = (S.rres||{})[c];
+    const pm = ((S.four||{}).par_magasin||{})[c] || {};
+    const retards = pm.retards || [];
+    const d = res.stores[c] = {
+      ca: k ? k.ca_ttc : 0, tickets: k ? k.tickets : 0, panier: k ? k.panier : null, s1ca: s1 ? s1.ca_ttc : null,
+      ca7: sumHist([c], days7), ca7p: sumHist([c], prev7), stock: stockValue(c), ruptures,
+      litiges: facts.filter(f => f.st==="ouvert").length, averifier: facts.filter(f => f.st==="a_verifier").length,
+      avoirs: facts.filter(f => f.st==="avoir_demande").length,
+      conteste: facts.filter(f => ["ouvert","a_verifier","avoir_demande"].includes(f.st)).reduce((s,f)=>s+(f.montant_conteste||0),0),
+      acommander: rr ? (rr.resume.a_commander||0) : null, montantProp: rr ? (rr.resume.montant_propose||0) : 0, nbFour: rr ? rr.commandes.length : 0,
+      retards: retards.length, retardMax: retards.reduce((m,r)=>Math.max(m, r.jours_retard||0), 0), retardVal: retards.reduce((s,r)=>s+(r.valeur||0),0),
+      echues: facts.filter(f => f.paiement && f.paiement.statut!=="payee" && f.paiement.echeance && f.paiement.echeance < t),
+      bientot: facts.filter(f => f.paiement && f.paiement.statut!=="payee" && f.paiement.echeance && f.paiement.echeance >= t && f.paiement.echeance <= addDays(t,7)),
+    };
+    // --- ventes
+    if(adm.ventes!==false && live && hh >= "11:00"){
+      const todayTickets = S.date===t && k ? k.tickets : 0;
+      const ref = histStore(c, addDays(t,-7));
+      if(!todayTickets && ref && ref.tickets >= 3) A("crit", "Aucune vente aujourd'hui", `À ${hh.replace(":","h")}, contre ${n0.format(ref.tickets)} ticket(s) le même jour la semaine dernière`, c, "ventes");
+    }
+    if(adm.ventes!==false && lastDay){
+      const y = histStore(c, lastDay), ys1 = histStore(c, addDays(lastDay,-7));
+      if(y && ys1 && ys1.ca_ttc >= 200 && !y.ca_ttc)
+        A("warn", `Aucune vente le ${frDate(lastDay)}`, `Contre ${eur0.format(ys1.ca_ttc)} le même jour la semaine précédente`, c, "ventes");
+      else if(y && ys1 && ys1.ca_ttc >= 200 && y.ca_ttc < ys1.ca_ttc*0.7)
+        A("warn", `CA en baisse de ${n0.format((1 - y.ca_ttc/ys1.ca_ttc)*100)} % le ${frDate(lastDay).replace(/^\w+ /,"")}`, `${eur0.format(y.ca_ttc)} contre ${eur0.format(ys1.ca_ttc)} le même jour la semaine précédente`, c, "ventes");
+    }
+    // --- stock
+    if(ph){
+      const rl = ph.ruptures || [];
+      if(rl.length || ruptures) A((ruptures||rl.length) >= 5 ? "crit" : "warn", `${n0.format(ruptures||rl.length)} article(s) en rupture`, rl.slice(0,2).map(r => r.nom).join(" · ") + (rl.length>2 ? "…" : ""), c, "stocks");
+      if(ph.refs_stock_negatif) A("warn", `${n0.format(ph.refs_stock_negatif)} article(s) en stock négatif`, "Réception non saisie ou inventaire à corriger : fausse la valorisation et le réappro", c, "stocks");
+      const surs = Object.entries(ph.secteurs||{}).filter(([,x]) => x.surstock).map(([s]) => s);
+      if(surs.length) A("info", `Surstock : ${surs.join(", ")}`, "Couverture très supérieure au rythme de vente : freiner les commandes", c, "stocks");
+      if(ph.refs_sans_cout) A("info", `${n0.format(ph.refs_sans_cout)} article(s) sans prix d'achat`, "Valorisés au prix fournisseur à défaut de réception facturée", c, "stocks");
+    }
+    // --- achats
+    if(retards.length) A(d.retardMax > 14 ? "crit" : "warn", `${n0.format(retards.length)} ligne(s) de commande fournisseur en retard`, `Jusqu'à ${n0.format(d.retardMax)} jours · ${eur0.format(d.retardVal)} attendus`, c, "stocks");
+    (pm.fournisseurs||[]).filter(f => (f.cmd_30j||0) > 0 && f.taux_service_30j != null && f.taux_service_30j < 85)
+      .forEach(f => A("warn", `Taux de service ${n0.format(f.taux_service_30j)} % chez ${f.fournisseur}`, "Quantités reçues / commandées sur 30 jours", c, "stocks"));
+    // --- factures
+    if(d.litiges) A("crit", `${n0.format(d.litiges)} facture(s) fournisseur en litige`, `${eur2.format(facts.filter(f=>f.st==="ouvert").reduce((s,f)=>s+(f.montant_conteste||0),0))} contestés : à réclamer au fournisseur`, c, "factures");
+    if(d.averifier) A("warn", `${n0.format(d.averifier)} facture(s) à vérifier`, "Écart dans la tolérance ou réception partielle", c, "factures");
+    if(d.echues.length) A("crit", `${n0.format(d.echues.length)} facture(s) échue(s) non payée(s)`, d.echues.slice(0,2).map(f => `${f.documentNo} (${f.fournisseur_nom||f.fournisseur})`).join(" · "), c, "factures");
+    else if(d.bientot.length) A("warn", `${n0.format(d.bientot.length)} facture(s) à payer sous 7 jours`, eur2.format(d.bientot.reduce((s,f)=>s+(f.montant_ttc||0),0)), c, "factures");
+  });
+  // --- alertes globales
+  if(S.meta && S.meta.maj && (Date.now() - new Date(S.meta.maj).getTime()) > 26*3600*1000)
+    A("crit", "Données non mises à jour", `Dernière collecte le ${new Date(S.meta.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} : vérifier les traitements`, null, "admin");
+  const np = ((S.fec||{}).non_parametres)||[];
+  if(np.length) A("info", `${n0.format(np.length)} élément(s) comptable(s) sur compte par défaut`, np.slice(0,3).map(x => x.cle.replace(":", " › ")).join(" · ") + (np.length>3?"…":""), null, "admin");
+  const ord = {crit:0, warn:1, info:2};
+  res.alerts.sort((x,y) => ord[x.lvl]-ord[y.lvl]);
+  // --- à faire
+  const v = Object.values(res.stores), sum = f => v.reduce((s,x)=>s+(f(x)||0),0);
+  const mPrev = addDays(t.slice(0,8)+"01", -1), fecDone = (S.fecHist||[]).some(h => h.periode && h.periode[1] >= mPrev && h.periode[0] <= mPrev.slice(0,8)+"01");
+  res.todo = {acommander:sum(x=>x.acommander), montantProp:sum(x=>x.montantProp), magsR:v.filter(x=>x.acommander).length,
+              controler:sum(x=>x.litiges+x.averifier), conteste:sum(x=>x.conteste), avoirs:sum(x=>x.avoirs),
+              apayer:sum(x=>x.echues.length+x.bientot.length), apayerMt:v.reduce((s,x)=>s+[...x.echues,...x.bientot].reduce((a,f)=>a+(f.montant_ttc||0),0),0),
+              retards:sum(x=>x.retards), retardVal:sum(x=>x.retardVal), fecDone, fecMois:new Date(mPrev+"T12:00:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"})};
+  res.days7 = days7; res.prev7 = prev7;
+  return res;
+}
+function updateBadges(){
+  if(!S.meta) return;
+  const H = homeData(homeStores());
+  const set = (id, n, cls) => { const b = document.getElementById(id); if(!b) return; b.textContent = n > 99 ? "99+" : n; b.className = "nbadge" + (cls ? " "+cls : "") + (n ? "" : " hidden"); };
+  set("nb-accueil", H.alerts.filter(a => a.lvl==="crit").length);
+  set("nb-reappro", H.todo.acommander, "warn");
+  set("nb-factures", H.todo.controler);
+  S.home = H;
+}
+function goTo(tab, store){
+  if(store && tab==="reappro" && (S.ridx||[]).some(m => m.code===store)){ S.rstore = store; loadReappro().then(() => setTab(tab)); return; }
+  if(store && tab!=="admin" && tab!=="fec") S.store = store;
+  setTab(tab);
+}
+function renderAccueil(){
+  const codes = homeStores(), sel = S.store==="ALL" ? codes : codes.filter(c => c===S.store);
+  const H = homeData(sel), st = Object.values(H.stores), sum = f => st.reduce((s,x)=>s+(f(x)||0),0);
+  const t = todayISO(), dayLbl = S.date===t ? "Aujourd'hui" : frDate(S.date||t);
+  const hour = new Date().getHours();
+  document.getElementById("hello").innerHTML = `<b>${hour < 18 ? "Bonjour" : "Bonsoir"}</b><span>${esc(S.store==="ALL" ? `${sel.length} magasin(s)` : storeLabel(S.store))} · ${esc(frDate(t))}</span>`;
+  const ca = sum(x=>x.ca), s1 = st.every(x=>x.s1ca==null) ? null : sum(x=>x.s1ca), tk = sum(x=>x.tickets);
+  const ca7 = sum(x=>x.ca7), ca7p = sum(x=>x.ca7p);
+  const dl = (cur, prev, lbl, goodUp=true) => { if(prev==null || !prev) return `<div class="delta">${lbl} : –</div>`; const d = (cur-prev)/Math.abs(prev)*100, up = d>=0;
+    return `<div class="delta">${lbl} : <b class="${up===goodUp?'up':'down'}">${up?'▲':'▼'} ${n1.format(Math.abs(d))} %</b></div>`; };
+  const stockV = st.some(x => x.stock!=null) ? sum(x=>x.stock) : null, rup = sum(x=>x.ruptures);
+  const crit = H.alerts.filter(a=>a.lvl==="crit").length;
+  document.getElementById("tilesHome").innerHTML = `
+    <div class="card tile hero"><div class="lbl">CA TTC · ${esc(dayLbl)}</div><div class="val">${eur0.format(ca)}</div>${dl(ca, s1, "vs même jour S-1")}<div class="delta">${n0.format(tk)} ticket(s) · panier ${tk ? eur2.format(ca/tk) : "–"}</div></div>
+    <div class="card tile"><div class="lbl">CA 7 derniers jours</div><div class="val">${compact(ca7)}</div>${dl(ca7, ca7p, "vs 7 jours précédents")}</div>
+    <div class="card tile"><div class="lbl">Valeur du stock</div><div class="val">${stockV==null ? "–" : compact(stockV)}</div><div class="delta">${n0.format(rup)} rupture(s)</div></div>
+    <div class="card tile"><div class="lbl">À commander</div><div class="val">${n0.format(H.todo.acommander)}</div><div class="delta">${H.todo.acommander ? eur0.format(H.todo.montantProp)+" proposés" : "aucun article sous le mini"}</div></div>
+    <div class="card tile"><div class="lbl">Factures contestées</div><div class="val" style="color:${H.todo.conteste ? 'var(--crit)' : 'inherit'}">${eur0.format(H.todo.conteste)}</div><div class="delta">${n0.format(H.todo.controler)} à traiter · ${n0.format(H.todo.avoirs)} avoir(s) attendu(s)</div></div>
+    <div class="card tile"><div class="lbl">Alertes</div><div class="val" style="color:${crit ? 'var(--crit)' : 'var(--good)'}">${n0.format(H.alerts.length)}</div><div class="delta">${n0.format(crit)} critique(s)</div></div>`;
+  // alertes
+  const cnt = l => H.alerts.filter(a => l==="all" || a.lvl===l).length;
+  const chips = [["all","Toutes"],["crit","Critiques"],["warn","À surveiller"],["info","Info"]].map(([k,l]) => `<button class="chip${ALF.lvl===k?" on":""}" data-alf="${k}">${l} <b>${cnt(k)}</b></button>`).join("");
+  const list = H.alerts.filter(a => ALF.lvl==="all" || a.lvl===ALF.lvl);
+  const ic = {crit:"!", warn:"!", info:"i"};
+  document.getElementById("alertes").innerHTML = !H.alerts.length ? `<div class="ok-all">✓ Aucune alerte : tout est sous contrôle.</div>` :
+    `<div class="al-filter">${chips}</div>` + list.slice(0, 12).map((a,i) => `<div class="al ${a.lvl}" data-ali="${H.alerts.indexOf(a)}"><span class="ic">${ic[a.lvl]}</span><div class="tx"><b>${esc(a.titre)}</b>${a.mag && sel.length>1 ? `<span class="mg">${esc(storeLabel(a.mag))}</span>` : ""}<div>${esc(a.detail)}</div></div><span class="go">›</span></div>`).join("")
+    + (list.length > 12 ? `<div class="maj" style="margin-top:6px">+ ${list.length-12} autre(s) alerte(s)</div>` : "");
+  document.querySelectorAll("[data-alf]").forEach(b => b.onclick = () => { ALF.lvl = b.dataset.alf; renderAccueil(); });
+  document.querySelectorAll("[data-ali]").forEach(el => el.onclick = () => { const a = H.alerts[+el.dataset.ali]; goTo(a.tab, a.mag); });
+  // à faire
+  const T = H.todo, td = (n, titre, detail, tab) => `<div class="td al" data-go="${tab}"><span class="n${n?'':' z'}">${n0.format(n)}</span><div class="tx"><b>${titre}</b><div>${detail}</div></div><span class="go">›</span></div>`;
+  document.getElementById("todo").innerHTML =
+    td(T.acommander, "Articles à commander", T.acommander ? `${eur0.format(T.montantProp)} proposés · ${T.magsR} magasin(s)` : "Aucun article sous son mini", "reappro")
+    + td(T.controler, "Factures fournisseurs à traiter", T.controler ? `${eur0.format(T.conteste)} d'écarts à régler` : "Toutes les factures sont conformes", "factures")
+    + td(T.avoirs, "Avoirs fournisseurs attendus", T.avoirs ? "Réclamation envoyée, avoir non reçu" : "Aucun avoir en attente", "factures")
+    + td(T.apayer, "Factures à payer (échues ou sous 7 jours)", T.apayer ? eur0.format(T.apayerMt) : "Rien à payer cette semaine", "factures")
+    + td(T.retards, "Lignes de commande en retard", T.retards ? `${eur0.format(T.retardVal)} de marchandise attendue` : "Livraisons à l'heure", "stocks")
+    + td(T.fecDone ? 0 : 1, `Export comptable de ${esc(T.fecMois)}`, T.fecDone ? "Généré ✓" : "Pas encore généré", "fec");
+  document.querySelectorAll("#todo [data-go]").forEach(el => el.onclick = () => goTo(el.dataset.go, S.store!=="ALL" ? S.store : null));
+  // tendance 14 jours
+  const d14 = completeDays(14), set = sel;
+  const cur = d14.map(d => sumHist(set, [d])), prev = d14.map(d => sumHist(set, [addDays(d,-7)]));
+  legend("legHome", [["CA TTC", PRIMARY], ["Semaine précédente", GHOST]]);
+  draw("cHome", {type:"bar", data:{labels:d14.map(d => new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit"})),
+    datasets:[barDs("CA TTC", cur, PRIMARY), lineDs("Semaine précédente", prev, GHOST, true)]}});
+  // mes magasins
+  document.getElementById("cardMags").classList.toggle("hidden", sel.length < 2);
+  if(sel.length >= 2){
+    const nAl = c => H.alerts.filter(a => a.mag===c).length, nCr = c => H.alerts.filter(a => a.mag===c && a.lvl==="crit").length;
+    document.getElementById("homeMags").innerHTML = `<table><tr><th>Magasin</th><th class="n">CA ${S.date===t ? "jour" : shortDate(S.date)}</th><th class="n">CA 7 j</th><th class="n">Stock</th><th class="n">Ruptures</th><th class="n">À commander</th><th class="n">Litiges</th><th class="n">Alertes</th></tr>`
+      + sel.map(c => { const x = H.stores[c], d7 = x.ca7p ? (x.ca7-x.ca7p)/x.ca7p*100 : null;
+        return `<tr class="al" data-mag="${esc(c)}" style="display:table-row"><td><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${storeColor(c)};margin-right:6px"></i>${esc(storeLabel(c))}</td>
+          <td class="n">${eur0.format(x.ca)}</td><td class="n">${eur0.format(x.ca7)}${d7==null ? "" : ` <span class="maj" style="color:${d7>=0?'var(--good)':'var(--crit)'}">${d7>=0?'▲':'▼'}${n0.format(Math.abs(d7))} %</span>`}</td>
+          <td class="n">${x.stock==null ? "–" : eur0.format(x.stock)}</td><td class="n">${x.ruptures==null ? "–" : n0.format(x.ruptures)}</td>
+          <td class="n">${x.acommander==null ? "–" : n0.format(x.acommander)}</td><td class="n">${x.litiges ? `<span class="st crit">${n0.format(x.litiges)}</span>` : "0"}</td>
+          <td class="n">${nAl(c) ? `<span class="st ${nCr(c)?'crit':'warn'}">${n0.format(nAl(c))}</span>` : `<span class="st good">✓</span>`}</td></tr>`; }).join("") + `</table>`;
+    document.querySelectorAll("#homeMags [data-mag]").forEach(el => el.onclick = () => { S.store = el.dataset.mag; fillStoreSelect(); renderAccueil(); });
+  }
+}
+
+function render(){ setTimeout(applyTips, 0); updateBadges(); if(S.tab==="accueil") return renderAccueil(); S.tab==="fec" ? renderFec() : S.tab==="ventes" ? renderVentes() : S.tab==="stocks" ? (renderStocks(), renderValoArticles()) : S.tab==="admin" ? (renderAdmin(), adminUnlocked() && (renderTolerances(), renderCpt())) : S.tab==="factures" ? renderFactures() : renderReappro(); }
+
+const TITLES = {accueil:"Accueil", ventes:"Ventes", stocks:"Stocks & achats", reappro:"Réapprovisionnement", factures:"Contrôle de factures", fec:"Export comptable", admin:"Administration"};
+function setTab(tab, noRender){
+  S.tab = TABS.includes(tab) ? tab : "accueil";
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab===S.tab));
+  TABS.forEach(t => { const el = document.getElementById("tab-"+t); if(el) el.classList.toggle("hidden", t!==S.tab); });
+  document.getElementById("pageTitle").textContent = TITLES[S.tab];
+  document.title = TITLES[S.tab] + " · Espace Franchisé";
+  if(location.hash.slice(1) !== S.tab) history.replaceState(null, "", "#"+S.tab);
+  document.getElementById("lblDate").classList.toggle("hidden", S.tab!=="ventes");
+  document.getElementById("lblStore").classList.toggle("hidden", S.tab==="reappro" || S.tab==="admin" || S.tab==="fec");
+  document.getElementById("lblRStore").classList.toggle("hidden", S.tab!=="reappro");
+  document.getElementById("note").classList.toggle("hidden", S.tab!=="ventes");
+  document.getElementById("app").classList.remove("open");
+  if(noRender || !S.meta) return;
+  fillStoreSelect();
+  render();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach(btn => btn.onclick = () => setTab(btn.dataset.tab));
+window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if(TABS.includes(t) && t!==S.tab) setTab(t); });
+// ---- menu latéral : réduit / étendu (mémorisé), tiroir sur mobile, mode intégré (iframe du BackOffice Openbravo)
+(function(){
+  const app = document.getElementById("app");
+  let embedded = /[?&]embed=1/.test(location.search); try { embedded = embedded || window.self !== window.top; } catch(e){ embedded = true; }
+  if(embedded) document.body.classList.add("embedded");
+  let mini = null; try { mini = localStorage.getItem("ef_menu_mini"); } catch(e){}
+  if(mini!=="0") app.classList.add("mini");   // menu fermé par défaut (icônes seules), ouvert si l'utilisateur l'a choisi
+  document.getElementById("sideToggle").onclick = () => { const m = app.classList.toggle("mini"); try { localStorage.setItem("ef_menu_mini", m?"1":"0"); } catch(e){} Object.values(charts).forEach(c => c && c.resize && setTimeout(()=>c.resize(), 200)); };
+  document.getElementById("burger").onclick = () => app.classList.toggle("open");
+  document.getElementById("scrim").onclick = () => app.classList.remove("open");
+})();
+setTab(S.tab, true);
+document.getElementById("fRStore").onchange = async e => { S.rstore = e.target.value; await loadReappro(); render(); };
+document.getElementById("fStore").onchange = e => { S.store = e.target.value; render(); };
+document.getElementById("fDate").onchange = async e => { S.date = e.target.value; S.auto = false; document.getElementById("note").textContent = ""; await loadDay(); render(); };
+loadAll(true);
+setInterval(() => loadAll(false), 5*60*1000); // rafraîchissement auto (écran de salon)
+</script>
+</body>
+</html>
