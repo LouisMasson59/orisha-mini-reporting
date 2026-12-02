@@ -39,18 +39,70 @@ def siren_de(tax_id) -> str | None:
     return None
 
 
+_FISC = re.compile(r"siren|siret|tax|vat|tva|fiscal|legal|raison|social|duns|d_u_n_s", re.I)
+
+
+def _feuilles(obj, chemin=""):
+    """Toutes les valeurs simples d'un enregistrement (y compris onglets imbriqués) : [(chemin, clé, valeur)]."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield from _feuilles(v, f"{chemin}.{k}" if chemin else str(k)) if isinstance(v, (dict, list)) else [((f"{chemin}.{k}" if chemin else str(k)), str(k), v)]
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            yield from _feuilles(v, f"{chemin}[{i}]")
+
+
+def infos_fiscales(o: dict) -> dict:
+    """SIREN / n° fiscal / raison sociale d'une organisation, quel que soit l'emplacement du champ dans l'export :
+    champ « SIREN » ou « SIRET » (module de localisation française), sinon n° fiscal (taxID : SIREN, SIRET ou TVA FRxx+SIREN)."""
+    siren = n_fiscal = raison = None
+    champs = {}
+    for chemin, cle, v in _feuilles(o):
+        if v in (None, "", False, True) or not _FISC.search(cle):
+            continue
+        champs[chemin] = v
+        k = cle.lower()
+        if "siren" in k and not siren:
+            siren = siren_de(v)
+        elif "siret" in k and not siren:
+            d = re.sub(r"\D", "", str(v))
+            siren = d[:9] if len(d) >= 9 else None
+        elif ("taxid" in k or "vat" in k or "tva" in k or "fiscal" in k) and not n_fiscal:
+            n_fiscal = str(v)
+        elif ("legalname" in k or "raison" in k or "socialname" in k) and not raison:
+            raison = str(v)
+    return {"siren": siren or siren_de(n_fiscal), "n_fiscal": n_fiscal, "raison_sociale": raison, "champs_fiscaux": champs}
+
+
 def decouvrir(client, now_iso: str) -> dict:
     """Liste des organisations Openbravo pour l'onglet Administration (docs/data/ref/organisations.json).
     Un magasin = une organisation avec un entrepôt de stock (onHandWarehouses) ou un client anonyme de caisse."""
     from .store import CONFIG, save_json
-    out = []
-    for o in client.get("Organization"):
+    out, cles = [], set()
+    orgs = client.get("Organization")
+    # l'onglet « Information » (n° fiscal, SIREN…) n'est pas toujours inclus dans l'export Organization : lecture complémentaire
+    compl = {}
+    for ep in ("OrganizationInformation", "OrganizationInfo"):
+        try:
+            for r in client.get(ep):
+                org = r.get("organization")
+                org = (org.get("searchKey") or org.get("name") or org.get("id")) if isinstance(org, dict) else org
+                if org:
+                    compl.setdefault(str(org), []).append(r)
+            if compl:
+                break
+        except SystemExit:
+            continue
+    for o in orgs:
+        cles.update(o.keys())
         whs = sorted((w for w in o.get("onHandWarehouses") or [] if isinstance(w, dict) and w.get("active", True) is not False),
                      key=lambda w: w.get("priority") or 0)
-        parent = o.get("parent")
-        info = next((i for i in o.get("organizationInformation") or [] if isinstance(i, dict)), {})
+        parent = o.get("parent") or o.get("parentOrganization")
+        extra = compl.get(str(o.get("searchKey"))) or compl.get(str(o.get("name"))) or compl.get(str(o.get("id"))) or []
+        fi = infos_fiscales(dict(o, _information=extra))
         out.append({"code": str(o.get("searchKey") or o.get("id")), "nom": o.get("name"),
-                    "raison_sociale": info.get("legalName"), "n_fiscal": info.get("taxID"), "siren": siren_de(info.get("taxID")),
+                    "raison_sociale": fi["raison_sociale"] or (o.get("legalName") if isinstance(o.get("legalName"), str) else None),
+                    "n_fiscal": fi["n_fiscal"], "siren": fi["siren"], "champs_fiscaux": fi["champs_fiscaux"],
                     "entrepots": [w.get("warehouse") for w in whs if w.get("warehouse")],
                     "parent": parent.get("name") if isinstance(parent, dict) else parent,
                     "magasin": bool(whs or o.get("anonymousCustomer") or o.get("lastTouchPointStoreOpening"))})
@@ -73,6 +125,8 @@ def decouvrir(client, now_iso: str) -> dict:
         e = actuelle.setdefault(str(m.get("search_key", m["code"])), {"code": m["code"], "label": m.get("label", m["code"]), "warehouse": m["warehouse"],
                                                                        "type": "Magasin", "ventes": False, "stocks": False})
         e.update(reappro=True, prefixe_commande=m.get("prefixe_commande"))
-    res = {"maj": now_iso, "source": client.source, "organisations": out, "config_actuelle": actuelle}
+    res = {"maj": now_iso, "source": client.source, "organisations": out, "config_actuelle": actuelle,
+           "diagnostic": {"champs_export_organization": sorted(cles), "information_complementaire": bool(compl)}}
+    print(f"Organisations : {len(out)}, SIREN trouvé pour {sum(1 for o in out if o.get('siren'))} ; champs de l'export : {', '.join(sorted(cles))}")
     save_json("ref/organisations.json", res)
     return res

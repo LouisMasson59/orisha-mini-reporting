@@ -229,6 +229,12 @@ def generer(client, refs: dict, d0: date, d1: date, magasins: list, now_iso: str
     valid = now_iso[:10]
     # SIREN : saisi dans l'Administration, sinon n° fiscal de l'organisation Openbravo (ou de son entité juridique)
     orgs_ob = {o["code"]: o for o in (load_json("ref/organisations.json", {}) or {}).get("organisations", [])}
+    if any(not P["siren"].get(c) and not (orgs_ob.get(str(stores[c].get("search_key", c))) or {}).get("siren") for c in choisis):
+        try:  # SIREN absent de la dernière découverte : relecture des organisations Openbravo
+            from . import orgs as _orgs
+            orgs_ob = {o["code"]: o for o in _orgs.decouvrir(client, now_iso)["organisations"]}
+        except SystemExit:
+            pass
     sk_of_store = lambda c: str(stores[c].get("search_key", c))  # noqa: E731
     sirens = {P["siren"].get(c) or (orgs_ob.get(sk_of_store(c)) or {}).get("siren") for c in choisis}
     sirens.discard(None)
