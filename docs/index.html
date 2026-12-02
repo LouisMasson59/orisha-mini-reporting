@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mini-reporting Orisha Commerce</title>
+<title>Espace Franchisé · Orisha Commerce</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="vendor/chart.umd.js"></script>
 <style>
   :root{
@@ -20,7 +20,7 @@
   header h1{font-size:20px;margin:0;color:var(--violet);font-weight:600}
   .brand{display:flex;align-items:center;gap:10px;margin-left:auto}
   .brand .dot{width:12px;height:12px;border-radius:50%;background:var(--magenta);box-shadow:16px 0 0 var(--jaune),32px 0 0 var(--teal)}
-  .brand span{font-family:Poppins;font-weight:700;color:var(--violet);margin-left:34px;letter-spacing:.2px}
+  .brand span{font-weight:700;color:var(--violet);letter-spacing:.2px}
   .badge{font-size:12px;padding:3px 10px;border-radius:99px;background:#efeaf8;color:var(--violet);font-weight:600}
   .badge.sim{background:var(--warn-bg);color:var(--warn)}
   .maj{color:var(--muted);font-size:13px}
@@ -112,23 +112,119 @@
   #mailDlg{width:640px;max-width:92vw} .mlrow{display:flex;align-items:center;gap:8px;margin:6px 0} .mlrow label{width:56px;color:var(--ink2);font-size:13px}
   .mlrow input{flex:1} #mlMsg{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:8px 10px;border:1px solid #d9d6e3;border-radius:8px;margin:8px 0 4px}
   @media (max-width:700px){header,nav,.filters,main{padding-left:14px;padding-right:14px}.g2{grid-template-columns:1fr}}
+
+  /* ================= Charte Openbravo (BackOffice) + disposition Espace Franchisé ================= */
+  :root{--violet:#4B2A86;--violet2:#6946AA;--lilas:#E6DEF2;--lilas2:#F3EFF9;--ink:#202020;--ink2:#4a4a52;--muted:#7c7a86;--line:#E2E0E8;--bg:#F7F6FA;
+        --side:#ffffff;--sideW:232px;--sideMini:60px;--req:#FFF9DF}
+  body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;background:var(--bg)}
+  h1,h2,h3,.poppins,.btn,nav button,.tile .val{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif}
+  .app{display:flex;min-height:100vh}
+  aside#side{position:sticky;top:0;height:100vh;width:var(--sideW);flex:0 0 var(--sideW);background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:60;transition:width .15s,flex-basis .15s}
+  .side-head{display:flex;align-items:center;gap:10px;height:56px;padding:0 10px;border-bottom:2px solid var(--violet)}
+  .side-toggle{flex:0 0 40px;height:40px;border:0;background:none;border-radius:6px;cursor:pointer;color:var(--violet);display:flex;align-items:center;justify-content:center}
+  .side-toggle:hover{background:var(--lilas2)}
+  .side-toggle svg{width:22px;height:22px;stroke-width:2}
+  .side-name{font-weight:700;color:var(--violet);font-size:15px;white-space:nowrap}
+  .logo-dots{width:30px;height:10px;flex:0 0 30px;background:radial-gradient(circle at 5px 5px,var(--magenta) 4px,transparent 4.5px),radial-gradient(circle at 15px 5px,var(--jaune) 4px,transparent 4.5px),radial-gradient(circle at 25px 5px,var(--teal) 4px,transparent 4.5px)}
+  aside nav{display:flex;flex-direction:column;gap:2px;padding:10px 8px;background:none;border:0;flex:1;overflow-y:auto}
+  aside nav button{border-bottom:0 !important;display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 12px;border:0;border-radius:6px;background:none;color:var(--ink2);font:500 14px Inter,"Segoe UI",sans-serif;cursor:pointer;border-left:3px solid transparent;position:relative;white-space:nowrap}
+  aside nav button:hover{background:var(--lilas2);color:var(--violet)}
+  aside nav button.on{background:var(--lilas);color:var(--violet);font-weight:600;border-left-color:var(--violet)}
+  aside svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .nav-sep{height:1px;background:var(--line);margin:8px 6px}
+  aside nav button:last-child{margin-top:auto}
+  .nbadge{margin-left:auto;font:700 11px Inter,sans-serif;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--magenta);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+  .nbadge.warn{background:var(--jaune);color:#3d2b00}
+  .side-collapse{display:flex;align-items:center;gap:12px;margin:8px;padding:9px 12px;border:0;background:none;color:var(--muted);font:500 13px Inter,sans-serif;cursor:pointer;border-radius:6px;white-space:nowrap}
+  .side-collapse:hover{background:var(--lilas2);color:var(--violet)}
+  .app.mini aside#side{width:var(--sideMini);flex-basis:var(--sideMini)}
+  .app.mini aside nav button span,.app.mini .side-name{display:none}
+  .app.mini aside nav button{justify-content:center;padding:10px 0}
+  .app.mini .side-head{justify-content:center;padding:0}
+  .app.mini .nbadge{position:absolute;top:2px;right:4px;min-width:16px;height:16px;font-size:10px;padding:0 4px}
+  .content{flex:1;min-width:0;display:flex;flex-direction:column}
+  header.top{position:sticky;top:0;z-index:50;height:56px;background:#fff;border-bottom:2px solid var(--violet);padding:0 24px;display:flex;align-items:center;gap:14px;flex-wrap:nowrap}
+  header.top h1{font-size:18px;font-weight:600;color:var(--ink);margin:0;white-space:nowrap}
+  .burger{display:none;border:0;background:none;padding:6px;border-radius:6px;cursor:pointer;color:var(--violet)}
+  .burger svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .brand{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .brand span:last-child{font-weight:700;color:var(--violet);letter-spacing:.2px;white-space:nowrap}
+  .badge{border-radius:4px;background:var(--lilas);color:var(--violet)}
+  .filters{padding:14px 24px 0} main{padding:14px 24px 40px}
+  .card{border-radius:8px;border-color:var(--line);box-shadow:0 1px 2px rgba(32,32,32,.04)}
+  .card h3{font-size:14px;font-weight:600;color:var(--ink)}
+  .tile .val{font-size:24px;font-weight:600}
+  .tile.hero{background:var(--violet)} .tile.hero .val{font-size:40px}
+  select,.rfilters input[type=search],td input[type=text],td input[type=number],dialog input{border-radius:4px;border-color:#cfcdd8}
+  select:focus,input:focus,textarea:focus{outline:none;border-color:var(--violet2);box-shadow:0 0 0 2px rgba(105,70,170,.15)}
+  .btn{border-radius:18px;font-weight:600;font-size:13.5px;padding:8px 16px}
+  .btn.primary{background:var(--violet)} .btn.ghost{border-color:var(--violet2);color:var(--violet)}
+  .toolbar{border-radius:8px}
+  th{color:#3c3c44;font-size:11.5px;background:var(--lilas2)}
+  .chip.on{background:var(--lilas);border-color:var(--violet2)}
+  .pg{border-radius:4px} .pg.on{background:var(--violet)}
+  .scrim{display:none}
+  /* Accueil */
+  .hello{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:2px 0 12px}
+  .hello b{font-size:20px;font-weight:600;color:var(--ink)} .hello span{color:var(--muted)}
+  .g-home{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+  .al{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent}
+  .al + .al{margin-top:4px}
+  .al:hover{background:var(--lilas2);border-color:var(--line)}
+  .al .ic{flex:0 0 22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 12px Inter,sans-serif;margin-top:1px}
+  .al.crit .ic{background:var(--crit-bg);color:var(--crit)} .al.warn .ic{background:var(--warn-bg);color:var(--warn)} .al.info .ic{background:#e9f1fb;color:#1f5fa8}
+  .al .tx{flex:1;min-width:0} .al .tx b{font-weight:600} .al .tx div{color:var(--muted);font-size:12.5px;margin-top:1px}
+  .al .mg{font-size:11.5px;font-weight:600;color:var(--violet);background:var(--lilas2);border-radius:4px;padding:1px 6px;white-space:nowrap;margin-left:6px}
+  .al .go{color:var(--violet2);font-weight:700;align-self:center}
+  .td{display:flex;align-items:center;gap:12px;padding:10px 8px;border-bottom:1px solid var(--line)}
+  .td:last-child{border-bottom:0}
+  .td .n{font:600 22px Inter,sans-serif;color:var(--violet);min-width:44px;text-align:right}
+  .td .n.z{color:#c2c0ca}
+  .td .tx{flex:1;min-width:0} .td .tx div{color:var(--muted);font-size:12.5px}
+  .al-filter{display:flex;gap:6px;margin:-2px 0 8px}
+  .ok-all{display:flex;gap:10px;align-items:center;color:var(--good);background:var(--good-bg);border-radius:6px;padding:12px}
+  /* Intégration dans le BackOffice (iframe) */
+  .embedded header.top .brand{display:none}
+  .embedded header.top{height:48px} .embedded .side-head{height:48px}
+  .embedded main{padding-top:10px}
+  @media (max-width:1100px){.g-home{grid-template-columns:1fr}}
+  @media (max-width:800px){
+    aside#side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .2s;box-shadow:0 10px 40px rgba(0,0,0,.2);width:var(--sideW)!important}
+    .app.open aside#side{transform:none}
+    .app.open .scrim{display:block;position:fixed;inset:0;background:rgba(32,32,32,.3);z-index:55}
+    .app.mini aside nav button span,.app.mini .side-name{display:inline}
+    .app.mini aside nav button{justify-content:flex-start;padding:9px 12px}
+    .side-toggle{display:none}
+    .burger{display:inline-flex}
+    header.top{padding:0 12px} .filters,main{padding-left:12px;padding-right:12px}
+    .brand,header.top #maj{display:none}
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>Mini-reporting retail</h1>
+<div class="app" id="app">
+<aside id="side">
+  <div class="side-head"><button class="side-toggle" id="sideToggle" title="Ouvrir / fermer le menu" aria-label="Ouvrir ou fermer le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span class="side-name">Espace Franchisé</span></div>
+  <nav>
+    <button data-tab="accueil" title="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h5v-6h3v6h5V10"/></svg><span>Accueil</span><b class="nbadge hidden" id="nb-accueil"></b></button>
+    <button data-tab="ventes" title="Ventes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Ventes</span></button>
+    <button data-tab="stocks" title="Stocks &amp; achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><span>Stocks &amp; achats</span></button>
+    <button data-tab="reappro" title="Réapprovisionnement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.5h10.6L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg><span>Réapprovisionnement</span><b class="nbadge hidden" id="nb-reappro"></b></button>
+    <button data-tab="factures" title="Contrôle de factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="m9 11 2 2 4-4"/></svg><span>Contrôle de factures</span><b class="nbadge hidden" id="nb-factures"></b></button>
+    <button data-tab="fec" title="Export comptable"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg><span>Export comptable</span></button>
+    <div class="nav-sep"></div>
+    <button data-tab="admin" title="Administration"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Administration</span></button>
+  </nav>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="content">
+<header class="top">
+  <button class="burger" id="burger" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <h1 id="pageTitle">Accueil</h1>
   <span class="badge" id="srcBadge">Event</span>
   <span class="maj" id="maj"></span>
-  <div class="brand" aria-label="Orisha Commerce"><div class="dot"></div><span>orisha commerce</span></div>
+  <div class="brand" aria-label="Orisha Commerce"><span>orisha commerce</span></div>
 </header>
-<nav>
-  <button class="on" data-tab="ventes">Ventes du jour</button>
-  <button data-tab="stocks">Stocks &amp; achats</button>
-  <button data-tab="reappro">Réapprovisionnement</button>
-  <button data-tab="factures">Contrôle de factures</button>
-  <button data-tab="fec">Export comptable</button>
-  <button data-tab="admin">⚙ Administration</button>
-</nav>
 <div class="filters">
   <label id="lblStore">Magasin <select id="fStore"></select></label>
   <label id="lblRStore" class="hidden">Magasin franchisé <select id="fRStore"></select></label>
@@ -136,8 +232,23 @@
   <span class="maj" id="note"></span>
 </div>
 <main>
+  <!-- ============================ ACCUEIL ============================ -->
+  <section id="tab-accueil">
+    <div class="hello" id="hello"></div>
+    <div class="grid g-hero" id="tilesHome"></div>
+    <div class="grid g-home" style="margin-top:16px">
+      <div class="card"><h3>Alertes</h3><div class="sub">Calculées après chaque collecte : ventes, stock, achats, factures et comptabilité. Cliquez pour ouvrir l'écran concerné.</div><div id="alertes"></div></div>
+      <div class="card"><h3>À faire</h3><div class="sub">Les actions en attente dans vos magasins</div><div id="todo"></div></div>
+    </div>
+    <div class="card" id="cardMags" style="margin-top:16px"><h3>Mes magasins</h3><div class="sub">Vue d'ensemble par magasin : ventes, stock, réappro et factures. Cliquez sur un magasin pour filtrer l'accueil.</div><div id="homeMags" class="tscroll"></div></div>
+    <div class="grid" style="margin-top:16px">
+      <div class="card"><h3>CA des 14 derniers jours</h3><div class="sub">CA TTC par jour (journées complètes), comparé au même jour de la semaine précédente (pointillés)</div>
+        <div class="legend" id="legHome"></div><div class="chart" style="height:230px"><canvas id="cHome"></canvas></div></div>
+    </div>
+  </section>
+
   <!-- ============================ VENTES ============================ -->
-  <section id="tab-ventes">
+  <section id="tab-ventes" class="hidden">
     <div class="grid g-hero" id="tiles"></div>
     <div class="grid g2" style="margin-top:16px">
       <div class="card"><h3>CA TTC par heure</h3><div class="sub" id="subHeure"></div>
@@ -317,6 +428,8 @@
       <div class="dlg-btns"><button class="btn ghost" id="mlClient">Ouvrir dans ma messagerie</button><button class="btn ghost" id="mlCancel">Annuler</button><button class="btn primary" id="mlSend">Envoyer</button></div>
     </dialog>
 </main>
+</div>
+</div>
 
 <script>
 const STORE_COLORS = {"0001":"#6946AA","0002":"#E8005F","0003":"#12B5A4","ECOM":"#D69800","CW":"#8a8796"}; // validées (contraste : légende + tableau)
@@ -329,7 +442,8 @@ function storeColor(c){  // couleur choisie dans l'Administration, sinon couleur
   return EXTRA_COLORS[Math.max(0, codes.indexOf(c)) % EXTRA_COLORS.length];
 }
 const PRIMARY = "#482882", GHOST = "#b9b5c6", GRID = "#ececf1";
-const S = {store:"ALL", date:null, tab:"ventes"};
+const TABS = ["accueil","ventes","stocks","reappro","factures","fec","admin"];
+const S = {store:"ALL", date:null, tab: TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "accueil"};
 let CMP = "vs même jour S-1";
 const charts = {};
 const eur0 = new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
@@ -562,6 +676,7 @@ async function loadAll(first){
   S.auto = false;
   Object.assign(S, {meta, jours, hist, photo, stHist, four, rec});
   await Promise.all([loadReappro(), loadAdmin(), loadFactures(), loadTolerances(), loadFec()]);
+  await loadAccueil();
   fillStoreSelect();
   if(wasLatest) S.date = jours[jours.length-1];
   document.getElementById("fDate").innerHTML = [...jours].reverse().slice(0,90).map(d=>`<option value="${d}" ${d===S.date?"selected":""}>${frDate(d)}</option>`).join("");
@@ -624,6 +739,7 @@ async function loadReappro(fromApi=false){
   const idx = await get("reappro/index.json") || [];
   if(!S.rstore && idx.length) S.rstore = idx[0].code;
   document.getElementById("fRStore").innerHTML = idx.map(m=>`<option value="${m.code}" ${m.code===S.rstore?"selected":""}>${esc(m.label)}</option>`).join("");
+  S.ridx = idx;
   const R = S.rstore ? await get(`reappro/${S.rstore}.json`) : null;
   S.cmds = await get("reappro/commandes.json") || [];
   if(R && (!S.reappro || R.maj !== S.reappro.maj || fromApi)) initSelection(R);
@@ -963,7 +1079,7 @@ function factStores(){  // magasins cochés « Factures » dans l'Administration
 }
 function fillStoreSelect(){
   if(!S.meta) return;
-  const codes = S.tab==="factures" ? factStores() : tabStores(S.tab==="stocks" ? "stocks" : "ventes");
+  const codes = S.tab==="factures" ? factStores() : S.tab==="accueil" ? homeStores() : tabStores(S.tab==="stocks" ? "stocks" : "ventes");
   if(S.store!=="ALL" && !codes.includes(S.store)) S.store = "ALL";
   document.getElementById("fStore").innerHTML = `<option value="ALL">Tous les magasins</option>` + codes.map(c=>`<option value="${esc(c)}" ${c===S.store?"selected":""}>${c==="_" ? "Non rattaché" : esc(storeLabel(c))}</option>`).join("");
 }
@@ -1347,24 +1463,215 @@ document.getElementById("cptSave").onclick = async () => {
   } catch(err){ aMsg("ko", "Enregistrement impossible : " + esc(err.message||err)); }
 };
 
-function render(){ setTimeout(applyTips, 0); S.tab==="fec" ? renderFec() : S.tab==="ventes" ? renderVentes() : S.tab==="stocks" ? (renderStocks(), renderValoArticles()) : S.tab==="admin" ? (renderAdmin(), adminUnlocked() && (renderTolerances(), renderCpt())) : S.tab==="factures" ? renderFactures() : renderReappro(); }
+// ------------------------------------------------------------------ ACCUEIL (vue d'ensemble + alertes écran)
+const ALF = {lvl:"all"};
+function homeStores(){
+  const a = (((S.admin||{}).magasins)||[]).filter(m => m.type!=="Entrepôt" && (m.ventes || m.stocks || m.reappro || m.factures)).map(m => m.code);
+  return a.length ? a : (S.meta ? S.meta.magasins.filter(m => m.ventes!==false).map(m => m.code) : []);
+}
+async function loadAccueil(){  // résumé de réappro de chaque magasin franchisé (le détail n'est chargé que dans l'onglet)
+  S.rres = S.rres || {};
+  await Promise.all((S.ridx||[]).map(async m => {
+    const R = (S.reappro && S.reappro.magasin && S.reappro.magasin.code===m.code) ? S.reappro : await j(`reappro/${m.code}.json`);
+    if(R) S.rres[m.code] = {maj:R.maj, resume:R.resume||{}, commandes:R.commandes_proposees||[]};
+  }));
+}
+const todayISO = () => (S.meta && S.meta.maj ? S.meta.maj.slice(0,10) : new Date().toISOString().slice(0,10));
+function histStore(c, d){ return (S.hist||[]).find(r => r.magasin===c && r.date===d) || null; }
+function sumHist(codes, dates){ const set = new Set(codes), ds = new Set(dates); return (S.hist||[]).filter(r => set.has(r.magasin) && ds.has(r.date)).reduce((a,r)=>a+(r.ca_ttc||0),0); }
+function completeDays(n){ const t = todayISO(); return [...new Set((S.hist||[]).map(r=>r.date))].filter(d => d < t).sort().slice(-n); }
+function stockValue(c){
+  const V = ((S.valo||{}).magasins||{})[c], a = (((S.admin||{}).magasins)||[]).find(m=>m.code===c);
+  if(V) return ((a && a.valorisation) || V.methode || "PMP")==="DPA" ? (V.valeur_dpa||0) : (V.valeur_pmp||0);
+  const m = ((S.photo||{}).magasins||{})[c]; return m ? Object.values(m.secteurs||{}).reduce((s,x)=>s+(x.valeur||0),0) : null;
+}
+function storeFacts(c){ return ((S.fact||{}).factures||[]).filter(f => f.magasin===c); }
 
-document.querySelectorAll("nav button").forEach(btn => btn.onclick = () => {
-  S.tab = btn.dataset.tab;
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b===btn));
-  document.getElementById("tab-ventes").classList.toggle("hidden", S.tab!=="ventes");
-  document.getElementById("tab-stocks").classList.toggle("hidden", S.tab!=="stocks");
-  document.getElementById("tab-reappro").classList.toggle("hidden", S.tab!=="reappro");
-  document.getElementById("tab-admin").classList.toggle("hidden", S.tab!=="admin");
-  document.getElementById("tab-factures").classList.toggle("hidden", S.tab!=="factures");
-  document.getElementById("tab-fec").classList.toggle("hidden", S.tab!=="fec");
+function homeData(codes){
+  const t = todayISO(), live = S.jours && S.jours[S.jours.length-1]===t;
+  const hh = S.meta && S.meta.maj ? S.meta.maj.slice(11,16) : "";
+  const days7 = completeDays(7), prev7 = days7.map(d => addDays(d,-7));
+  const lastDay = days7[days7.length-1];
+  const res = {stores:{}, alerts:[], todo:{}};
+  const A = (lvl, titre, detail, c, tab, extra) => res.alerts.push(Object.assign({lvl, titre, detail, mag:c, tab}, extra||{}));
+  codes.forEach(c => {
+    const adm = (((S.admin||{}).magasins)||[]).find(m=>m.code===c) || {};
+    const jb = S.jour && (S.jour.magasins||{})[c], k = jb ? jb.kpi : null;
+    const s1 = histStore(c, addDays(S.date||t, -7));
+    const ph = ((S.photo||{}).magasins||{})[c];
+    const ruptures = ph ? Object.values(ph.secteurs||{}).reduce((s,x)=>s+(x.ruptures||0),0) : null;
+    const facts = storeFacts(c).map(f => Object.assign({}, f, {st:fStatut(f)}));
+    const rr = (S.rres||{})[c];
+    const pm = ((S.four||{}).par_magasin||{})[c] || {};
+    const retards = pm.retards || [];
+    const d = res.stores[c] = {
+      ca: k ? k.ca_ttc : 0, tickets: k ? k.tickets : 0, panier: k ? k.panier : null, s1ca: s1 ? s1.ca_ttc : null,
+      ca7: sumHist([c], days7), ca7p: sumHist([c], prev7), stock: stockValue(c), ruptures,
+      litiges: facts.filter(f => f.st==="ouvert").length, averifier: facts.filter(f => f.st==="a_verifier").length,
+      avoirs: facts.filter(f => f.st==="avoir_demande").length,
+      conteste: facts.filter(f => ["ouvert","a_verifier","avoir_demande"].includes(f.st)).reduce((s,f)=>s+(f.montant_conteste||0),0),
+      acommander: rr ? (rr.resume.a_commander||0) : null, montantProp: rr ? (rr.resume.montant_propose||0) : 0, nbFour: rr ? rr.commandes.length : 0,
+      retards: retards.length, retardMax: retards.reduce((m,r)=>Math.max(m, r.jours_retard||0), 0), retardVal: retards.reduce((s,r)=>s+(r.valeur||0),0),
+      echues: facts.filter(f => f.paiement && f.paiement.statut!=="payee" && f.paiement.echeance && f.paiement.echeance < t),
+      bientot: facts.filter(f => f.paiement && f.paiement.statut!=="payee" && f.paiement.echeance && f.paiement.echeance >= t && f.paiement.echeance <= addDays(t,7)),
+    };
+    // --- ventes
+    if(adm.ventes!==false && live && hh >= "11:00"){
+      const todayTickets = S.date===t && k ? k.tickets : 0;
+      const ref = histStore(c, addDays(t,-7));
+      if(!todayTickets && ref && ref.tickets >= 3) A("crit", "Aucune vente aujourd'hui", `À ${hh.replace(":","h")}, contre ${n0.format(ref.tickets)} ticket(s) le même jour la semaine dernière`, c, "ventes");
+    }
+    if(adm.ventes!==false && lastDay){
+      const y = histStore(c, lastDay), ys1 = histStore(c, addDays(lastDay,-7));
+      if(y && ys1 && ys1.ca_ttc >= 200 && !y.ca_ttc)
+        A("warn", `Aucune vente le ${frDate(lastDay)}`, `Contre ${eur0.format(ys1.ca_ttc)} le même jour la semaine précédente`, c, "ventes");
+      else if(y && ys1 && ys1.ca_ttc >= 200 && y.ca_ttc < ys1.ca_ttc*0.7)
+        A("warn", `CA en baisse de ${n0.format((1 - y.ca_ttc/ys1.ca_ttc)*100)} % le ${frDate(lastDay).replace(/^\w+ /,"")}`, `${eur0.format(y.ca_ttc)} contre ${eur0.format(ys1.ca_ttc)} le même jour la semaine précédente`, c, "ventes");
+    }
+    // --- stock
+    if(ph){
+      const rl = ph.ruptures || [];
+      if(rl.length || ruptures) A((ruptures||rl.length) >= 5 ? "crit" : "warn", `${n0.format(ruptures||rl.length)} article(s) en rupture`, rl.slice(0,2).map(r => r.nom).join(" · ") + (rl.length>2 ? "…" : ""), c, "stocks");
+      if(ph.refs_stock_negatif) A("warn", `${n0.format(ph.refs_stock_negatif)} article(s) en stock négatif`, "Réception non saisie ou inventaire à corriger : fausse la valorisation et le réappro", c, "stocks");
+      const surs = Object.entries(ph.secteurs||{}).filter(([,x]) => x.surstock).map(([s]) => s);
+      if(surs.length) A("info", `Surstock : ${surs.join(", ")}`, "Couverture très supérieure au rythme de vente : freiner les commandes", c, "stocks");
+      if(ph.refs_sans_cout) A("info", `${n0.format(ph.refs_sans_cout)} article(s) sans prix d'achat`, "Valorisés au prix fournisseur à défaut de réception facturée", c, "stocks");
+    }
+    // --- achats
+    if(retards.length) A(d.retardMax > 14 ? "crit" : "warn", `${n0.format(retards.length)} ligne(s) de commande fournisseur en retard`, `Jusqu'à ${n0.format(d.retardMax)} jours · ${eur0.format(d.retardVal)} attendus`, c, "stocks");
+    (pm.fournisseurs||[]).filter(f => (f.cmd_30j||0) > 0 && f.taux_service_30j != null && f.taux_service_30j < 85)
+      .forEach(f => A("warn", `Taux de service ${n0.format(f.taux_service_30j)} % chez ${f.fournisseur}`, "Quantités reçues / commandées sur 30 jours", c, "stocks"));
+    // --- factures
+    if(d.litiges) A("crit", `${n0.format(d.litiges)} facture(s) fournisseur en litige`, `${eur2.format(facts.filter(f=>f.st==="ouvert").reduce((s,f)=>s+(f.montant_conteste||0),0))} contestés : à réclamer au fournisseur`, c, "factures");
+    if(d.averifier) A("warn", `${n0.format(d.averifier)} facture(s) à vérifier`, "Écart dans la tolérance ou réception partielle", c, "factures");
+    if(d.echues.length) A("crit", `${n0.format(d.echues.length)} facture(s) échue(s) non payée(s)`, d.echues.slice(0,2).map(f => `${f.documentNo} (${f.fournisseur_nom||f.fournisseur})`).join(" · "), c, "factures");
+    else if(d.bientot.length) A("warn", `${n0.format(d.bientot.length)} facture(s) à payer sous 7 jours`, eur2.format(d.bientot.reduce((s,f)=>s+(f.montant_ttc||0),0)), c, "factures");
+  });
+  // --- alertes globales
+  if(S.meta && S.meta.maj && (Date.now() - new Date(S.meta.maj).getTime()) > 26*3600*1000)
+    A("crit", "Données non mises à jour", `Dernière collecte le ${new Date(S.meta.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} : vérifier les traitements`, null, "admin");
+  const np = ((S.fec||{}).non_parametres)||[];
+  if(np.length) A("info", `${n0.format(np.length)} élément(s) comptable(s) sur compte par défaut`, np.slice(0,3).map(x => x.cle.replace(":", " › ")).join(" · ") + (np.length>3?"…":""), null, "admin");
+  const ord = {crit:0, warn:1, info:2};
+  res.alerts.sort((x,y) => ord[x.lvl]-ord[y.lvl]);
+  // --- à faire
+  const v = Object.values(res.stores), sum = f => v.reduce((s,x)=>s+(f(x)||0),0);
+  const mPrev = addDays(t.slice(0,8)+"01", -1), fecDone = (S.fecHist||[]).some(h => h.periode && h.periode[1] >= mPrev && h.periode[0] <= mPrev.slice(0,8)+"01");
+  res.todo = {acommander:sum(x=>x.acommander), montantProp:sum(x=>x.montantProp), magsR:v.filter(x=>x.acommander).length,
+              controler:sum(x=>x.litiges+x.averifier), conteste:sum(x=>x.conteste), avoirs:sum(x=>x.avoirs),
+              apayer:sum(x=>x.echues.length+x.bientot.length), apayerMt:v.reduce((s,x)=>s+[...x.echues,...x.bientot].reduce((a,f)=>a+(f.montant_ttc||0),0),0),
+              retards:sum(x=>x.retards), retardVal:sum(x=>x.retardVal), fecDone, fecMois:new Date(mPrev+"T12:00:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"})};
+  res.days7 = days7; res.prev7 = prev7;
+  return res;
+}
+function updateBadges(){
+  if(!S.meta) return;
+  const H = homeData(homeStores());
+  const set = (id, n, cls) => { const b = document.getElementById(id); if(!b) return; b.textContent = n > 99 ? "99+" : n; b.className = "nbadge" + (cls ? " "+cls : "") + (n ? "" : " hidden"); };
+  set("nb-accueil", H.alerts.filter(a => a.lvl==="crit").length);
+  set("nb-reappro", H.todo.acommander, "warn");
+  set("nb-factures", H.todo.controler);
+  S.home = H;
+}
+function goTo(tab, store){
+  if(store && tab==="reappro" && (S.ridx||[]).some(m => m.code===store)){ S.rstore = store; loadReappro().then(() => setTab(tab)); return; }
+  if(store && tab!=="admin" && tab!=="fec") S.store = store;
+  setTab(tab);
+}
+function renderAccueil(){
+  const codes = homeStores(), sel = S.store==="ALL" ? codes : codes.filter(c => c===S.store);
+  const H = homeData(sel), st = Object.values(H.stores), sum = f => st.reduce((s,x)=>s+(f(x)||0),0);
+  const t = todayISO(), dayLbl = S.date===t ? "Aujourd'hui" : frDate(S.date||t);
+  const hour = new Date().getHours();
+  document.getElementById("hello").innerHTML = `<b>${hour < 18 ? "Bonjour" : "Bonsoir"}</b><span>${esc(S.store==="ALL" ? `${sel.length} magasin(s)` : storeLabel(S.store))} · ${esc(frDate(t))}</span>`;
+  const ca = sum(x=>x.ca), s1 = st.every(x=>x.s1ca==null) ? null : sum(x=>x.s1ca), tk = sum(x=>x.tickets);
+  const ca7 = sum(x=>x.ca7), ca7p = sum(x=>x.ca7p);
+  const dl = (cur, prev, lbl, goodUp=true) => { if(prev==null || !prev) return `<div class="delta">${lbl} : –</div>`; const d = (cur-prev)/Math.abs(prev)*100, up = d>=0;
+    return `<div class="delta">${lbl} : <b class="${up===goodUp?'up':'down'}">${up?'▲':'▼'} ${n1.format(Math.abs(d))} %</b></div>`; };
+  const stockV = st.some(x => x.stock!=null) ? sum(x=>x.stock) : null, rup = sum(x=>x.ruptures);
+  const crit = H.alerts.filter(a=>a.lvl==="crit").length;
+  document.getElementById("tilesHome").innerHTML = `
+    <div class="card tile hero"><div class="lbl">CA TTC · ${esc(dayLbl)}</div><div class="val">${eur0.format(ca)}</div>${dl(ca, s1, "vs même jour S-1")}<div class="delta">${n0.format(tk)} ticket(s) · panier ${tk ? eur2.format(ca/tk) : "–"}</div></div>
+    <div class="card tile"><div class="lbl">CA 7 derniers jours</div><div class="val">${compact(ca7)}</div>${dl(ca7, ca7p, "vs 7 jours précédents")}</div>
+    <div class="card tile"><div class="lbl">Valeur du stock</div><div class="val">${stockV==null ? "–" : compact(stockV)}</div><div class="delta">${n0.format(rup)} rupture(s)</div></div>
+    <div class="card tile"><div class="lbl">À commander</div><div class="val">${n0.format(H.todo.acommander)}</div><div class="delta">${H.todo.acommander ? eur0.format(H.todo.montantProp)+" proposés" : "aucun article sous le mini"}</div></div>
+    <div class="card tile"><div class="lbl">Factures contestées</div><div class="val" style="color:${H.todo.conteste ? 'var(--crit)' : 'inherit'}">${eur0.format(H.todo.conteste)}</div><div class="delta">${n0.format(H.todo.controler)} à traiter · ${n0.format(H.todo.avoirs)} avoir(s) attendu(s)</div></div>
+    <div class="card tile"><div class="lbl">Alertes</div><div class="val" style="color:${crit ? 'var(--crit)' : 'var(--good)'}">${n0.format(H.alerts.length)}</div><div class="delta">${n0.format(crit)} critique(s)</div></div>`;
+  // alertes
+  const cnt = l => H.alerts.filter(a => l==="all" || a.lvl===l).length;
+  const chips = [["all","Toutes"],["crit","Critiques"],["warn","À surveiller"],["info","Info"]].map(([k,l]) => `<button class="chip${ALF.lvl===k?" on":""}" data-alf="${k}">${l} <b>${cnt(k)}</b></button>`).join("");
+  const list = H.alerts.filter(a => ALF.lvl==="all" || a.lvl===ALF.lvl);
+  const ic = {crit:"!", warn:"!", info:"i"};
+  document.getElementById("alertes").innerHTML = !H.alerts.length ? `<div class="ok-all">✓ Aucune alerte : tout est sous contrôle.</div>` :
+    `<div class="al-filter">${chips}</div>` + list.slice(0, 12).map((a,i) => `<div class="al ${a.lvl}" data-ali="${H.alerts.indexOf(a)}"><span class="ic">${ic[a.lvl]}</span><div class="tx"><b>${esc(a.titre)}</b>${a.mag && sel.length>1 ? `<span class="mg">${esc(storeLabel(a.mag))}</span>` : ""}<div>${esc(a.detail)}</div></div><span class="go">›</span></div>`).join("")
+    + (list.length > 12 ? `<div class="maj" style="margin-top:6px">+ ${list.length-12} autre(s) alerte(s)</div>` : "");
+  document.querySelectorAll("[data-alf]").forEach(b => b.onclick = () => { ALF.lvl = b.dataset.alf; renderAccueil(); });
+  document.querySelectorAll("[data-ali]").forEach(el => el.onclick = () => { const a = H.alerts[+el.dataset.ali]; goTo(a.tab, a.mag); });
+  // à faire
+  const T = H.todo, td = (n, titre, detail, tab) => `<div class="td al" data-go="${tab}"><span class="n${n?'':' z'}">${n0.format(n)}</span><div class="tx"><b>${titre}</b><div>${detail}</div></div><span class="go">›</span></div>`;
+  document.getElementById("todo").innerHTML =
+    td(T.acommander, "Articles à commander", T.acommander ? `${eur0.format(T.montantProp)} proposés · ${T.magsR} magasin(s)` : "Aucun article sous son mini", "reappro")
+    + td(T.controler, "Factures fournisseurs à traiter", T.controler ? `${eur0.format(T.conteste)} d'écarts à régler` : "Toutes les factures sont conformes", "factures")
+    + td(T.avoirs, "Avoirs fournisseurs attendus", T.avoirs ? "Réclamation envoyée, avoir non reçu" : "Aucun avoir en attente", "factures")
+    + td(T.apayer, "Factures à payer (échues ou sous 7 jours)", T.apayer ? eur0.format(T.apayerMt) : "Rien à payer cette semaine", "factures")
+    + td(T.retards, "Lignes de commande en retard", T.retards ? `${eur0.format(T.retardVal)} de marchandise attendue` : "Livraisons à l'heure", "stocks")
+    + td(T.fecDone ? 0 : 1, `Export comptable de ${esc(T.fecMois)}`, T.fecDone ? "Généré ✓" : "Pas encore généré", "fec");
+  document.querySelectorAll("#todo [data-go]").forEach(el => el.onclick = () => goTo(el.dataset.go, S.store!=="ALL" ? S.store : null));
+  // tendance 14 jours
+  const d14 = completeDays(14), set = sel;
+  const cur = d14.map(d => sumHist(set, [d])), prev = d14.map(d => sumHist(set, [addDays(d,-7)]));
+  legend("legHome", [["CA TTC", PRIMARY], ["Semaine précédente", GHOST]]);
+  draw("cHome", {type:"bar", data:{labels:d14.map(d => new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit"})),
+    datasets:[barDs("CA TTC", cur, PRIMARY), lineDs("Semaine précédente", prev, GHOST, true)]}});
+  // mes magasins
+  document.getElementById("cardMags").classList.toggle("hidden", sel.length < 2);
+  if(sel.length >= 2){
+    const nAl = c => H.alerts.filter(a => a.mag===c).length, nCr = c => H.alerts.filter(a => a.mag===c && a.lvl==="crit").length;
+    document.getElementById("homeMags").innerHTML = `<table><tr><th>Magasin</th><th class="n">CA ${S.date===t ? "jour" : shortDate(S.date)}</th><th class="n">CA 7 j</th><th class="n">Stock</th><th class="n">Ruptures</th><th class="n">À commander</th><th class="n">Litiges</th><th class="n">Alertes</th></tr>`
+      + sel.map(c => { const x = H.stores[c], d7 = x.ca7p ? (x.ca7-x.ca7p)/x.ca7p*100 : null;
+        return `<tr class="al" data-mag="${esc(c)}" style="display:table-row"><td><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${storeColor(c)};margin-right:6px"></i>${esc(storeLabel(c))}</td>
+          <td class="n">${eur0.format(x.ca)}</td><td class="n">${eur0.format(x.ca7)}${d7==null ? "" : ` <span class="maj" style="color:${d7>=0?'var(--good)':'var(--crit)'}">${d7>=0?'▲':'▼'}${n0.format(Math.abs(d7))} %</span>`}</td>
+          <td class="n">${x.stock==null ? "–" : eur0.format(x.stock)}</td><td class="n">${x.ruptures==null ? "–" : n0.format(x.ruptures)}</td>
+          <td class="n">${x.acommander==null ? "–" : n0.format(x.acommander)}</td><td class="n">${x.litiges ? `<span class="st crit">${n0.format(x.litiges)}</span>` : "0"}</td>
+          <td class="n">${nAl(c) ? `<span class="st ${nCr(c)?'crit':'warn'}">${n0.format(nAl(c))}</span>` : `<span class="st good">✓</span>`}</td></tr>`; }).join("") + `</table>`;
+    document.querySelectorAll("#homeMags [data-mag]").forEach(el => el.onclick = () => { S.store = el.dataset.mag; fillStoreSelect(); renderAccueil(); });
+  }
+}
+
+function render(){ setTimeout(applyTips, 0); updateBadges(); if(S.tab==="accueil") return renderAccueil(); S.tab==="fec" ? renderFec() : S.tab==="ventes" ? renderVentes() : S.tab==="stocks" ? (renderStocks(), renderValoArticles()) : S.tab==="admin" ? (renderAdmin(), adminUnlocked() && (renderTolerances(), renderCpt())) : S.tab==="factures" ? renderFactures() : renderReappro(); }
+
+const TITLES = {accueil:"Accueil", ventes:"Ventes", stocks:"Stocks & achats", reappro:"Réapprovisionnement", factures:"Contrôle de factures", fec:"Export comptable", admin:"Administration"};
+function setTab(tab, noRender){
+  S.tab = TABS.includes(tab) ? tab : "accueil";
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab===S.tab));
+  TABS.forEach(t => { const el = document.getElementById("tab-"+t); if(el) el.classList.toggle("hidden", t!==S.tab); });
+  document.getElementById("pageTitle").textContent = TITLES[S.tab];
+  document.title = TITLES[S.tab] + " · Espace Franchisé";
+  if(location.hash.slice(1) !== S.tab) history.replaceState(null, "", "#"+S.tab);
   document.getElementById("lblDate").classList.toggle("hidden", S.tab!=="ventes");
   document.getElementById("lblStore").classList.toggle("hidden", S.tab==="reappro" || S.tab==="admin" || S.tab==="fec");
   document.getElementById("lblRStore").classList.toggle("hidden", S.tab!=="reappro");
-  document.getElementById("note").classList.toggle("hidden", S.tab==="reappro" || S.tab==="admin" || S.tab==="factures" || S.tab==="fec");
+  document.getElementById("note").classList.toggle("hidden", S.tab!=="ventes");
+  document.getElementById("app").classList.remove("open");
+  if(noRender || !S.meta) return;
   fillStoreSelect();
   render();
-});
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach(btn => btn.onclick = () => setTab(btn.dataset.tab));
+window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if(TABS.includes(t) && t!==S.tab) setTab(t); });
+// ---- menu latéral : réduit / étendu (mémorisé), tiroir sur mobile, mode intégré (iframe du BackOffice Openbravo)
+(function(){
+  const app = document.getElementById("app");
+  let embedded = /[?&]embed=1/.test(location.search); try { embedded = embedded || window.self !== window.top; } catch(e){ embedded = true; }
+  if(embedded) document.body.classList.add("embedded");
+  let mini = null; try { mini = localStorage.getItem("ef_menu_mini"); } catch(e){}
+  if(mini!=="0") app.classList.add("mini");   // menu fermé par défaut (icônes seules), ouvert si l'utilisateur l'a choisi
+  document.getElementById("sideToggle").onclick = () => { const m = app.classList.toggle("mini"); try { localStorage.setItem("ef_menu_mini", m?"1":"0"); } catch(e){} Object.values(charts).forEach(c => c && c.resize && setTimeout(()=>c.resize(), 200)); };
+  document.getElementById("burger").onclick = () => app.classList.toggle("open");
+  document.getElementById("scrim").onclick = () => app.classList.remove("open");
+})();
+setTab(S.tab, true);
 document.getElementById("fRStore").onchange = async e => { S.rstore = e.target.value; await loadReappro(); render(); };
 document.getElementById("fStore").onchange = e => { S.store = e.target.value; render(); };
 document.getElementById("fDate").onchange = async e => { S.date = e.target.value; S.auto = false; document.getElementById("note").textContent = ""; await loadDay(); render(); };
