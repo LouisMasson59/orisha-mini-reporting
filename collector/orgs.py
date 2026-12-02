@@ -1,5 +1,6 @@
 """Résolution des noms d'organisation : le filtre `organization` des API attend le NOM exact.
 On le retrouve à partir du search key du magasin (config `search_key`), avec repli sur `api_name`."""
+import re
 from .store import CONFIG
 
 _cache = {}
@@ -26,6 +27,18 @@ def purchase_orgs(client) -> list:
     return list(dict.fromkeys(names))
 
 
+def siren_de(tax_id) -> str | None:
+    """SIREN (9 chiffres) déduit du n° fiscal Openbravo : SIREN, SIRET (14 chiffres) ou n° de TVA FRxx + SIREN."""
+    d = re.sub(r"\D", "", str(tax_id or ""))
+    if len(d) == 9:
+        return d
+    if len(d) == 14:
+        return d[:9]
+    if len(d) == 11 and str(tax_id).strip().upper().startswith("FR"):
+        return d[2:]
+    return None
+
+
 def decouvrir(client, now_iso: str) -> dict:
     """Liste des organisations Openbravo pour l'onglet Administration (docs/data/ref/organisations.json).
     Un magasin = une organisation avec un entrepôt de stock (onHandWarehouses) ou un client anonyme de caisse."""
@@ -35,10 +48,21 @@ def decouvrir(client, now_iso: str) -> dict:
         whs = sorted((w for w in o.get("onHandWarehouses") or [] if isinstance(w, dict) and w.get("active", True) is not False),
                      key=lambda w: w.get("priority") or 0)
         parent = o.get("parent")
+        info = next((i for i in o.get("organizationInformation") or [] if isinstance(i, dict)), {})
         out.append({"code": str(o.get("searchKey") or o.get("id")), "nom": o.get("name"),
+                    "raison_sociale": info.get("legalName"), "n_fiscal": info.get("taxID"), "siren": siren_de(info.get("taxID")),
                     "entrepots": [w.get("warehouse") for w in whs if w.get("warehouse")],
                     "parent": parent.get("name") if isinstance(parent, dict) else parent,
                     "magasin": bool(whs or o.get("anonymousCustomer") or o.get("lastTouchPointStoreOpening"))})
+    # un magasin sans n° fiscal hérite de celui de son organisation mère (entité juridique : « Franchisee 1 », « France »…)
+    par_nom = {o["nom"]: o for o in out}
+    for o in out:
+        p, vus = o, set()
+        while not p.get("siren") and p.get("parent") in par_nom and p["parent"] not in vus:
+            vus.add(p["parent"])
+            p = par_nom[p["parent"]]
+        if p is not o and p.get("siren"):
+            o.update(siren=p["siren"], siren_herite_de=p["nom"], raison_sociale=o.get("raison_sociale") or p.get("raison_sociale"))
     out.sort(key=lambda x: (not x["magasin"], x["code"]))
     # configuration en vigueur (codes des historiques existants, libellés, entrepôts) : point de départ de l'écran
     actuelle = {}

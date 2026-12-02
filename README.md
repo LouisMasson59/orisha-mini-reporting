@@ -155,3 +155,14 @@ cumul des factures d'une même commande). Tolérances par défaut et par fournis
 (AP Credit Memo, facture inversée / corrective) sont rattachés à la facture (n° cité, sinon montant) et passent le
 litige en « avoir reçu ». Suivi des litiges (avoir demandé, accepté, clos, commentaire) dans l'onglet **Factures
 fournisseurs** → `docs/data/factures/decisions.json` ; réclamation préparée par e-mail ; export CSV.
+
+## Export comptable FEC
+
+`collector/fec.py` (onglet **Export comptable**, workflow `fec.yml`) : écritures reconstruites depuis Openbravo pour
+la période et les magasins choisis — **VE** une écriture par magasin et par jour (moyens de paiement au débit, ventes HT
+par secteur et TVA par taux au crédit), **HA** une écriture par facture / avoir fournisseur (achats HT par secteur, TVA
+déductible, fournisseur en compte collectif + auxiliaire), **BQ** règlements fournisseurs lettrés avec la facture.
+Plan de correspondance : **Administration › Plan de correspondance comptable** (`docs/data/admin/comptabilite.json`,
+valeurs par défaut du PCG ; SIREN par magasin pour le nom du fichier). Sorties : `exports/fec/<SIREN>FEC<AAAAMMJJ>.xml`
+(XSD DGFiP A47 A-I-VII-1) et `.txt` (18 champs, séparateur |), hors du site publié ; contrôles d'équilibre et des comptes
+non paramétrés. Openbravo n'exposant ni ses écritures ni l'onglet Accounting des articles, c'est la voie retenue en V1.

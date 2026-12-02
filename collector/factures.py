@@ -182,6 +182,31 @@ def collect(client, refs: dict, day: date, now_iso: str) -> dict:
         info = {"documentNo": av.get("documentNo"), "date": str(av.get("invoiceDate") or "")[:10], "montant_ht": r2(montant)}
         if cible:
             par_id[cible["id"]]["avoirs"].append(info)
+    # litiges de réception SSMS (incidents à la réception) des mêmes commandes : affichés à côté du litige facture
+    litiges_recep = defaultdict(list)
+    try:
+        for lt in _par_tranches(client, "Litigation/byDateRange", d0 - timedelta(days=90), day):
+            po = str(lt.get("purchaseOrder") or "")
+            if po in docs:
+                litiges_recep[po].append({"documentNo": lt.get("documentNo"), "id": lt.get("id"), "date": str(lt.get("date") or "")[:10],
+                                          "statut": lt.get("documentStatus"), "type": lt.get("documentType"),
+                                          "lignes": [{"sk": R.sk_of(refs, l), "nom": R.product_name(refs, R.sk_of(refs, l), l.get("product")),
+                                                      "qte": r2(num(l.get("quantity"))), "statut": l.get("status"), "incident": l.get("stockIncident")}
+                                                     for l in lt.get("lines") or []]})
+    except SystemExit as e:
+        print(f"  Litiges de réception non lus : {str(e)[:120]}")
+    # e-mail des fournisseurs en litige (contacts de la fiche tiers) : destinataire proposé pour la réclamation
+    emails = {}
+    for sup in sorted({r["fournisseur"] for r in resultats if r["statut"] != "conforme" and r["fournisseur"]}):
+        try:
+            bps = client.get("BusinessPartner/bySearchKey", {"businessPartnerSearchKey": sup})
+        except SystemExit:
+            bps = []
+        contacts = [c for b in bps for c in (b.get("contactInformation") or []) if isinstance(c, dict) and c.get("email") and c.get("active", True) is not False]
+        emails[sup] = contacts[0]["email"] if contacts else None
+    for r in resultats:
+        r["litiges_reception"] = litiges_recep.get(r["commande"] or "", [])
+        r["fournisseur_email"] = emails.get(r["fournisseur"])
     for r in resultats:
         recu_av = sum(a["montant_ht"] for a in r["avoirs"])
         r["avoir_recu"] = r2(recu_av)

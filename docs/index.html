@@ -79,6 +79,9 @@
   .tri-head{display:flex;gap:28px;font-size:13px;margin:4px 0 6px;color:var(--ink2)}
   a.oblink{color:var(--violet);text-decoration:none;border-bottom:1px dotted var(--violet2)} a.oblink:hover{border-bottom-style:solid}
   .ob-ext{font-size:10px;margin-left:2px;opacity:.7}
+  #cptTable h4{margin:6px 0;font-size:14px;color:var(--violet)} #cptTable table td{padding:3px 8px}
+  tr.fecE td{background:#f6f4fb;border-top:1px solid var(--line)}
+  #fecMags .chip{margin:0}
   .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
   .tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .btn{font:600 14px Poppins,Calibri,sans-serif;border-radius:10px;padding:8px 14px;cursor:pointer;border:1px solid transparent}
@@ -106,6 +109,8 @@
   dialog::backdrop{background:rgba(29,27,38,.35)}
   dialog h3{margin-top:0;color:var(--violet)} dialog input{font:inherit;padding:8px 10px;border:1px solid #d9d6e3;border-radius:8px}
   .dlg-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+  #mailDlg{width:640px;max-width:92vw} .mlrow{display:flex;align-items:center;gap:8px;margin:6px 0} .mlrow label{width:56px;color:var(--ink2);font-size:13px}
+  .mlrow input{flex:1} #mlMsg{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:8px 10px;border:1px solid #d9d6e3;border-radius:8px;margin:8px 0 4px}
   @media (max-width:700px){header,nav,.filters,main{padding-left:14px;padding-right:14px}.g2{grid-template-columns:1fr}}
 </style>
 </head>
@@ -121,6 +126,7 @@
   <button data-tab="stocks">Stocks &amp; achats</button>
   <button data-tab="reappro">Réapprovisionnement</button>
   <button data-tab="factures">Contrôle de factures</button>
+  <button data-tab="fec">Export comptable</button>
   <button data-tab="admin">⚙ Administration</button>
 </nav>
 <div class="filters">
@@ -207,6 +213,24 @@
     </div>
   </section>
 
+  <!-- ============================ EXPORT COMPTABLE (FEC) ============================ -->
+  <section id="tab-fec" class="hidden">
+    <div class="toolbar">
+      <div class="rfilters" style="margin:0">
+        <label>Du <input type="date" id="fecDu"></label><label>au <input type="date" id="fecAu"></label>
+        <span id="fecMags" class="chips"></span>
+      </div>
+      <div class="tb-right"><span id="fecRun" class="maj"></span><button class="btn primary" id="btnFec">Générer le FEC</button></div>
+    </div>
+    <div class="grid g-hero" id="tilesFec" style="margin-top:12px"></div>
+    <div class="card" style="margin-top:16px"><h3>Dernier export</h3>
+      <div class="sub">Écritures reconstruites depuis Openbravo (tickets de caisse, factures et règlements fournisseurs) avec le plan de correspondance de l'Administration. Fichier XML conforme au schéma DGFiP (A47 A-I-VII-1) et fichier à plat (18 champs, séparateur |) pour l'import chez l'expert-comptable.</div>
+      <div id="fecSum"></div><div id="fecWarn"></div>
+      <div class="rfilters"><span class="chips" id="fecJ"></span><input type="search" id="fecTxt" placeholder="Pièce, libellé, compte…"></div>
+      <div id="fecTable" class="tscroll"></div><div id="fecPager"></div></div>
+    <div class="card" style="margin-top:16px"><h3>Exports précédents</h3><div class="sub">Fichiers conservés dans le dépôt (exports/fec), hors du site publié</div><div id="fecHist"></div></div>
+  </section>
+
   <!-- ============================ RÉAPPROVISIONNEMENT ============================ -->
   <section id="tab-reappro" class="hidden">
     <div class="toolbar">
@@ -263,6 +287,10 @@
       <div id="aTable" class="tscroll"></div>
       <div class="maj" style="margin-top:8px">Les changements Ventes / Stocks s'appliquent aux données à la prochaine collecte (ventes : chaque heure ; stocks : chaque nuit). L'historique des ventes d'un nouveau magasin se reprend avec le traitement « Rattrapage de l'historique ».</div>
     </div>
+    <div class="card" id="aCpt" style="margin-top:16px"><h3>Plan de correspondance comptable (FEC)</h3>
+      <div class="sub">Openbravo n'expose pas les comptes de l'onglet Accounting des articles : les comptes sont définis ici. Valeurs par défaut du plan comptable général, à adapter au plan de l'expert-comptable du franchisé.</div>
+      <div id="cptTable"></div>
+      <div class="rfilters" style="margin-top:10px"><button class="btn primary" id="cptSave">Enregistrer le plan comptable</button></div></div>
     <div class="card" id="aTol" style="margin-top:16px"><h3>Tolérances des factures fournisseurs</h3>
       <div class="sub">Une facture est « bon à payer » si ses écarts restent dans ces limites ; sinon un litige est ouvert. Règle par défaut, adaptable par fournisseur.</div>
       <div id="tolTable" class="tscroll"></div></div>
@@ -277,6 +305,16 @@
       </ol>
       <input type="password" id="ghTok" placeholder="github_pat_…" style="width:100%">
       <div class="dlg-btns"><button class="btn ghost" id="ghOff">Déconnecter</button><button class="btn ghost" id="ghCancel">Annuler</button><button class="btn primary" id="ghOk">Enregistrer</button></div>
+    </dialog>
+    <dialog id="mailDlg">
+      <h3>Envoyer la réclamation au fournisseur</h3>
+      <div class="maj" id="mlInfo" style="margin-bottom:8px"></div>
+      <div class="mlrow"><label>À</label><input type="email" id="mlA" placeholder="compta@fournisseur.fr"></div>
+      <div class="mlrow"><label>Copie</label><input type="text" id="mlCc" placeholder="facultatif"></div>
+      <div class="mlrow"><label>Objet</label><input type="text" id="mlObj"></div>
+      <textarea id="mlMsg" rows="9"></textarea>
+      <div class="maj">Le détail des écarts est ajouté au message (tableau) et joint en CSV. Le litige passe en « Avoir demandé ».</div>
+      <div class="dlg-btns"><button class="btn ghost" id="mlClient">Ouvrir dans ma messagerie</button><button class="btn ghost" id="mlCancel">Annuler</button><button class="btn primary" id="mlSend">Envoyer</button></div>
     </dialog>
 </main>
 
@@ -523,7 +561,7 @@ async function loadAll(first){
   const wasLatest = !S.date || S.auto || S.date === (S.jours||[])[S.jours.length-1];
   S.auto = false;
   Object.assign(S, {meta, jours, hist, photo, stHist, four, rec});
-  await Promise.all([loadReappro(), loadAdmin(), loadFactures(), loadTolerances()]);
+  await Promise.all([loadReappro(), loadAdmin(), loadFactures(), loadTolerances(), loadFec()]);
   fillStoreSelect();
   if(wasLatest) S.date = jours[jours.length-1];
   document.getElementById("fDate").innerHTML = [...jours].reverse().slice(0,90).map(d=>`<option value="${d}" ${d===S.date?"selected":""}>${frDate(d)}</option>`).join("");
@@ -706,7 +744,7 @@ function ghStateText(){ const el = document.getElementById("aGhState"); if(el) e
 function openGhDialog(){ document.getElementById("ghRepoName").textContent = `${GH.owner}/${GH.repo}`; document.getElementById("ghTok").value = ""; document.getElementById("ghDlg").showModal(); }
 function openGh(){  // hors Administration : on renvoie vers l'Administration, seul endroit où se connecte GitHub
   if(S.tab==="admin") return openGhDialog();
-  const el = {reappro:"rRun", factures:"fRun"}[S.tab];
+  const el = {reappro:"rRun", factures:"fRun", fec:"fecRun"}[S.tab];
   if(el) document.getElementById(el).innerHTML = `<span class="banner ko">GitHub n'est pas connecté : <a href="#" class="goAdmin">connectez-le dans l'Administration</a></span>`;
 }
 document.addEventListener("click", e => { if(e.target.classList.contains("goAdmin")){ e.preventDefault(); document.querySelector('nav button[data-tab="admin"]').click(); } });
@@ -851,7 +889,7 @@ document.getElementById("btnPwd").onclick = async () => {
 function renderAdmin(){
   S.aEdit = S.aEdit || {};
   const ok = adminUnlocked();
-  ["aMain","aTol"].forEach(id => document.getElementById(id).classList.toggle("hidden", !ok));
+  ["aMain","aTol","aCpt"].forEach(id => document.getElementById(id).classList.toggle("hidden", !ok));
   document.querySelectorAll("#tab-admin .toolbar").forEach(t => t.classList.toggle("hidden", !ok));
   document.getElementById("aLock").classList.toggle("hidden", ok);
   if(!ok){ document.getElementById("aPwdErr").textContent = ""; setTimeout(()=>document.getElementById("aPwdIn").focus(), 0); return; }
@@ -1011,15 +1049,46 @@ function factDetail(f){
   const form = f.statut==="ecart" || f.statut==="a_verifier" ? `<div class="rfilters" style="margin-top:8px">
       <label>Suivi <select class="fDecSt">${["ouvert","avoir_demande","avoir_recu","accepte","clos"].map(k=>`<option value="${k}" ${k===s?"selected":""}>${FSTAT[k][1]}</option>`).join("")}</select></label>
       <input type="text" class="fDecCom" placeholder="Commentaire (ex. avoir promis le 05/12)" value="${esc(d.commentaire||"")}" style="flex:1;min-width:260px">
-      <button class="btn primary fDecSave">Enregistrer</button><button class="btn ghost fMail">✉ Préparer la réclamation</button></div>` : "";
-  return lignes + av + tol + form;
+      <button class="btn primary fDecSave">Enregistrer</button><button class="btn ghost fMail">✉ Envoyer la réclamation</button></div>` : "";
+  const lr = (f.litiges_reception||[]).length ? `<div class="maj" style="margin-top:6px">Litige(s) de réception SSMS sur la commande : ${f.litiges_reception.map(l =>
+      `<b>${esc(l.documentNo)}</b> du ${shortDate(l.date)} (${esc(l.statut||"")}) — ${l.lignes.map(x=>`${esc(x.nom||x.sk)} : ${n0.format(x.qte)}${x.incident?` ${esc(x.incident)}`:""}`).join(", ")}`).join(" ; ")}</div>` : "";
+  const hist = ((decOf(f)||{}).historique||[]).filter(h => h.action==="reclamation").map(h =>
+      `<div class="maj">✉ Réclamation ${h.envoyee ? `envoyée le ${new Date(h.date).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} à ${esc(h.a)}${h.cc?` (copie ${esc(h.cc)})`:""}` : `non envoyée le ${new Date(h.date).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} : ${esc(h.erreur||"")}`}</div>`).join("");
+  return lignes + av + lr + tol + hist + form;
 }
-function claimMail(f){
-  const corps = `Bonjour,\n\nNous constatons les écarts suivants sur votre facture ${f.documentNo} du ${frDate(f.date)} (commande ${f.commande||"–"}) :\n\n`
+function claimText(f){
+  return `Bonjour,\n\nNous constatons les écarts suivants sur votre facture ${f.documentNo} du ${frDate(f.date)} (commande ${f.commande||"–"}) :\n\n`
     + f.ecarts.map(e => `- ${ETYPE[e.type]||e.type} · ${e.nom||e.sk} : ${e.detail} → ${eur2.format(e.montant)}`).join("\n")
     + `\n\nMontant contesté : ${eur2.format(f.montant_conteste)} HT.\nMerci de nous adresser un avoir correspondant.\n\nCordialement`;
-  location.href = `mailto:?subject=${encodeURIComponent(`Réclamation facture ${f.documentNo}`)}&body=${encodeURIComponent(corps)}`;
 }
+function claimMail(f){  // fenêtre d'envoi : destinataire proposé depuis la fiche fournisseur Openbravo
+  S.mailF = f;
+  document.getElementById("mlA").value = f.fournisseur_email || "";
+  document.getElementById("mlCc").value = "";
+  document.getElementById("mlObj").value = `Réclamation facture ${f.documentNo}${f.commande?` (commande ${f.commande})`:""} — ${(S.store!=="ALL"&&S.store!=="_") ? storeLabel(S.store) : (f.magasin ? storeLabel(f.magasin) : "")}`.replace(/ — $/, "");
+  document.getElementById("mlMsg").value = claimText(f).replace(/\n\nNous constatons[\s\S]*?Montant contesté/, "\n\nNous constatons des écarts sur votre facture " + f.documentNo + " (détail ci-dessous et en pièce jointe).\n\nMontant contesté");
+  document.getElementById("mlInfo").textContent = f.fournisseur_email ? "Destinataire repris de la fiche fournisseur Openbravo." : "Aucun e-mail sur la fiche fournisseur Openbravo : saisissez le destinataire.";
+  document.getElementById("mailDlg").showModal();
+}
+document.getElementById("mlCancel").onclick = () => document.getElementById("mailDlg").close();
+document.getElementById("mlClient").onclick = () => { const f = S.mailF;
+  location.href = `mailto:${encodeURIComponent(document.getElementById("mlA").value)}?subject=${encodeURIComponent(document.getElementById("mlObj").value)}&body=${encodeURIComponent(claimText(f))}`; };
+document.getElementById("mlSend").onclick = async () => {
+  const f = S.mailF, a = document.getElementById("mlA").value.trim();
+  if(!a){ document.getElementById("mlInfo").textContent = "Indiquez un destinataire."; return; }
+  if(!ghToken()){ document.getElementById("mailDlg").close(); return openGh(); }
+  document.getElementById("mailDlg").close();
+  const banner = (c,h) => document.getElementById("fRun").innerHTML = `<span class="banner ${c}">${h}</span>`;
+  try { banner("run", "Envoi de la réclamation…");
+    await runWorkflow("reclamation.yml", {facture_id:String(f.id), facture_no:f.documentNo||"", a, cc:document.getElementById("mlCc").value.trim(),
+      objet:document.getElementById("mlObj").value, message:document.getElementById("mlMsg").value, demande:demandeId("REC")},
+      (run, s) => banner("run", `Envoi de la réclamation… ${s} s · <a href="${run.html_url}" target="_blank">suivre</a>`));
+    await loadFactures(true);
+    const h = (((decOf(f)||{}).historique)||[]).filter(x=>x.action==="reclamation").slice(-1)[0];
+    h && h.envoyee ? banner("ok", `Réclamation envoyée à ${esc(a)} · litige passé en « Avoir demandé »`) : banner("ko", `Réclamation non envoyée : ${esc((h||{}).erreur||"voir le détail")}`);
+    renderFactures();
+  } catch(err){ banner("ko", "Échec : " + (err.message||err)); }
+};
 async function saveDecision(f, statut, commentaire){
   if(!ghToken()) return openGh();
   const path = "docs/data/factures/decisions.json";
@@ -1158,7 +1227,123 @@ function applyTips(){
     const k = el.textContent.trim(); if(TIPS[k]) el.insertAdjacentHTML("beforeend", `<span class="tip" data-tip="${esc(TIPS[k])}">ⓘ</span>`);
   });
 }
-function render(){ setTimeout(applyTips, 0); S.tab==="ventes" ? renderVentes() : S.tab==="stocks" ? (renderStocks(), renderValoArticles()) : S.tab==="admin" ? (renderAdmin(), adminUnlocked() && renderTolerances()) : S.tab==="factures" ? renderFactures() : renderReappro(); }
+// ------------------------------------------------------------------ EXPORT COMPTABLE (FEC)
+const FX = {j:new Set(), txt:"", page:1, size:25, open:new Set(), mags:null};
+PAGERS.fec = p => { FX.page = p; renderFec(); };
+async function loadFec(fromApi=false){
+  const get = p => fromApi && ghToken() ? ghFile(p).catch(()=>j(p)) : j(p);
+  [S.fec, S.fecHist, S.cpt] = await Promise.all([get("fec/dernier.json"), get("fec/historique.json"), get("admin/comptabilite.json")]);
+}
+function fecStores(){ const a = (((S.admin||{}).magasins)||[]).filter(m => m.type!=="Entrepôt" && (m.ventes || m.factures || m.reappro));
+  return a.length ? a.map(m => [m.code, m.label]) : (S.meta ? S.meta.magasins.map(m => [m.code, m.label]) : []); }
+function renderFec(){
+  const du = document.getElementById("fecDu"), au = document.getElementById("fecAu");
+  if(!du.value){ const t = new Date(); const d1 = new Date(t.getFullYear(), t.getMonth(), 0), d0 = new Date(d1.getFullYear(), d1.getMonth(), 1);
+    const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; du.value = iso(d0); au.value = iso(d1); }
+  const st = fecStores(); if(!FX.mags) FX.mags = new Set(st.map(s=>s[0]));
+  document.getElementById("fecMags").innerHTML = st.map(([c,l]) => `<button class="chip ${FX.mags.has(c)?"on":""}" data-m="${esc(c)}">${esc(l)}</button>`).join("");
+  const F = S.fec;
+  document.querySelectorAll("#tab-fec > .card").forEach(c => c.classList.toggle("hidden", !F && !(S.fecHist||[]).length));
+  if(!F){ document.getElementById("tilesFec").innerHTML = `<div class="card empty" style="grid-column:1/-1">Aucun export pour l'instant : choisissez la période et les magasins, puis « Générer le FEC ».</div>`; return; }
+  const J = F.journaux||{}, tot = Object.values(J).reduce((a,x)=>a+x.debit,0);
+  document.getElementById("tilesFec").innerHTML = `
+    <div class="card tile hero"><div class="lbl">Écritures exportées</div><div class="val">${n0.format(Object.values(J).reduce((a,x)=>a+x.ecritures,0))}</div><div class="delta">${shortDate(F.periode[0])} → ${shortDate(F.periode[1])} · ${n0.format(F.lignes)} lignes</div></div>
+    ${Object.entries(J).map(([k,x]) => `<div class="card tile"><div class="lbl">${esc(k)} · ${esc(x.libelle)}</div><div class="val">${compact(x.debit)}</div><div class="delta">${n0.format(x.ecritures)} écritures · débit = crédit ${Math.abs(x.debit-x.credit)<0.01?"✓":"✗"}</div></div>`).join("")}
+    <div class="card tile"><div class="lbl">Contrôles</div><div class="val" style="color:${F.ecritures_desequilibrees||(F.non_parametres||[]).length?'var(--warn)':'var(--good)'}">${F.ecritures_desequilibrees ? "✗" : "✓"}</div><div class="delta">${F.ecritures_desequilibrees} écriture(s) déséquilibrée(s) · ${(F.non_parametres||[]).length} clé(s) non paramétrée(s)</div></div>`;
+  document.getElementById("fecSum").innerHTML = `<div class="rfilters"><b>${esc(F.fichier)}</b> · SIREN ${esc(F.siren)} · ${F.magasins.map(storeLabel).map(esc).join(", ")}
+    <button class="btn ghost fecDl" data-p="${esc(F.chemins.xml)}">⤓ XML</button><button class="btn ghost fecDl" data-p="${esc(F.chemins.txt)}">⤓ Fichier à plat (.txt)</button>
+    <span class="maj">généré le ${new Date(F.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</span></div>`;
+  document.getElementById("fecWarn").innerHTML = (F.sirens_multiples ? `<div class="warnline">⚠ Les magasins choisis relèvent de plusieurs SIREN : un FEC doit concerner une seule entité juridique. Générez un export par franchisé.</div>` : "")
+    + (F.siren === "000000000" ? `<div class="warnline">⚠ SIREN inconnu : renseignez le n° fiscal de l'organisation dans Openbravo, ou le SIREN dans l'Administration.</div>` : "")
+    + ((F.non_parametres||[]).length ? `<div class="warnline">⚠ Comptes par défaut utilisés pour : ${F.non_parametres.map(x => `${esc(x.cle.replace(":", " › "))} (${n0.format(x.occurrences)})`).join(" · ")} — <a href="#" class="goAdmin">compléter le plan dans l'Administration</a></div>` : "");
+  const js = Object.keys(J); if(!FX.j.size) js.forEach(k=>FX.j.add(k));
+  document.getElementById("fecJ").innerHTML = js.map(k => `<button class="chip ${FX.j.has(k)?"on":""}" data-j="${esc(k)}">${esc(k)} <b>${n0.format(J[k].ecritures)}</b></button>`).join("");
+  const t = FX.txt.trim().toLowerCase();
+  const rows = (F.apercu||[]).filter(e => FX.j.has(e.journal) && (!t || [e.piece, e.libelle, ...e.lignes.map(l=>l.compte+" "+(l.aux||""))].join(" ").toLowerCase().includes(t)));
+  FX.page = Math.min(FX.page, Math.max(1, Math.ceil(rows.length/FX.size)));
+  document.getElementById("fecTable").innerHTML = rows.length ? `<table class="tri"><colgroup><col style="width:14%"><col style="width:9%"><col style="width:16%"><col style="width:13%"><col style="width:26%"><col style="width:11%"><col style="width:11%"></colgroup>
+    <tr><th>N° écriture</th><th>Date</th><th>Pièce</th><th>Compte</th><th>Libellé</th><th class="n">Débit</th><th class="n">Crédit</th></tr>${
+    rows.slice((FX.page-1)*FX.size, FX.page*FX.size).map(e => `<tr class="fecE"><td><b>${esc(e.num)}</b></td><td>${shortDate(e.date)}</td><td>${esc(String(e.piece))}</td><td colspan="2">${esc(e.libelle)}</td>
+      <td class="n">${eur2.format(e.lignes.reduce((a,l)=>a+l.debit,0))}</td><td class="n">${eur2.format(e.lignes.reduce((a,l)=>a+l.credit,0))}</td></tr>`
+      + e.lignes.map(l => `<tr><td></td><td></td><td></td><td>${esc(l.compte)}${l.aux?`<div class="maj">${esc(l.aux)}</div>`:""}</td><td class="maj">${esc(l.libelle)}${l.lettrage?` · lettrage ${esc(l.lettrage)}`:""}</td>
+        <td class="n">${l.debit?eur2.format(l.debit):""}</td><td class="n">${l.credit?eur2.format(l.credit):""}</td></tr>`).join("")).join("")}</table>`
+    : `<div class="empty">Aucune écriture ne correspond.</div>`;
+  document.getElementById("fecPager").innerHTML = pagerHtml(rows.length, FX.page, FX.size, "fec") + ((F.apercu||[]).length >= 400 ? `<div class="maj" style="text-align:center">Aperçu limité aux 400 premières écritures ; le fichier contient tout.</div>` : "");
+  document.getElementById("fecHist").innerHTML = (S.fecHist||[]).length ? `<table><tr><th>Fichier</th><th>Période</th><th>Magasins</th><th class="n">Lignes</th><th>Généré le</th><th></th></tr>${
+    S.fecHist.map(h => `<tr><td>${esc(h.fichier)}</td><td>${shortDate(h.periode[0])} → ${shortDate(h.periode[1])}</td><td>${h.magasins.map(storeLabel).map(esc).join(", ")}</td><td class="n">${n0.format(h.lignes)}</td>
+      <td>${new Date(h.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</td><td><button class="btn ghost fecDl" data-p="${esc(h.chemins.xml)}">XML</button> <button class="btn ghost fecDl" data-p="${esc(h.chemins.txt)}">TXT</button></td></tr>`).join("")}</table>` : `<div class="empty">Aucun export.</div>`;
+}
+document.getElementById("fecMags").addEventListener("click", e => { const c = e.target.closest(".chip"); if(!c) return; FX.mags.has(c.dataset.m) ? FX.mags.delete(c.dataset.m) : FX.mags.add(c.dataset.m); renderFec(); });
+document.getElementById("fecJ").addEventListener("click", e => { const c = e.target.closest(".chip"); if(!c) return; FX.j.has(c.dataset.j) ? FX.j.delete(c.dataset.j) : FX.j.add(c.dataset.j); FX.page = 1; renderFec(); });
+document.getElementById("fecTxt").oninput = e => { FX.txt = e.target.value; FX.page = 1; renderFec(); };
+document.getElementById("tab-fec").addEventListener("click", async e => {
+  const b = e.target.closest(".fecDl"); if(!b) return;
+  if(!ghToken()) return openGh();
+  try { const txt = await ghApi(`/contents/${b.dataset.p}?ref=main&t=${Date.now()}`, {text:true, headers:{"Accept":"application/vnd.github.raw+json"}});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type: b.dataset.p.endsWith(".xml") ? "application/xml" : "text/plain;charset=utf-8"})); a.download = b.dataset.p.split("/").pop(); a.click();
+  } catch(err){ document.getElementById("fecRun").innerHTML = `<span class="banner ko">Téléchargement impossible : ${esc(err.message||err)}</span>`; }
+});
+document.getElementById("btnFec").onclick = async () => {
+  const du = document.getElementById("fecDu").value, au = document.getElementById("fecAu").value, banner = (c,h) => document.getElementById("fecRun").innerHTML = `<span class="banner ${c}">${h}</span>`;
+  if(!du || !au || du > au) return banner("ko", "Période invalide");
+  if(!FX.mags.size) return banner("ko", "Choisissez au moins un magasin");
+  if(!ghToken()){ S.tab = "fec"; return document.getElementById("fecRun").innerHTML = `<span class="banner ko">GitHub n'est pas connecté : <a href="#" class="goAdmin">connectez-le dans l'Administration</a></span>`; }
+  const btn = document.getElementById("btnFec"); btn.disabled = true;
+  try { banner("run", "Génération du FEC…");
+    await runWorkflow("fec.yml", {du, au, magasins:[...FX.mags].join(","), demande:demandeId("FEC")}, (run, s) => banner("run", `Génération du FEC… ${s} s · <a href="${run.html_url}" target="_blank">suivre</a>`));
+    await loadFec(true); FX.j = new Set(); FX.page = 1; banner("ok", `FEC généré : ${esc(S.fec.fichier)}`); renderFec();
+  } catch(err){ banner("ko", "Échec : " + (err.message||err)); }
+  btn.disabled = false;
+};
+
+// ---- plan de correspondance comptable (Administration)
+const CPT_DEF = {journaux:{VE:"Ventes caisse", HA:"Achats", BQ:"Banque - règlements fournisseurs"}, ventes:{_defaut:"707000"}, achats:{_defaut:"607000"},
+  tva_collectee:{"20":"445712","10":"445713","5.5":"445711","2.1":"445714",_defaut:"445710"}, tva_deductible:{_defaut:"445660"},
+  paiements:{Cash:"530000", CreditDebit:"511500", Check:"511200", GiftCard:"419100", Voucher:"419100", Loyalty:"419100", OnlinePayment:"511600", Financing:"511700", _defaut:"511000"},
+  fournisseurs:"401000", clients_comptoir:"411000", banque:"512000", ecart_debit:"658000", ecart_credit:"758000", libelles:{}, siren:{}};
+const PAY_LIB = {Cash:"Espèces", CreditDebit:"Carte bancaire", Check:"Chèque", GiftCard:"Carte cadeau", Voucher:"Avoir / bon d'achat", Loyalty:"Fidélité", OnlinePayment:"Paiement en ligne", Financing:"Financement", _defaut:"Autres moyens"};
+function sirenOB(code){  // SIREN lu dans Openbravo (n° fiscal de l'organisation ou de son organisation mère)
+  const a = (((S.admin||{}).magasins)||[]).find(m => m.code===code), sk = (a && a.search_key) || code;
+  const o = (((S.orgs||{}).organisations)||[]).find(x => x.code===sk);
+  return o && o.siren ? o : null;
+}
+function renderCpt(){
+  const C = S.cptEdit = S.cptEdit || (() => { const c = JSON.parse(JSON.stringify(CPT_DEF)); const s = S.cpt || {};
+    Object.keys(s).forEach(k => { if(typeof s[k]==="object" && s[k] && typeof c[k]==="object") Object.assign(c[k], s[k]); else if(s[k]!=null) c[k] = s[k]; }); return c; })();
+  const secteurs = [...new Set([...Object.keys((S.photo||{}).magasins ? Object.values(S.photo.magasins).flatMap(m=>Object.keys(m.secteurs||{})) : []),
+    ...Object.keys(C.ventes), ...Object.keys(C.achats)].filter(k => k!=="_defaut"))].sort();
+  ((S.fec||{}).non_parametres||[]).forEach(x => { const [t,k] = x.cle.split(":"); if(t==="paiements" && !(k in C.paiements)) C.paiements[k] = ""; });
+  const inp = (path, v, ph) => `<input type="text" data-cp="${esc(path)}" value="${esc(v||"")}" placeholder="${esc(ph||"")}" style="width:100px">`;
+  const sec = t => `<table><tr><th>Secteur</th><th>Compte</th></tr><tr><td><i>Par défaut</i></td><td>${inp(t+"._defaut", C[t]._defaut)}</td></tr>${secteurs.map(s=>`<tr><td>${esc(s)}</td><td>${inp(t+"."+s, C[t][s], C[t]._defaut)}</td></tr>`).join("")}</table>`;
+  const mags = fecStores();
+  document.getElementById("cptTable").innerHTML = `<div class="grid g2" style="gap:16px">
+    <div><h4>Ventes (crédit)</h4>${sec("ventes")}</div><div><h4>Achats (débit)</h4>${sec("achats")}</div>
+    <div><h4>TVA collectée par taux</h4><table>${Object.keys(C.tva_collectee).map(k=>`<tr><td>${k==="_defaut"?"<i>Autre taux</i>":k+" %"}</td><td>${inp("tva_collectee."+k, C.tva_collectee[k])}</td></tr>`).join("")}
+      <tr><td><i>TVA déductible</i></td><td>${inp("tva_deductible._defaut", C.tva_deductible._defaut)}</td></tr></table></div>
+    <div><h4>Moyens de paiement (débit)</h4><table>${Object.keys(C.paiements).map(k=>`<tr><td>${esc(PAY_LIB[k]||k)}${PAY_LIB[k]?`<div class="maj">${esc(k)}</div>`:""}</td><td>${inp("paiements."+k, C.paiements[k], C.paiements._defaut)}</td></tr>`).join("")}</table></div>
+    <div><h4>Comptes généraux</h4><table>${[["fournisseurs","Fournisseurs (collectif)"],["clients_comptoir","Clients comptoir"],["banque","Banque (règlements)"],["ecart_debit","Écart d'arrondi (charge)"],["ecart_credit","Écart d'arrondi (produit)"]].map(([k,l])=>`<tr><td>${l}</td><td>${inp(k, C[k])}</td></tr>`).join("")}</table></div>
+    <div><h4>Journaux et SIREN</h4><table>${Object.keys(C.journaux).map(k=>`<tr><td>Journal ${k}</td><td><input type="text" data-cp="journaux.${k}" value="${esc(C.journaux[k])}" style="width:220px"></td></tr>`).join("")}
+      ${mags.map(([c,l])=>{ const o = sirenOB(c); return `<tr><td>SIREN ${esc(l)}${o?`<div class="maj">Openbravo : ${esc(o.siren)}${o.siren_herite_de?` (${esc(o.siren_herite_de)})`:""}${o.raison_sociale?` · ${esc(o.raison_sociale)}`:""}</div>`:`<div class="maj">absent d'Openbravo</div>`}</td><td>${inp("siren."+c, C.siren[c], o ? o.siren : "9 chiffres")}</td></tr>`; }).join("")}</table>
+      <div class="maj">Le SIREN vient du n° fiscal de l'organisation Openbravo (ou de son entité juridique) ; le saisir ici seulement pour le remplacer.</div></div></div>`;
+}
+document.getElementById("cptTable").addEventListener("change", e => {
+  const p = e.target.dataset.cp; if(!p) return; const [a, b] = p.split(/\.(.+)/); const v = e.target.value.trim();
+  if(b !== undefined){ S.cptEdit[a] = S.cptEdit[a] || {}; if(v) S.cptEdit[a][b] = v; else if(b !== "_defaut") delete S.cptEdit[a][b]; } else if(v) S.cptEdit[a] = v;
+});
+document.getElementById("cptSave").onclick = async () => {
+  if(!ghToken()) return openGh();
+  const bad = Object.entries(S.cptEdit).flatMap(([k,v]) => k==="journaux"||k==="libelles"||k==="siren" ? [] : (typeof v==="object" ? Object.values(v) : [v])).filter(v => v && !/^\d{3}/.test(v));
+  if(bad.length) return aMsg("ko", `Numéros de compte invalides (doivent commencer par 3 chiffres) : ${bad.map(esc).join(", ")}`);
+  const path = "docs/data/admin/comptabilite.json";
+  try { aMsg("run", "Enregistrement du plan comptable…");
+    let sha; try { sha = (await ghApi(`/contents/${path}?ref=main`)).sha; } catch(_) {}
+    const body = JSON.stringify(Object.assign({}, S.cptEdit, {maj:new Date().toISOString()}), null, 2);
+    await ghApi(`/contents/${path}`, {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({message:"Administration : plan de correspondance comptable", content:b64utf8(body+"\n"), sha, branch:"main"})});
+    S.cpt = JSON.parse(body); aMsg("ok", "Plan comptable enregistré · appliqué au prochain export");
+  } catch(err){ aMsg("ko", "Enregistrement impossible : " + esc(err.message||err)); }
+};
+
+function render(){ setTimeout(applyTips, 0); S.tab==="fec" ? renderFec() : S.tab==="ventes" ? renderVentes() : S.tab==="stocks" ? (renderStocks(), renderValoArticles()) : S.tab==="admin" ? (renderAdmin(), adminUnlocked() && (renderTolerances(), renderCpt())) : S.tab==="factures" ? renderFactures() : renderReappro(); }
 
 document.querySelectorAll("nav button").forEach(btn => btn.onclick = () => {
   S.tab = btn.dataset.tab;
@@ -1168,10 +1353,11 @@ document.querySelectorAll("nav button").forEach(btn => btn.onclick = () => {
   document.getElementById("tab-reappro").classList.toggle("hidden", S.tab!=="reappro");
   document.getElementById("tab-admin").classList.toggle("hidden", S.tab!=="admin");
   document.getElementById("tab-factures").classList.toggle("hidden", S.tab!=="factures");
+  document.getElementById("tab-fec").classList.toggle("hidden", S.tab!=="fec");
   document.getElementById("lblDate").classList.toggle("hidden", S.tab!=="ventes");
-  document.getElementById("lblStore").classList.toggle("hidden", S.tab==="reappro" || S.tab==="admin");
+  document.getElementById("lblStore").classList.toggle("hidden", S.tab==="reappro" || S.tab==="admin" || S.tab==="fec");
   document.getElementById("lblRStore").classList.toggle("hidden", S.tab!=="reappro");
-  document.getElementById("note").classList.toggle("hidden", S.tab==="reappro" || S.tab==="admin" || S.tab==="factures");
+  document.getElementById("note").classList.toggle("hidden", S.tab==="reappro" || S.tab==="admin" || S.tab==="factures" || S.tab==="fec");
   fillStoreSelect();
   render();
 });

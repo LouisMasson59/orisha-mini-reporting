@@ -25,7 +25,7 @@ from .store import days_between, now_local, parse_day, today, write_meta
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("commande", choices=["ventes", "nuit", "rattrapage", "diagnostic", "reappro", "commande", "organisations", "factures"])
+    ap.add_argument("commande", choices=["ventes", "nuit", "rattrapage", "diagnostic", "reappro", "commande", "organisations", "factures", "reclamation", "fec"])
     ap.add_argument("--magasin")
     ap.add_argument("--seuils-json", default=os.environ.get("SEUILS_JSON") or None)
     ap.add_argument("--lignes-json", default=os.environ.get("LIGNES_JSON") or None)
@@ -42,6 +42,23 @@ def main():
     if a.commande == "diagnostic":
         from . import diagnostic
         diagnostic.main(client)
+        return
+
+    if a.commande == "reclamation":  # pas d'appel Openbravo : e-mail au fournisseur + suivi du litige
+        from . import reclamation
+        r = reclamation.envoyer(os.environ.get("FACTURE_ID", ""), os.environ.get("RECLAM_A", ""), os.environ.get("RECLAM_CC", ""),
+                                os.environ.get("RECLAM_OBJET", ""), os.environ.get("RECLAM_MESSAGE", ""), now_iso)
+        print(f"Réclamation {r['facture']} : {'envoyée' if r['envoyee'] else 'non envoyée — ' + str(r['erreur'])}")
+        return
+
+    if a.commande == "fec":
+        from . import fec
+        d1 = parse_day(os.environ.get("FEC_AU") or "") if os.environ.get("FEC_AU") else day.replace(day=1) - timedelta(days=1)
+        d0 = parse_day(os.environ.get("FEC_DU") or "") if os.environ.get("FEC_DU") else d1.replace(day=1)
+        mags = [m.strip() for m in (os.environ.get("FEC_MAGASINS") or "").split(",") if m.strip()]
+        r = fec.generer(client, refs.load(client), d0, d1, mags, now_iso)
+        print(f"FEC {r['fichier']} : {r['lignes']} lignes, " + ", ".join(f"{k} {v['ecritures']} écritures" for k, v in r["journaux"].items())
+              + f", {r['ecritures_desequilibrees']} déséquilibrée(s), {len(r['non_parametres'])} clé(s) non paramétrée(s)")
         return
 
     if a.commande == "factures":

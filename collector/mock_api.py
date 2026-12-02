@@ -115,7 +115,14 @@ class MockAPI:
         if path == "TaxRate":
             return FR.TAX_RATES
         if path == "BusinessPartner/bySearchKey":
-            return FR.business_partner(p.get("businessPartnerSearchKey"))
+            sk = p.get("businessPartnerSearchKey")
+            bps = FR.business_partner(sk) or [{"searchKey": sk, "isVendor": True}]
+            return [dict(b, contactInformation=[{"firstName": "Service", "lastName": "Comptabilité", "active": True,
+                                                 "email": f"compta@{str(sk).lower().replace('sup-', '').replace(' ', '')}.example"}]) for b in bps]
+        if path == "Litigation/byDateRange":
+            return [{"id": "LIT-MOCK-1", "documentNo": "LIT-0011-0001", "date": today().isoformat(), "documentStatus": "CO",
+                     "documentType": "Litige réception", "purchaseOrder": "FR11-PO-0004", "organization": "0011",
+                     "lines": [{"lineNo": 10, "product": "TAPIS-DECO-160X230", "quantity": 1, "status": "OPEN", "stockIncident": "Manquant"}]}]
         if path == "BusinessPartner/byVendor":
             return FR.vendors()
         if path == "Order/byOrgOrderDateRange" and p.get("organization") in (FR.ORG["name"], FR.ORG["searchKey"]):
@@ -134,8 +141,10 @@ class MockAPI:
                     + [dict(FR.ORG, parent={"name": "Franchisee 1"}, anonymousCustomer="ANON",
                             onHandWarehouses=[{"warehouse": FR.WH, "priority": 10, "active": True}])]
                     + [{"id": "FR-NET", "name": "Franchisee", "searchKey": "Franchisee", "parent": {"name": "Orisha Commerce"}, "onHandWarehouses": []},
-                       {"id": "FR-1", "name": "Franchisee 1", "searchKey": "Franchisee 1", "parent": {"name": "Franchisee"}, "onHandWarehouses": []},
-                       {"id": "0", "name": "Orisha Commerce", "searchKey": "Orisha Commerce", "onHandWarehouses": []}])
+                       {"id": "FR-1", "name": "Franchisee 1", "searchKey": "Franchisee 1", "parent": {"name": "Franchisee"}, "onHandWarehouses": [],
+                        "organizationInformation": [{"legalName": "Courcelles Maison SAS", "taxID": "FR32852147963"}]},
+                       {"id": "0", "name": "Orisha Commerce", "searchKey": "Orisha Commerce", "onHandWarehouses": [],
+                        "organizationInformation": [{"legalName": "Orisha Commerce SAS", "taxID": "45678912300012"}]}])
         if path == "Order":
             return self._sales("0001", today() - timedelta(days=1)) + [o for o in self._pos()][:5]
         if path == "Order/byOrgOrderDateRange":
