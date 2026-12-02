@@ -1,0 +1,43 @@
+{
+  "journaux": {
+    "VE": "Ventes caisse",
+    "HA": "Achats",
+    "BQ": "Banque - règlements fournisseurs"
+  },
+  "ventes": {
+    "_defaut": "707000"
+  },
+  "achats": {
+    "_defaut": "607000"
+  },
+  "tva_collectee": {
+    "10": "445713",
+    "20": "445712",
+    "5.5": "445711",
+    "2.1": "445714",
+    "_defaut": "445710"
+  },
+  "tva_deductible": {
+    "_defaut": "445660"
+  },
+  "paiements": {
+    "Cash": "530000",
+    "CreditDebit": "511500",
+    "Check": "511200",
+    "GiftCard": "419100",
+    "Voucher": "419100",
+    "Loyalty": "419100",
+    "OnlinePayment": "511600",
+    "Financing": "511700",
+    "_defaut": "511000",
+    "Credit note": "419100"
+  },
+  "fournisseurs": "401000",
+  "clients_comptoir": "411000",
+  "banque": "512000",
+  "ecart_debit": "658000",
+  "ecart_credit": "758000",
+  "libelles": {},
+  "siren": {},
+  "maj": "2026-12-02T13:53:07.109Z"
+}
