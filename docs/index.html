@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="vendor/chart.umd.js"></script>
+<script src="i18n.js"></script>
 <style>
   :root{
     --violet:#482882; --violet2:#6946AA; --magenta:#E8005F; --jaune:#FFBC00; --teal:#12B5A4;
@@ -119,15 +120,16 @@
   body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;background:var(--bg)}
   h1,h2,h3,.poppins,.btn,nav button,.tile .val{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif}
   .app{display:flex;min-height:100vh}
-  aside#side{position:sticky;top:0;height:100vh;width:var(--sideW);flex:0 0 var(--sideW);background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:60;transition:width .15s,flex-basis .15s}
+  aside#side{position:sticky;top:0;height:100vh;width:max-content;min-width:210px;flex:0 0 auto;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:60;transition:width .15s,flex-basis .15s}
   .side-head{display:flex;align-items:center;gap:10px;height:56px;padding:0 10px;border-bottom:2px solid var(--violet)}
   .side-toggle{flex:0 0 40px;height:40px;border:0;background:none;border-radius:6px;cursor:pointer;color:var(--violet);display:flex;align-items:center;justify-content:center}
   .side-toggle:hover{background:var(--lilas2)}
   .side-toggle svg{width:22px;height:22px;stroke-width:2}
   .side-name{font-weight:700;color:var(--violet);font-size:15px;white-space:nowrap}
   .logo-dots{width:30px;height:10px;flex:0 0 30px;background:radial-gradient(circle at 5px 5px,var(--magenta) 4px,transparent 4.5px),radial-gradient(circle at 15px 5px,var(--jaune) 4px,transparent 4.5px),radial-gradient(circle at 25px 5px,var(--teal) 4px,transparent 4.5px)}
-  aside nav{display:flex;flex-direction:column;gap:2px;padding:10px 8px;background:none;border:0;flex:1;overflow-y:auto}
-  aside nav button{border-bottom:0 !important;display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 12px;border:0;border-radius:6px;background:none;color:var(--ink2);font:500 14px Inter,"Segoe UI",sans-serif;cursor:pointer;border-left:3px solid transparent;position:relative;white-space:nowrap}
+  aside nav{display:flex;flex-direction:column;gap:2px;padding:10px 8px;background:none;border:0;flex:1;overflow:hidden auto;scrollbar-width:none}
+  aside nav::-webkit-scrollbar{display:none}
+  aside nav button{border-bottom:0 !important;display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 14px 9px 12px;border:0;border-radius:6px;background:none;color:var(--ink2);font:500 14px Inter,"Segoe UI",sans-serif;cursor:pointer;border-left:3px solid transparent;position:relative;white-space:nowrap}
   aside nav button:hover{background:var(--lilas2);color:var(--violet)}
   aside nav button.on{background:var(--lilas);color:var(--violet);font-weight:600;border-left-color:var(--violet)}
   aside svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -137,7 +139,7 @@
   .nbadge.warn{background:var(--jaune);color:#3d2b00}
   .side-collapse{display:flex;align-items:center;gap:12px;margin:8px;padding:9px 12px;border:0;background:none;color:var(--muted);font:500 13px Inter,sans-serif;cursor:pointer;border-radius:6px;white-space:nowrap}
   .side-collapse:hover{background:var(--lilas2);color:var(--violet)}
-  .app.mini aside#side{width:var(--sideMini);flex-basis:var(--sideMini)}
+  .app.mini aside#side{width:var(--sideMini);min-width:0;flex-basis:var(--sideMini)}
   .app.mini aside nav button span,.app.mini .side-name{display:none}
   .app.mini aside nav button{justify-content:center;padding:10px 0}
   .app.mini .side-head{justify-content:center;padding:0}
@@ -147,7 +149,10 @@
   header.top h1{font-size:18px;font-weight:600;color:var(--ink);margin:0;white-space:nowrap}
   .burger{display:none;border:0;background:none;padding:6px;border-radius:6px;cursor:pointer;color:var(--violet)}
   .burger svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-  .brand{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .langsw{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:16px;overflow:hidden;flex:0 0 auto}
+  .langsw button{border:0;background:#fff;color:var(--ink2);font:600 12px Inter,sans-serif;padding:5px 10px;cursor:pointer}
+  .langsw button.on{background:var(--violet);color:#fff}
+  .brand{margin-left:6px;display:flex;align-items:center;gap:8px}
   .brand span:last-child{font-weight:700;color:var(--violet);letter-spacing:.2px;white-space:nowrap}
   .badge{border-radius:4px;background:var(--lilas);color:var(--violet)}
   .filters{padding:14px 24px 0} main{padding:14px 24px 40px}
@@ -189,7 +194,7 @@
   .embedded main{padding-top:10px}
   @media (max-width:1100px){.g-home{grid-template-columns:1fr}}
   @media (max-width:800px){
-    aside#side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .2s;box-shadow:0 10px 40px rgba(0,0,0,.2);width:var(--sideW)!important}
+    aside#side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .2s;box-shadow:0 10px 40px rgba(0,0,0,.2);width:max-content!important;min-width:230px!important}
     .app.open aside#side{transform:none}
     .app.open .scrim{display:block;position:fixed;inset:0;background:rgba(32,32,32,.3);z-index:55}
     .app.mini aside nav button span,.app.mini .side-name{display:inline}
@@ -223,6 +228,7 @@
   <h1 id="pageTitle">Accueil</h1>
   <span class="badge" id="srcBadge">Event</span>
   <span class="maj" id="maj"></span>
+  <div class="langsw" role="group" aria-label="Langue / Language"><button data-lang="fr" title="Français">FR</button><button data-lang="en" title="English">EN</button></div>
   <div class="brand" aria-label="Orisha Commerce"><span>orisha commerce</span></div>
 </header>
 <div class="filters">
@@ -432,6 +438,57 @@
 </div>
 
 <script>
+// ------------------------------------------------------------------ LANGUE (FR / EN)
+// La page est écrite en français ; en anglais, chaque texte affiché est traduit à la volée (dictionnaire I18N_EN, i18n.js).
+const LANG = (() => { const q = location.search.match(/[?&]lang=(fr|en)/i); let l = q ? q[1].toLowerCase() : null;
+  if(!l){ try { l = localStorage.getItem("ef_lang"); } catch(e){} }
+  if(!l) l = /^fr/i.test(navigator.language||"fr") ? "fr" : "en";
+  return l==="en" ? "en" : "fr"; })();
+const LOC = LANG==="en" ? "en-GB" : "fr-FR";
+document.documentElement.lang = LANG;
+const I18N = {exact:{}, pat:{}, rx:[], ph:[], inv:{}};
+const NUMRX = /(?:€\s?)?[-+−]?\d(?:[\d\u202f\u00a0 ,.:\/]*\d)?(?:[\u00a0 ]?(?:k|K|M|bn)\b)?(?:\s?[€%])?/g;
+function i18nLoad(dict){
+  Object.entries(dict.exact||{}).forEach(([fr,en]) => { if(/\{\d+\}/.test(fr)) I18N.pat[fr] = en; else { I18N.exact[fr] = en; I18N.inv[en] = fr; } });
+  (dict.rx||[]).forEach(([r,en]) => I18N.rx.push([new RegExp(r), en]));
+  I18N.ph = Object.entries(dict.ph||{}).sort((a,b) => b[0].length - a[0].length);
+}
+function trText(s){
+  if(LANG!=="en" || s==null) return s;
+  s = String(s).replace(/(\d)[\u00a0\u202f ]%/g, "$1%"); const core = s.trim();
+  if(!core || !/[A-Za-zÀ-ÿ]/.test(core)) return s;
+  let out = I18N.exact[core];
+  if(out===undefined){
+    const nums = []; const key = core.replace(NUMRX, m => (nums.push(m), "{"+(nums.length-1)+"}"));
+    const p = I18N.pat[key];
+    if(p!==undefined) out = p.replace(/\{(\d+)\}/g, (_,i) => nums[+i]);
+  }
+  if(out===undefined) for(const [r,en] of I18N.rx){ if(r.test(core)){ out = core.replace(r, en); break; } }
+  if(out===undefined) out = core;
+  for(const [a,b] of I18N.ph) if(out.includes(a)) out = out.split(a).join(b);
+  if(out===core) return s;
+  return s.slice(0, s.indexOf(core)) + out + s.slice(s.indexOf(core) + core.length);
+}
+const TR_ATTR = ["title","placeholder","aria-label","data-tip"];
+function trNode(n){
+  if(n.nodeType===3){ const p = n.parentNode; if(!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) return; const v = n.nodeValue, t = trText(v); if(t!==v) n.nodeValue = t; return; }
+  if(n.nodeType!==1 || /^(SCRIPT|STYLE|TEXTAREA|CANVAS)$/.test(n.nodeName) || n.classList.contains("notr")) return;
+  TR_ATTR.forEach(a => { const v = n.getAttribute(a); if(v){ const t = trText(v); if(t!==v) n.setAttribute(a, t); } });
+  n.childNodes.forEach(trNode);
+}
+function i18nStart(){
+  document.querySelectorAll(".langsw button").forEach(b => { b.classList.toggle("on", b.dataset.lang===LANG);
+    b.onclick = () => { if(b.dataset.lang===LANG) return; try { localStorage.setItem("ef_lang", b.dataset.lang); } catch(e){}
+      const u = new URL(location.href); u.searchParams.delete("lang"); if(/[?&]lang=/i.test(location.search)) u.searchParams.set("lang", b.dataset.lang); location.href = u.toString(); }; });
+  if(LANG!=="en") return;
+  ["alert","confirm","prompt"].forEach(f => { const o = window[f].bind(window); window[f] = (m, ...r) => o(trText(m), ...r); });
+  trNode(document.body);
+  new MutationObserver(ms => ms.forEach(m => {
+    if(m.type==="childList") m.addedNodes.forEach(trNode);
+    else if(m.type==="characterData") trNode(m.target);
+    else { const v = m.target.getAttribute(m.attributeName); const t = trText(v); if(v && t!==v) m.target.setAttribute(m.attributeName, t); }
+  })).observe(document.body, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:TR_ATTR});
+}
 const STORE_COLORS = {"0001":"#6946AA","0002":"#E8005F","0003":"#12B5A4","ECOM":"#D69800","CW":"#8a8796"}; // validées (contraste : légende + tableau)
 const EXTRA_COLORS = ["#2F6FDB","#C2410C","#15803D","#9D174D","#0E7490","#7C3AED","#B45309"];
 function storeColor(c){  // couleur choisie dans l'Administration, sinon couleur par défaut
@@ -446,16 +503,16 @@ const TABS = ["accueil","ventes","stocks","reappro","factures","fec","admin"];
 const S = {store:"ALL", date:null, tab: TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "accueil"};
 let CMP = "vs même jour S-1";
 const charts = {};
-const eur0 = new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
-const eur2 = new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:2});
-const n0 = new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0});
-const n1 = new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1});
-const compact = v => Math.abs(v) >= 10000 ? new Intl.NumberFormat("fr-FR",{notation:"compact",maximumFractionDigits:1}).format(v)+" €" : eur0.format(v);
+const eur0 = new Intl.NumberFormat(LOC,{style:"currency",currency:"EUR",maximumFractionDigits:0});
+const eur2 = new Intl.NumberFormat(LOC,{style:"currency",currency:"EUR",maximumFractionDigits:2});
+const n0 = new Intl.NumberFormat(LOC,{maximumFractionDigits:0});
+const n1 = new Intl.NumberFormat(LOC,{maximumFractionDigits:1});
+const compact = v => LANG==="en" ? (Math.abs(v) >= 10000 ? new Intl.NumberFormat(LOC,{style:"currency",currency:"EUR",notation:"compact",maximumFractionDigits:1}).format(v) : eur0.format(v)) : (Math.abs(v) >= 10000 ? new Intl.NumberFormat(LOC,{notation:"compact",maximumFractionDigits:1}).format(v)+" €" : eur0.format(v));
 const pct = v => v==null ? "–" : n1.format(v)+" %";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const addDays = (d,k) => { const x = new Date(d+"T12:00:00"); x.setDate(x.getDate()+k); return x.toISOString().slice(0,10); };
-const frDate = d => new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
-const shortDate = d => new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"});
+const frDate = d => new Date(d+"T12:00:00").toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"});
+const shortDate = d => new Date(d+"T12:00:00").toLocaleDateString(LOC,{day:"2-digit",month:"2-digit"});
 
 async function j(path){ try{ const r = await fetch("data/"+path+"?v="+Date.now()); return r.ok ? r.json() : null; }catch(e){ return null; } }
 
@@ -464,6 +521,7 @@ Chart.defaults.color = "#5b5868";
 Chart.defaults.plugins.legend.display = false;
 function draw(id, cfg){
   if (charts[id]) charts[id].destroy();
+  if(LANG==="en"){ (cfg.data.datasets||[]).forEach(d => d.label = trText(d.label)); if(cfg.data.labels) cfg.data.labels = cfg.data.labels.map(l => typeof l==="string" ? trText(l) : l); }
   cfg.options = Object.assign({responsive:true, maintainAspectRatio:false, animation:false,
     interaction:{mode:"index", intersect:false},
     plugins:{tooltip:{backgroundColor:"#1d1b26", padding:10, callbacks:{label:c => ` ${c.dataset.label} : ${eur0.format(c.parsed.y)}`}}},
@@ -682,7 +740,7 @@ async function loadAll(first){
   document.getElementById("fDate").innerHTML = [...jours].reverse().slice(0,90).map(d=>`<option value="${d}" ${d===S.date?"selected":""}>${frDate(d)}</option>`).join("");
   const sim = meta.source === "simulation";
   const b = document.getElementById("srcBadge"); b.textContent = sim ? "Event · données simulées" : "Event · données réelles"; b.classList.toggle("sim", sim);
-  document.getElementById("maj").textContent = "Mis à jour le " + new Date(meta.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"});
+  document.getElementById("maj").textContent = "Mis à jour le " + new Date(meta.maj).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"});
   await loadDay();
   // Avant l'ouverture : pas encore de vente aujourd'hui → on affiche la veille
   const note = document.getElementById("note"); note.textContent = "";
@@ -775,7 +833,7 @@ function renderReappro(){
   const sel = selection(), tot = sel.reduce((a,l)=>a+lineCalc(l).montant,0);
   document.getElementById("tilesReappro").innerHTML = `
     <div class="card tile hero"><div class="lbl">Sélection à commander HT</div><div class="val">${eur0.format(tot)}</div>
-      <div class="delta">${sel.length} ligne(s) · proposition initiale ${eur0.format(r.montant_propose||0)} · calcul du ${new Date(R.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</div></div>
+      <div class="delta">${sel.length} ligne(s) · proposition initiale ${eur0.format(r.montant_propose||0)} · calcul du ${new Date(R.maj).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})}</div></div>
     <div class="card tile"><div class="lbl">Articles à commander</div><div class="val">${r.a_commander}</div><div class="delta">sur ${n0.format(r.articles_suivis)} articles avec seuil${r.assortiment!=null?` · assortiment ${n0.format(r.assortiment)}`:""}${r.hors_assortiment?` · <b class="down">${r.hors_assortiment} seuil(s) hors assortiment</b>`:""}</div></div>
     <div class="card tile"><div class="lbl">Ruptures</div><div class="val" style="color:${r.ruptures?'var(--crit)':'inherit'}">${r.ruptures}</div><div class="delta">stock nul en magasin${r.en_stock_sans_seuil?` · ${n0.format(r.en_stock_sans_seuil)} en stock sans seuil`:""}</div></div>
     <div class="card tile"><div class="lbl">Couverts par une commande</div><div class="val">${r.couverts}</div><div class="delta">${retard ? `<b class="down">dont ${retard} en retard</b>` : "aucune en retard"}</div></div>`;
@@ -829,7 +887,7 @@ function renderCmds(){
   const ET = {ok:["good","Créée"], erreur:["crit","Erreur"], rejet:["crit","Rejetée"], en_cours:["warn","En cours"]};
   document.getElementById("cmdCreees").innerHTML = cmds.length ? `<table><tr><th>Date</th><th>Commande</th><th>Fournisseur</th><th class="n">Lignes</th><th class="n">Montant HT</th><th class="n">Livraison prévue</th><th>État</th></tr>${
     cmds.map(c=>{ const [k,t] = ET[c.etat]||["warn",c.etat];
-      return `<tr><td>${new Date(c.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</td><td>${esc(c.documentNo||"–")}</td><td>${esc(c.fournisseur||"")}</td>
+      return `<tr><td>${new Date(c.maj).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})}</td><td>${esc(c.documentNo||"–")}</td><td>${esc(c.fournisseur||"")}</td>
         <td class="n">${c.lignes??"–"}</td><td class="n">${c.montant_ht!=null?eur2.format(c.montant_ht):"–"}</td><td class="n">${c.livraison_prevue?shortDate(c.livraison_prevue):"–"}</td>
         <td><span class="st ${k}">${t}</span>${c.detail?`<div class="maj">${esc(detailTxt(c.detail)).slice(0,300)}</div>`:""}</td></tr>`; }).join("")}</table>`
     : `<div class="empty">Aucune commande créée depuis le réappro pour l'instant.</div>`;
@@ -1011,7 +1069,7 @@ function renderAdmin(){
   if(!ok){ document.getElementById("aPwdErr").textContent = ""; setTimeout(()=>document.getElementById("aPwdIn").focus(), 0); return; }
   document.getElementById("aGhState").innerHTML = ghStateHtml();
   if(!S.orgs){ document.getElementById("aTable").innerHTML = `<div class="empty">Liste des magasins pas encore disponible : cliquez sur « Relire les magasins Openbravo ».</div>`; return; }
-  document.getElementById("aSub").textContent = `Choisissez les magasins proposés dans chaque onglet. Liste Openbravo relue le ${new Date(S.orgs.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} (chaque nuit ou avec le bouton).`;
+  document.getElementById("aSub").textContent = `Choisissez les magasins proposés dans chaque onglet. Liste Openbravo relue le ${new Date(S.orgs.maj).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})} (chaque nuit ou avec le bouton).`;
   const all = document.getElementById("aAll").checked;
   const rows = adminRows().filter(r => all || r.o.magasin || r.o.entrepot || r.e.ventes || r.e.stocks || r.e.reappro || r.e.factures);
   const cb = (r,k) => `<input type="checkbox" data-k="${k}" ${r.e[k]?"checked":""} ${r.o.entrepot && k!=="stocks" ? "disabled" : ""}>`;
@@ -1112,7 +1170,7 @@ function renderFactures(){
   const lit = all.filter((f,i)=>["ouvert","avoir_demande"].includes(st[i])), ok = all.filter((f,i)=>st[i]==="conforme");
   const avRecu = all.reduce((a,f)=>a+(f.avoir_recu||0),0), aver = all.filter((f,i)=>st[i]==="a_verifier");
   document.getElementById("tilesFact").innerHTML = `
-    <div class="card tile hero"><div class="lbl">Montant contesté (litiges en cours)</div><div class="val">${eur0.format(sum(lit,"montant_conteste"))}</div><div class="delta">${lit.length} facture(s)${lit.filter(f=>(f.paiement||{}).statut==="payee").length ? ` · <b>${lit.filter(f=>(f.paiement||{}).statut==="payee").length} déjà payée(s)</b>` : ""} · contrôle du ${new Date(F.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</div></div>
+    <div class="card tile hero"><div class="lbl">Montant contesté (litiges en cours)</div><div class="val">${eur0.format(sum(lit,"montant_conteste"))}</div><div class="delta">${lit.length} facture(s)${lit.filter(f=>(f.paiement||{}).statut==="payee").length ? ` · <b>${lit.filter(f=>(f.paiement||{}).statut==="payee").length} déjà payée(s)</b>` : ""} · contrôle du ${new Date(F.maj).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})}</div></div>
     <div class="card tile"><div class="lbl">Factures contrôlées</div><div class="val">${n0.format(all.length)}</div><div class="delta">${compact(sum(all,"montant_ht"))} HT · ${F.fenetre_j} derniers jours</div></div>
     <div class="card tile"><div class="lbl">Bon à payer</div><div class="val">${all.length ? n0.format(ok.length/all.length*100) : 0} %</div><div class="delta">${ok.length} facture(s) · ${compact(sum(ok,"montant_ht"))} HT</div></div>
     <div class="card tile"><div class="lbl">Avoirs reçus</div><div class="val">${compact(avRecu)}</div><div class="delta">${(F.avoirs_non_rattaches||[]).length} avoir(s) non rattaché(s)</div></div>
@@ -1169,7 +1227,7 @@ function factDetail(f){
   const lr = (f.litiges_reception||[]).length ? `<div class="maj" style="margin-top:6px">Litige(s) de réception SSMS sur la commande : ${f.litiges_reception.map(l =>
       `<b>${esc(l.documentNo)}</b> du ${shortDate(l.date)} (${esc(l.statut||"")}) — ${l.lignes.map(x=>`${esc(x.nom||x.sk)} : ${n0.format(x.qte)}${x.incident?` ${esc(x.incident)}`:""}`).join(", ")}`).join(" ; ")}</div>` : "";
   const hist = ((decOf(f)||{}).historique||[]).filter(h => h.action==="reclamation").map(h =>
-      `<div class="maj">✉ Réclamation ${h.envoyee ? `envoyée le ${new Date(h.date).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} à ${esc(h.a)}${h.cc?` (copie ${esc(h.cc)})`:""}` : `non envoyée le ${new Date(h.date).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} : ${esc(h.erreur||"")}`}</div>`).join("");
+      `<div class="maj">✉ Réclamation ${h.envoyee ? `envoyée le ${new Date(h.date).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})} à ${esc(h.a)}${h.cc?` (copie ${esc(h.cc)})`:""}` : `non envoyée le ${new Date(h.date).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})} : ${esc(h.erreur||"")}`}</div>`).join("");
   return lignes + av + lr + tol + hist + form;
 }
 function claimText(f){
@@ -1241,6 +1299,7 @@ document.getElementById("btnFactRun").onclick = async () => {
   btn.disabled = false;
 };
 function downloadCsv(name, head, rows){
+  head = head.map(h => trText(h));
   const q = v => { const s = v==null ? "" : String(v); return /[;"\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
   const num = v => typeof v === "number" ? String(v).replace(".", ",") : v;
   const txt = "﻿" + [head, ...rows].map(r => r.map(v => q(num(v))).join(";")).join("\r\n");
@@ -1340,7 +1399,7 @@ const TIPS = {
 function applyTips(){
   document.querySelectorAll(".tile .lbl").forEach(el => {
     if(el.querySelector(".tip")) return;
-    const k = el.textContent.trim(); if(TIPS[k]) el.insertAdjacentHTML("beforeend", `<span class="tip" data-tip="${esc(TIPS[k])}">ⓘ</span>`);
+    let k = el.textContent.trim(); if(!TIPS[k] && I18N.inv[k]) k = I18N.inv[k]; if(TIPS[k]) el.insertAdjacentHTML("beforeend", `<span class="tip" data-tip="${esc(TIPS[k])}">ⓘ</span>`);
   });
 }
 // ------------------------------------------------------------------ EXPORT COMPTABLE (FEC)
@@ -1368,7 +1427,7 @@ function renderFec(){
     <div class="card tile"><div class="lbl">Contrôles</div><div class="val" style="color:${F.ecritures_desequilibrees||(F.non_parametres||[]).length?'var(--warn)':'var(--good)'}">${F.ecritures_desequilibrees ? "✗" : "✓"}</div><div class="delta">${F.ecritures_desequilibrees} écriture(s) déséquilibrée(s) · ${(F.non_parametres||[]).length} clé(s) non paramétrée(s)</div></div>`;
   document.getElementById("fecSum").innerHTML = `<div class="rfilters"><b>${esc(F.fichier)}</b> · SIREN ${esc(F.siren)} · ${F.magasins.map(storeLabel).map(esc).join(", ")}
     <button class="btn ghost fecDl" data-p="${esc(F.chemins.xml)}">⤓ XML</button><button class="btn ghost fecDl" data-p="${esc(F.chemins.txt)}">⤓ Fichier à plat (.txt)</button>
-    <span class="maj">généré le ${new Date(F.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</span></div>`;
+    <span class="maj">généré le ${new Date(F.maj).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})}</span></div>`;
   document.getElementById("fecWarn").innerHTML = (F.sirens_multiples ? `<div class="warnline">⚠ Les magasins choisis relèvent de plusieurs SIREN : un FEC doit concerner une seule entité juridique. Générez un export par franchisé.</div>` : "")
     + (F.siren === "000000000" ? `<div class="warnline">⚠ SIREN inconnu : renseignez le n° fiscal de l'organisation dans Openbravo, ou le SIREN dans l'Administration.</div>` : "")
     + ((F.non_parametres||[]).length ? `<div class="warnline">⚠ Comptes par défaut utilisés pour : ${F.non_parametres.map(x => `${esc(x.cle.replace(":", " › "))} (${n0.format(x.occurrences)})`).join(" · ")} — <a href="#" class="goAdmin">compléter le plan dans l'Administration</a></div>` : "");
@@ -1387,7 +1446,7 @@ function renderFec(){
   document.getElementById("fecPager").innerHTML = pagerHtml(rows.length, FX.page, FX.size, "fec") + ((F.apercu||[]).length >= 400 ? `<div class="maj" style="text-align:center">Aperçu limité aux 400 premières écritures ; le fichier contient tout.</div>` : "");
   document.getElementById("fecHist").innerHTML = (S.fecHist||[]).length ? `<table><tr><th>Fichier</th><th>Période</th><th>Magasins</th><th class="n">Lignes</th><th>Généré le</th><th></th></tr>${
     S.fecHist.map(h => `<tr><td>${esc(h.fichier)}</td><td>${shortDate(h.periode[0])} → ${shortDate(h.periode[1])}</td><td>${h.magasins.map(storeLabel).map(esc).join(", ")}</td><td class="n">${n0.format(h.lignes)}</td>
-      <td>${new Date(h.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</td><td><button class="btn ghost fecDl" data-p="${esc(h.chemins.xml)}">XML</button> <button class="btn ghost fecDl" data-p="${esc(h.chemins.txt)}">TXT</button></td></tr>`).join("")}</table>` : `<div class="empty">Aucun export.</div>`;
+      <td>${new Date(h.maj).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})}</td><td><button class="btn ghost fecDl" data-p="${esc(h.chemins.xml)}">XML</button> <button class="btn ghost fecDl" data-p="${esc(h.chemins.txt)}">TXT</button></td></tr>`).join("")}</table>` : `<div class="empty">Aucun export.</div>`;
 }
 document.getElementById("fecMags").addEventListener("click", e => { const c = e.target.closest(".chip"); if(!c) return; FX.mags.has(c.dataset.m) ? FX.mags.delete(c.dataset.m) : FX.mags.add(c.dataset.m); renderFec(); });
 document.getElementById("fecJ").addEventListener("click", e => { const c = e.target.closest(".chip"); if(!c) return; FX.j.has(c.dataset.j) ? FX.j.delete(c.dataset.j) : FX.j.add(c.dataset.j); FX.page = 1; renderFec(); });
@@ -1549,7 +1608,7 @@ function homeData(codes){
   });
   // --- alertes globales
   if(S.meta && S.meta.maj && (Date.now() - new Date(S.meta.maj).getTime()) > 26*3600*1000)
-    A("crit", "Données non mises à jour", `Dernière collecte le ${new Date(S.meta.maj).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} : vérifier les traitements`, null, "admin");
+    A("crit", "Données non mises à jour", `Dernière collecte le ${new Date(S.meta.maj).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})} : vérifier les traitements`, null, "admin");
   const np = ((S.fec||{}).non_parametres)||[];
   if(np.length) A("info", `${n0.format(np.length)} élément(s) comptable(s) sur compte par défaut`, np.slice(0,3).map(x => x.cle.replace(":", " › ")).join(" · ") + (np.length>3?"…":""), null, "admin");
   const ord = {crit:0, warn:1, info:2};
@@ -1560,7 +1619,7 @@ function homeData(codes){
   res.todo = {acommander:sum(x=>x.acommander), montantProp:sum(x=>x.montantProp), magsR:v.filter(x=>x.acommander).length,
               controler:sum(x=>x.litiges+x.averifier), conteste:sum(x=>x.conteste), avoirs:sum(x=>x.avoirs),
               apayer:sum(x=>x.echues.length+x.bientot.length), apayerMt:v.reduce((s,x)=>s+[...x.echues,...x.bientot].reduce((a,f)=>a+(f.montant_ttc||0),0),0),
-              retards:sum(x=>x.retards), retardVal:sum(x=>x.retardVal), fecDone, fecMois:new Date(mPrev+"T12:00:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"})};
+              retards:sum(x=>x.retards), retardVal:sum(x=>x.retardVal), fecDone, fecMois:new Date(mPrev+"T12:00:00").toLocaleDateString(LOC,{month:"long",year:"numeric"})};
   res.days7 = days7; res.prev7 = prev7;
   return res;
 }
@@ -1621,7 +1680,7 @@ function renderAccueil(){
   const d14 = completeDays(14), set = sel;
   const cur = d14.map(d => sumHist(set, [d])), prev = d14.map(d => sumHist(set, [addDays(d,-7)]));
   legend("legHome", [["CA TTC", PRIMARY], ["Semaine précédente", GHOST]]);
-  draw("cHome", {type:"bar", data:{labels:d14.map(d => new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit"})),
+  draw("cHome", {type:"bar", data:{labels:d14.map(d => new Date(d+"T12:00:00").toLocaleDateString(LOC,{weekday:"short",day:"2-digit"})),
     datasets:[barDs("CA TTC", cur, PRIMARY), lineDs("Semaine précédente", prev, GHOST, true)]}});
   // mes magasins
   document.getElementById("cardMags").classList.toggle("hidden", sel.length < 2);
@@ -1646,7 +1705,7 @@ function setTab(tab, noRender){
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab===S.tab));
   TABS.forEach(t => { const el = document.getElementById("tab-"+t); if(el) el.classList.toggle("hidden", t!==S.tab); });
   document.getElementById("pageTitle").textContent = TITLES[S.tab];
-  document.title = TITLES[S.tab] + " · Espace Franchisé";
+  document.title = trText(TITLES[S.tab]) + " · " + trText("Espace Franchisé");
   if(location.hash.slice(1) !== S.tab) history.replaceState(null, "", "#"+S.tab);
   document.getElementById("lblDate").classList.toggle("hidden", S.tab!=="ventes");
   document.getElementById("lblStore").classList.toggle("hidden", S.tab==="reappro" || S.tab==="admin" || S.tab==="fec");
@@ -1671,6 +1730,8 @@ window.addEventListener("hashchange", () => { const t = location.hash.slice(1); 
   document.getElementById("burger").onclick = () => app.classList.toggle("open");
   document.getElementById("scrim").onclick = () => app.classList.remove("open");
 })();
+i18nLoad(window.I18N_EN || {});
+i18nStart();
 setTab(S.tab, true);
 document.getElementById("fRStore").onchange = async e => { S.rstore = e.target.value; await loadReappro(); render(); };
 document.getElementById("fStore").onchange = e => { S.store = e.target.value; render(); };
