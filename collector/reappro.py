@@ -220,7 +220,30 @@ def assortiment(client, m: dict) -> dict | None:
     return {p.get("searchKey"): p for p in ps if p.get("searchKey")} or None
 
 
+def completer_ids(client) -> None:
+    """Ajoute l'identifiant Openbravo des commandes créées (lien cliquable vers la fiche) : le statut d'import ne le renvoie pas."""
+    journal = load_json("reappro/commandes.json", []) or []
+    docs = sorted({c["documentNo"] for c in journal if c.get("etat") == "ok" and c.get("documentNo") and not c.get("id")})
+    if not docs:
+        return
+    ids = {}
+    try:
+        for k in range(0, len(docs), 20):
+            for o in client.get("Order/byDocumentNumbers", {"documentNumbers": ",".join(docs[k:k + 20])}):
+                if o.get("documentNo") and o.get("id") and o.get("salesTransaction") is not True and o.get("isSales") is not True:
+                    ids[o["documentNo"]] = o["id"]
+    except SystemExit as e:  # lien facultatif : ne bloque pas le calcul
+        print(f"Identifiants des commandes non relus : {e}")
+        return
+    if ids:
+        for c in journal:
+            if c.get("etat") == "ok" and not c.get("id") and c.get("documentNo") in ids:
+                c["id"] = ids[c["documentNo"]]
+        save_json("reappro/commandes.json", journal)
+
+
 def calculer(client, code: str, day: date, now_iso: str, seuils_json: str | None = None, demande: str | None = None) -> dict:
+    completer_ids(client)
     m = magasin(code)
     refs = R.load(client)
     tous_seuils = lire_seuils(code, seuils_json)

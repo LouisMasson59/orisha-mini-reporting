@@ -516,6 +516,13 @@ window.I18N_EN = {
 "{0} HT · {1} derniers jours": "{0} net · last {1} days",
 "{0} chiffres": "{0} digits",
 "Reste": "Remaining",
+"en date du {0}": "dated {0}",
+"(incident {0})": "(incident {0})",
+"Brouillon": "Draft",
+"Terminé": "Completed",
+"Annulé": "Voided",
+"{0} j": "{0} d",
+"{0} j ·": "{0} d ·",
 "À": "To",
 "· {0} le ?": "· {0} due ?",
 "· {0} le {1}": "· {0} due {1}",
@@ -611,6 +618,14 @@ window.I18N_EN = {
 [
 "^Openbravo : (.+)$",
 "Openbravo: $1"
+],
+[
+"^(.*\\d) j$",
+"$1 d"
+],
+[
+"^(.*\\d) j · (.*)$",
+"$1 d · $2"
 ]
 ],
 "ph": {

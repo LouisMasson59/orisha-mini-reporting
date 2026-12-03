@@ -754,9 +754,11 @@ async function loadAll(first){
 }
 // ------------------------------------------------------------------ LIENS VERS OPENBRAVO
 // URL d'une fiche : <url>/?tabId=<onglet>&recordId=<identifiant interne du document> (onglets dans config.json > openbravo_ui)
+const LIT_ST = {DR:"Brouillon", CO:"Terminé", CL:"Clos", VO:"Annulé", IP:"En cours"};  // statuts de document Openbravo
 function obLink(kind, id, label){
   const ui = (S.meta||{}).openbravo_ui || (S.fact||{}).openbravo_ui;
-  const tab = ui && ui.onglets && ui.onglets[kind];
+  const DEF_TABS = {litige:"18D6DD2135EC4AA889864095033AE92D"};  // onglet Litigation (en attendant la prochaine collecte qui recopie config.json)
+  const tab = (ui && ui.onglets && ui.onglets[kind]) || DEF_TABS[kind];
   if(!ui || !ui.url || !tab || !id) return esc(label || "–");
   return `<a class="oblink" href="${esc(ui.url)}/?tabId=${encodeURIComponent(tab)}&recordId=${encodeURIComponent(id)}" target="_blank" rel="noopener" title="Ouvrir dans Openbravo">${esc(label)}<span class="ob-ext">↗</span></a>`;
 }
@@ -886,9 +888,15 @@ function renderGrid(){
 function renderCmds(){
   const cmds = (S.cmds||[]).filter(c=>c.magasin===S.rstore).slice(-15).reverse();
   const ET = {ok:["good","Créée"], erreur:["crit","Erreur"], rejet:["crit","Rejetée"], en_cours:["warn","En cours"]};
+  // identifiant Openbravo de la commande : journal, sinon commandes en cours connues (réappro, retards fournisseurs, factures)
+  const ids = {};
+  [...((S.reappro||{}).lignes||[]), ...((S.reappro||{}).lignes_ok||[])].forEach(l => (l.docs||l.commandes||[]).forEach(d => { if(d.doc && d.id) ids[d.doc] = d.id; }));
+  Object.values(((S.four||{}).par_magasin)||{}).forEach(m => (m.retards||[]).forEach(r => { if(r.doc && r.id) ids[r.doc] = r.id; }));
+  ((S.four||{}).retards||[]).forEach(r => { if(r.doc && r.id) ids[r.doc] = r.id; });
+  ((S.fact||{}).factures||[]).forEach(f => { if(f.commande && f.commande_id) ids[f.commande] = f.commande_id; });
   document.getElementById("cmdCreees").innerHTML = cmds.length ? `<table><tr><th>Date</th><th>Commande</th><th>Fournisseur</th><th class="n">Lignes</th><th class="n">Montant HT</th><th class="n">Livraison prévue</th><th>État</th></tr>${
     cmds.map(c=>{ const [k,t] = ET[c.etat]||["warn",c.etat];
-      return `<tr><td>${new Date(c.maj).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})}</td><td>${esc(c.documentNo||"–")}</td><td>${esc(c.fournisseur||"")}</td>
+      return `<tr><td>${new Date(c.maj).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})}</td><td>${c.etat==="ok" && c.documentNo ? obLink("commande_achat", c.id || ids[c.documentNo], c.documentNo) : esc(c.documentNo||"–")}</td><td>${esc(c.fournisseur||"")}</td>
         <td class="n">${c.lignes??"–"}</td><td class="n">${c.montant_ht!=null?eur2.format(c.montant_ht):"–"}</td><td class="n">${c.livraison_prevue?shortDate(c.livraison_prevue):"–"}</td>
         <td><span class="st ${k}">${t}</span>${c.detail?`<div class="maj">${esc(detailTxt(c.detail)).slice(0,300)}</div>`:""}</td></tr>`; }).join("")}</table>`
     : `<div class="empty">Aucune commande créée depuis le réappro pour l'instant.</div>`;
@@ -1226,7 +1234,7 @@ function factDetail(f){
       <input type="text" class="fDecCom" placeholder="Commentaire (ex. avoir promis le 05/12)" value="${esc(d.commentaire||"")}" style="flex:1;min-width:260px">
       <button class="btn primary fDecSave">Enregistrer</button><button class="btn ghost fMail">✉ Envoyer la réclamation</button></div>` : "";
   const lr = (f.litiges_reception||[]).length ? `<div class="maj" style="margin-top:6px">Litige(s) de réception SSMS sur la commande : ${f.litiges_reception.map(l =>
-      `<b>${esc(l.documentNo)}</b> du ${shortDate(l.date)} (${esc(l.statut||"")}) — ${l.lignes.map(x=>`${esc(x.nom||x.sk)} : ${n0.format(x.qte)}${x.incident?` ${esc(x.incident)}`:""}`).join(", ")}`).join(" ; ")}</div>` : "";
+      `<b>${obLink("litige", l.id, l.documentNo)}</b> · <span>en date du ${shortDate(l.date)}</span>${l.statut ? ` · <span class="st ${l.statut==="CO"||l.statut==="CL" ? "good" : "warn"}">${esc(LIT_ST[l.statut]||l.statut)}</span>` : ""} — ${l.lignes.map(x=>`${esc(x.nom||x.sk)} : ${n0.format(x.qte)}${x.incident?` <span>(incident ${esc(x.incident)})</span>`:""}`).join(", ")}`).join(" ; ")}</div>` : "";
   const hist = ((decOf(f)||{}).historique||[]).filter(h => h.action==="reclamation").map(h =>
       `<div class="maj">✉ Réclamation ${h.envoyee ? `envoyée le ${new Date(h.date).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})} à ${esc(h.a)}${h.cc?` (copie ${esc(h.cc)})`:""}` : `non envoyée le ${new Date(h.date).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})} : ${esc(h.erreur||"")}`}</div>`).join("");
   return lignes + av + lr + tol + hist + form;
