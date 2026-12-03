@@ -479,7 +479,8 @@ function trNode(n){
 function i18nStart(){
   document.querySelectorAll(".langsw button").forEach(b => { b.classList.toggle("on", b.dataset.lang===LANG);
     b.onclick = () => { if(b.dataset.lang===LANG) return; try { localStorage.setItem("ef_lang", b.dataset.lang); } catch(e){}
-      const u = new URL(location.href); u.searchParams.delete("lang"); if(/[?&]lang=/i.test(location.search)) u.searchParams.set("lang", b.dataset.lang); location.href = u.toString(); }; });
+      const u = new URL(location.href); u.searchParams.delete("lang"); if(/[?&]lang=/i.test(location.search)) u.searchParams.set("lang", b.dataset.lang);
+      if(u.toString()===location.href) location.reload(); else location.href = u.toString(); }; });
   if(LANG!=="en") return;
   ["alert","confirm","prompt"].forEach(f => { const o = window[f].bind(window); window[f] = (m, ...r) => o(trText(m), ...r); });
   trNode(document.body);
